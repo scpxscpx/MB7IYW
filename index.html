@@ -24,6 +24,7 @@
       --amber: #f59e0b;
       --amber-dim: rgba(245, 158, 11, 0.15);
       --blue: #38bdf8;
+      --blue-dim: rgba(56, 189, 248, 0.14);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
@@ -169,6 +170,37 @@
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .lang-switch button {
+      border: none;
+      border-radius: 0;
+      padding: 7px 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .lang-switch button + button {
+      border-left: 1px solid var(--border);
+    }
+
+    .lang-switch button:hover {
+      background: #223044;
+      color: var(--text);
+    }
+
+    .lang-switch button.lang-active {
+      background: var(--blue-dim);
+      color: var(--blue);
     }
 
     button {
@@ -463,7 +495,11 @@
       <div class="header-right">
         <div class="status-pill">
           <span id="apiDot" class="dot"></span>
-          <span id="apiStatus">LACZENIE</span>
+          <span id="apiStatus">ŁĄCZENIE</span>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="langPlBtn" type="button" data-lang="pl">PL</button>
+          <button id="langEnBtn" type="button" data-lang="en">EN</button>
         </div>
         <button id="demoBtn" type="button">Tryb testowy</button>
         <button id="diagBtn" type="button">Diagnostyka</button>
@@ -476,21 +512,21 @@
 
     <section class="panel">
       <div class="panel-header">
-        <h2 id="logTitle">Ostatnia aktywnosc (wszystkie 4 grupy)</h2>
+        <h2 id="logTitle">Ostatnia aktywność (wszystkie 4 grupy)</h2>
         <div class="header-right">
-          <button id="resetFilterBtn" type="button" style="display:none;">Pokaz wszystkie</button>
-          <button id="clearLogBtn" type="button">Wyczysc historie</button>
+          <button id="resetFilterBtn" type="button" style="display:none;">Pokaż wszystkie</button>
+          <button id="clearLogBtn" type="button">Wyczyść historię</button>
         </div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Godzina</th>
-              <th>Znak</th>
-              <th>Grupa</th>
-              <th>Nazwa</th>
-              <th>Czas</th>
+              <th id="thTime">Godzina</th>
+              <th id="thCall">Znak</th>
+              <th id="thGroup">Grupa</th>
+              <th id="thName">Nazwa</th>
+              <th id="thDuration">Czas</th>
             </tr>
           </thead>
           <tbody id="logBody">
@@ -504,17 +540,19 @@
 
     <footer>
       <span id="lastUpdate">Ostatnia aktualizacja: --:--:--</span>
-      <span>Zrodlo: https://s1.d4a.uk/reflector-status</span>
+      <span id="sourceLabel">Źródło: https://s1.d4a.uk/reflector-status</span>
     </footer>
   </div>
 
   <script>
     const CONFIG = {
-     apiUrl: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
+      apiUrl: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
+      sourceDisplayUrl: 'https://s1.d4a.uk/reflector-status',
       gatewayCallsign: 'MB7IYW',
       pollIntervalMs: 2000,
       maxHistory: 50,
       storageKey: 'mb7iyw_last_heard_v1',
+      langKey: 'mb7iyw_lang_v1',
       talkgroups: [
         { id: 26102, name: 'UK NORTH', isDefault: true },
         { id: 26101, name: 'UK SOUTH', isDefault: false },
@@ -523,13 +561,109 @@
       ]
     };
 
+    const I18N = {
+      pl: {
+        pageTitle: 'MB7IYW | Monitor SVXLink',
+        gridAria: 'Monitorowane grupy',
+        gwChecking: 'BRAMKA: SPRAWDZANIE',
+        gwOnline: 'BRAMKA: ONLINE',
+        gwTx: 'BRAMKA: TX',
+        gwNotListed: 'BRAMKA: BRAK NA LIŚCIE',
+        tgStandby: 'TG: STANDBY',
+        apiConnecting: 'ŁĄCZENIE',
+        apiTest: 'TRYB TESTOWY',
+        apiError: 'BŁĄD API',
+        apiOnline: (count) => 'ONLINE (' + count + ')',
+        demoStart: 'Tryb testowy',
+        demoStop: 'Zatrzymaj test',
+        diagBtn: 'Diagnostyka',
+        defaultTag: ' (DOMYŚLNA)',
+        txActive: 'NADAWANIE',
+        idleState: 'CISZA',
+        waitingSignal: 'Oczekiwanie na sygnał',
+        nodesLabel: 'Węzły: ',
+        noNodes: 'brak węzłów',
+        logTitleAll: 'Ostatnia aktywność (wszystkie 4 grupy)',
+        logTitleFiltered: (id, name) => 'Ostatnia aktywność: TG ' + id + ' (' + name + ')',
+        showAll: 'Pokaż wszystkie',
+        clearLog: 'Wyczyść historię',
+        thTime: 'Godzina',
+        thCall: 'Znak',
+        thGroup: 'Grupa',
+        thName: 'Nazwa',
+        thDuration: 'Czas',
+        emptyLog: 'Brak zarejestrowanych transmisji dla wybranego widoku.',
+        lastUpdatePrefix: 'Ostatnia aktualizacja: ',
+        lastUpdateTestPrefix: 'Ostatnia aktualizacja (test): ',
+        sourcePrefix: 'Źródło: ',
+        diagNoData: 'Brak danych.',
+        diagDetected: 'Wykryte węzły: ',
+        diagFetchError: 'Błąd pobierania: ',
+        errorBanner: (url, msg) =>
+          'Nie udało się pobrać statusu z <code>' + url + '</code> (' + msg + '). ' +
+          'Sprawdź przycisk <code>Diagnostyka</code> lub uruchom <code>Tryb testowy</code>.'
+      },
+      en: {
+        pageTitle: 'MB7IYW | SVXLink Monitor',
+        gridAria: 'Monitored talkgroups',
+        gwChecking: 'GATEWAY: CHECKING',
+        gwOnline: 'GATEWAY: ONLINE',
+        gwTx: 'GATEWAY: TX',
+        gwNotListed: 'GATEWAY: NOT LISTED',
+        tgStandby: 'TG: STANDBY',
+        apiConnecting: 'CONNECTING',
+        apiTest: 'TEST MODE',
+        apiError: 'API ERROR',
+        apiOnline: (count) => 'ONLINE (' + count + ')',
+        demoStart: 'Test mode',
+        demoStop: 'Stop test',
+        diagBtn: 'Diagnostics',
+        defaultTag: ' (DEFAULT)',
+        txActive: 'TX ACTIVE',
+        idleState: 'IDLE',
+        waitingSignal: 'Waiting for signal',
+        nodesLabel: 'Nodes: ',
+        noNodes: 'no nodes',
+        logTitleAll: 'Recent activity (all 4 talkgroups)',
+        logTitleFiltered: (id, name) => 'Recent activity: TG ' + id + ' (' + name + ')',
+        showAll: 'Show all',
+        clearLog: 'Clear history',
+        thTime: 'Time',
+        thCall: 'Callsign',
+        thGroup: 'TG',
+        thName: 'Name',
+        thDuration: 'Duration',
+        emptyLog: 'No transmissions recorded for the selected view.',
+        lastUpdatePrefix: 'Last update: ',
+        lastUpdateTestPrefix: 'Last update (test): ',
+        sourcePrefix: 'Source: ',
+        diagNoData: 'No data.',
+        diagDetected: 'Detected nodes: ',
+        diagFetchError: 'Fetch error: ',
+        errorBanner: (url, msg) =>
+          'Failed to fetch status from <code>' + url + '</code> (' + msg + '). ' +
+          'Check <code>Diagnostics</code> or run <code>Test mode</code>.'
+      }
+    };
+
     const TG_MAP = new Map(CONFIG.talkgroups.map(tg => [tg.id, tg]));
     const activeSessions = new Map();
     let historyLog = loadHistory();
+    let currentLang = loadLanguage();
     let selectedTgFilter = null;
     let demoMode = false;
     let demoTimeout = null;
-    let lastRawSnippet = 'Brak danych.';
+
+    let appState = {
+      status: 'connecting',
+      nodes: [],
+      nodeCount: 0,
+      hasLoaded: false,
+      lastUpdateDate: null,
+      lastUpdateIsTest: false,
+      errorMessage: null,
+      rawPayloadText: null
+    };
 
     const els = {
       tgGrid: document.getElementById('tgGrid'),
@@ -541,12 +675,24 @@
       gwTgBadge: document.getElementById('gwTgBadge'),
       alertBox: document.getElementById('alertBox'),
       lastUpdate: document.getElementById('lastUpdate'),
+      sourceLabel: document.getElementById('sourceLabel'),
       diagBox: document.getElementById('diagBox'),
       diagBtn: document.getElementById('diagBtn'),
       demoBtn: document.getElementById('demoBtn'),
       clearLogBtn: document.getElementById('clearLogBtn'),
-      resetFilterBtn: document.getElementById('resetFilterBtn')
+      resetFilterBtn: document.getElementById('resetFilterBtn'),
+      langPlBtn: document.getElementById('langPlBtn'),
+      langEnBtn: document.getElementById('langEnBtn'),
+      thTime: document.getElementById('thTime'),
+      thCall: document.getElementById('thCall'),
+      thGroup: document.getElementById('thGroup'),
+      thName: document.getElementById('thName'),
+      thDuration: document.getElementById('thDuration')
     };
+
+    function t() {
+      return I18N[currentLang] || I18N.pl;
+    }
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -558,7 +704,8 @@
     }
 
     function formatClock(date) {
-      return date.toLocaleTimeString('pl-PL', { hour12: false });
+      const locale = currentLang === 'en' ? 'en-GB' : 'pl-PL';
+      return date.toLocaleTimeString(locale, { hour12: false });
     }
 
     function formatDuration(seconds) {
@@ -566,6 +713,20 @@
       const mins = Math.floor(s / 60);
       const secs = s % 60;
       return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function loadLanguage() {
+      try {
+        const saved = localStorage.getItem(CONFIG.langKey);
+        if (saved === 'pl' || saved === 'en') return saved;
+      } catch (_) {}
+      return 'pl';
+    }
+
+    function saveLanguage(lang) {
+      try {
+        localStorage.setItem(CONFIG.langKey, lang);
+      } catch (_) {}
     }
 
     function loadHistory() {
@@ -629,89 +790,30 @@
       };
     }
 
-    function renderGrid(nodes) {
-      const now = Date.now();
-      const gwNode = nodes.find(n => n.callsign.toUpperCase() === CONFIG.gatewayCallsign);
+    function processSessions(nodes, nowMs) {
+      for (const tg of CONFIG.talkgroups) {
+        const activeTalker = nodes.find(n => n.tg === tg.id && n.isTalker) || null;
+        const existing = activeSessions.get(tg.id);
 
-      if (gwNode) {
-        els.gwBadge.textContent = gwNode.isTalker ? 'BRAMKA: TX' : 'BRAMKA: ONLINE';
-        els.gwBadge.className = 'badge ' + (gwNode.isTalker ? 'tx' : 'ok');
-        els.gwTgBadge.textContent = gwNode.tg ? ('TG: ' + gwNode.tg) : 'TG: STANDBY';
-        els.gwTgBadge.className = 'badge' + (gwNode.tg ? ' ok' : '');
-      } else {
-        els.gwBadge.textContent = 'BRAMKA: BRAK NA LISCIE';
-        els.gwBadge.className = 'badge warn';
-        els.gwTgBadge.textContent = 'TG: --';
-        els.gwTgBadge.className = 'badge';
-      }
-
-      const cardsHtml = CONFIG.talkgroups.map(tg => {
-        const talkers = nodes.filter(n => n.tg === tg.id && n.isTalker);
-        const listeners = nodes.filter(n => n.tg === tg.id || n.monitored.includes(tg.id));
-        const activeTalker = talkers[0] || null;
-
-        updateSession(tg.id, activeTalker, now);
-        const session = activeSessions.get(tg.id);
-        const durationText = session ? formatDuration((now - session.startedAt) / 1000) : '';
-        const isSelected = selectedTgFilter === tg.id;
-
-        const listenerNames = listeners.map(n => n.callsign).slice(0, 6);
-        const extraCount = Math.max(0, listeners.length - listenerNames.length);
-        const listenersLabel = listeners.length
-          ? listenerNames.join(', ') + (extraCount ? (' +' + extraCount) : '')
-          : 'brak wezlow';
-
-        return `
-          <article class="tg-card ${activeTalker ? 'transmitting' : ''} ${isSelected ? 'selected' : ''}" data-tg="${tg.id}">
-            <div class="tg-top">
-              <div>
-                <div class="tg-name">${escapeHtml(tg.name)}</div>
-                <div class="tg-number">TG ${tg.id}${tg.isDefault ? ' (DOMYSLNA)' : ''}</div>
-              </div>
-              <div class="tg-state">
-                <span class="dot ${activeTalker ? 'tx' : ''}"></span>
-                <span>${activeTalker ? 'NADAWANIE' : 'CISZA'}</span>
-              </div>
-            </div>
-            <div class="tg-active-box">
-              <div class="talker-call ${activeTalker ? '' : 'idle'}">
-                ${activeTalker ? escapeHtml(activeTalker.callsign) : 'Oczekiwanie na sygnal'}
-              </div>
-              <div class="talker-timer" data-timer-tg="${tg.id}">${durationText}</div>
-            </div>
-            <div class="tg-meta">
-              <span>Wezly: ${listeners.length}</span>
-              <span class="nodes-line" title="${escapeHtml(listenersLabel)}">${escapeHtml(listenersLabel)}</span>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      els.tgGrid.innerHTML = cardsHtml;
-      renderHistory();
-    }
-
-    function updateSession(tgId, activeTalker, nowMs) {
-      const existing = activeSessions.get(tgId);
-
-      if (activeTalker) {
-        if (!existing) {
-          activeSessions.set(tgId, {
-            callsign: activeTalker.callsign,
-            tg: tgId,
-            startedAt: nowMs
-          });
-        } else if (existing.callsign !== activeTalker.callsign) {
+        if (activeTalker) {
+          if (!existing) {
+            activeSessions.set(tg.id, {
+              callsign: activeTalker.callsign,
+              tg: tg.id,
+              startedAt: nowMs
+            });
+          } else if (existing.callsign !== activeTalker.callsign) {
+            pushHistory(existing, nowMs);
+            activeSessions.set(tg.id, {
+              callsign: activeTalker.callsign,
+              tg: tg.id,
+              startedAt: nowMs
+            });
+          }
+        } else if (existing) {
           pushHistory(existing, nowMs);
-          activeSessions.set(tgId, {
-            callsign: activeTalker.callsign,
-            tg: tgId,
-            startedAt: nowMs
-          });
+          activeSessions.delete(tg.id);
         }
-      } else if (existing) {
-        pushHistory(existing, nowMs);
-        activeSessions.delete(tgId);
       }
     }
 
@@ -731,22 +833,161 @@
       saveHistory();
     }
 
+    function renderStaticChrome() {
+      const dict = t();
+      document.documentElement.lang = currentLang;
+      document.title = dict.pageTitle;
+      els.tgGrid.setAttribute('aria-label', dict.gridAria);
+
+      els.langPlBtn.classList.toggle('lang-active', currentLang === 'pl');
+      els.langEnBtn.classList.toggle('lang-active', currentLang === 'en');
+      els.demoBtn.textContent = demoMode ? dict.demoStop : dict.demoStart;
+      els.diagBtn.textContent = dict.diagBtn;
+      els.resetFilterBtn.textContent = dict.showAll;
+      els.clearLogBtn.textContent = dict.clearLog;
+      els.thTime.textContent = dict.thTime;
+      els.thCall.textContent = dict.thCall;
+      els.thGroup.textContent = dict.thGroup;
+      els.thName.textContent = dict.thName;
+      els.thDuration.textContent = dict.thDuration;
+      els.sourceLabel.textContent = dict.sourcePrefix + CONFIG.sourceDisplayUrl;
+
+      renderApiStatus();
+      renderFooterTime();
+      renderDiagnostics();
+    }
+
+    function renderApiStatus() {
+      const dict = t();
+      if (appState.status === 'test') {
+        els.apiDot.className = 'dot online';
+        els.apiStatus.textContent = dict.apiTest;
+        els.alertBox.classList.remove('visible');
+        els.alertBox.innerHTML = '';
+      } else if (appState.status === 'online') {
+        els.apiDot.className = 'dot online';
+        els.apiStatus.textContent = dict.apiOnline(appState.nodeCount);
+        els.alertBox.classList.remove('visible');
+        els.alertBox.innerHTML = '';
+      } else if (appState.status === 'error') {
+        els.apiDot.className = 'dot error';
+        els.apiStatus.textContent = dict.apiError;
+        els.alertBox.innerHTML = dict.errorBanner(
+          escapeHtml(CONFIG.apiUrl),
+          escapeHtml(appState.errorMessage || 'Error')
+        );
+        els.alertBox.classList.add('visible');
+      } else {
+        els.apiDot.className = 'dot';
+        els.apiStatus.textContent = dict.apiConnecting;
+      }
+    }
+
+    function renderFooterTime() {
+      const dict = t();
+      if (!appState.lastUpdateDate) {
+        els.lastUpdate.textContent = dict.lastUpdatePrefix + '--:--:--';
+        return;
+      }
+      const prefix = appState.lastUpdateIsTest ? dict.lastUpdateTestPrefix : dict.lastUpdatePrefix;
+      els.lastUpdate.textContent = prefix + formatClock(appState.lastUpdateDate);
+    }
+
+    function renderDiagnostics() {
+      if (!els.diagBox.classList.contains('visible')) return;
+      const dict = t();
+      if (appState.status === 'error' && appState.errorMessage) {
+        els.diagBox.textContent = dict.diagFetchError + appState.errorMessage;
+      } else if (appState.rawPayloadText) {
+        els.diagBox.textContent = dict.diagDetected + appState.nodeCount + '\n\n' + appState.rawPayloadText;
+      } else {
+        els.diagBox.textContent = dict.diagNoData;
+      }
+    }
+
+    function renderGrid() {
+      const dict = t();
+      const now = Date.now();
+      const nodes = appState.nodes;
+      const gwNode = nodes.find(n => n.callsign.toUpperCase() === CONFIG.gatewayCallsign);
+
+      if (!appState.hasLoaded) {
+        els.gwBadge.textContent = dict.gwChecking;
+        els.gwBadge.className = 'badge';
+        els.gwTgBadge.textContent = 'TG: --';
+        els.gwTgBadge.className = 'badge';
+      } else if (gwNode) {
+        els.gwBadge.textContent = gwNode.isTalker ? dict.gwTx : dict.gwOnline;
+        els.gwBadge.className = 'badge ' + (gwNode.isTalker ? 'tx' : 'ok');
+        els.gwTgBadge.textContent = gwNode.tg ? ('TG: ' + gwNode.tg) : dict.tgStandby;
+        els.gwTgBadge.className = 'badge' + (gwNode.tg ? ' ok' : '');
+      } else {
+        els.gwBadge.textContent = dict.gwNotListed;
+        els.gwBadge.className = 'badge warn';
+        els.gwTgBadge.textContent = 'TG: --';
+        els.gwTgBadge.className = 'badge';
+      }
+
+      const cardsHtml = CONFIG.talkgroups.map(tg => {
+        const activeTalker = nodes.find(n => n.tg === tg.id && n.isTalker) || null;
+        const listeners = nodes.filter(n => n.tg === tg.id || n.monitored.includes(tg.id));
+        const session = activeSessions.get(tg.id);
+        const durationText = session ? formatDuration((now - session.startedAt) / 1000) : '';
+        const isSelected = selectedTgFilter === tg.id;
+
+        const listenerNames = listeners.map(n => n.callsign).slice(0, 6);
+        const extraCount = Math.max(0, listeners.length - listenerNames.length);
+        const listenersLabel = listeners.length
+          ? listenerNames.join(', ') + (extraCount ? (' +' + extraCount) : '')
+          : dict.noNodes;
+
+        return `
+          <article class="tg-card ${activeTalker ? 'transmitting' : ''} ${isSelected ? 'selected' : ''}" data-tg="${tg.id}">
+            <div class="tg-top">
+              <div>
+                <div class="tg-name">${escapeHtml(tg.name)}</div>
+                <div class="tg-number">TG ${tg.id}${tg.isDefault ? dict.defaultTag : ''}</div>
+              </div>
+              <div class="tg-state">
+                <span class="dot ${activeTalker ? 'tx' : ''}"></span>
+                <span>${activeTalker ? dict.txActive : dict.idleState}</span>
+              </div>
+            </div>
+            <div class="tg-active-box">
+              <div class="talker-call ${activeTalker ? '' : 'idle'}">
+                ${activeTalker ? escapeHtml(activeTalker.callsign) : dict.waitingSignal}
+              </div>
+              <div class="talker-timer" data-timer-tg="${tg.id}">${durationText}</div>
+            </div>
+            <div class="tg-meta">
+              <span>${dict.nodesLabel}${listeners.length}</span>
+              <span class="nodes-line" title="${escapeHtml(listenersLabel)}">${escapeHtml(listenersLabel)}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      els.tgGrid.innerHTML = cardsHtml;
+      renderHistory();
+    }
+
     function renderHistory() {
+      const dict = t();
       const filtered = selectedTgFilter
         ? historyLog.filter(item => item.tg === selectedTgFilter)
         : historyLog;
 
       if (selectedTgFilter) {
         const info = TG_MAP.get(selectedTgFilter);
-        els.logTitle.textContent = 'Ostatnia aktywnosc: TG ' + selectedTgFilter + ' (' + info.name + ')';
+        els.logTitle.textContent = dict.logTitleFiltered(selectedTgFilter, info.name);
         els.resetFilterBtn.style.display = 'inline-block';
       } else {
-        els.logTitle.textContent = 'Ostatnia aktywnosc (wszystkie 4 grupy)';
+        els.logTitle.textContent = dict.logTitleAll;
         els.resetFilterBtn.style.display = 'none';
       }
 
       if (!filtered.length) {
-        els.logBody.innerHTML = '<tr><td colspan="5" class="empty-row">Brak zarejestrowanych transmisji dla wybranego widoku.</td></tr>';
+        els.logBody.innerHTML = '<tr><td colspan="5" class="empty-row">' + escapeHtml(dict.emptyLog) + '</td></tr>';
         return;
       }
 
@@ -771,35 +1012,41 @@
       }
     }
 
-    function showError(message) {
-      els.apiDot.className = 'dot error';
-      els.apiStatus.textContent = 'BLAD API';
-      els.alertBox.innerHTML = message;
-      els.alertBox.classList.add('visible');
-    }
-
-    function clearError() {
-      els.alertBox.classList.remove('visible');
-      els.alertBox.innerHTML = '';
-    }
-
     function getDemoNodes() {
       return [
         { callsign: 'MB7IYW', tg: 26102, isTalker: true, monitored: [26102, 26101, 3109312, 2610] },
-        { callsign: 'MB7IMM', tg: 26102, isTalker: false, monitored: [26102, 26101] },
+        { callsign: 'G0DEMO', tg: 26102, isTalker: false, monitored: [26102, 26101] },
         { callsign: 'G0TEST', tg: 26101, isTalker: false, monitored: [26101] },
         { callsign: 'W9POL', tg: 3109312, isTalker: true, monitored: [3109312, 2610] },
         { callsign: 'SP9HUB', tg: 2610, isTalker: false, monitored: [2610] }
       ];
     }
 
+    function setLanguage(lang) {
+      if (lang !== 'pl' && lang !== 'en') return;
+      currentLang = lang;
+      saveLanguage(lang);
+      renderStaticChrome();
+      renderGrid();
+    }
+
     async function pollReflector() {
+      const nowMs = Date.now();
+
       if (demoMode) {
-        els.apiDot.className = 'dot online';
-        els.apiStatus.textContent = 'TRYB TESTOWY';
-        clearError();
-        renderGrid(getDemoNodes());
-        els.lastUpdate.textContent = 'Ostatnia aktualizacja (test): ' + formatClock(new Date());
+        const nodes = getDemoNodes();
+        appState.status = 'test';
+        appState.nodes = nodes;
+        appState.nodeCount = nodes.length;
+        appState.hasLoaded = true;
+        appState.errorMessage = null;
+        appState.lastUpdateDate = new Date(nowMs);
+        appState.lastUpdateIsTest = true;
+
+        processSessions(nodes, nowMs);
+        renderApiStatus();
+        renderFooterTime();
+        renderGrid();
         return;
       }
 
@@ -811,28 +1058,30 @@
         const data = await response.json();
         const nodes = extractNodes(data);
 
-        lastRawSnippet = JSON.stringify(data, null, 2).slice(0, 2500);
-        if (els.diagBox.classList.contains('visible')) {
-          els.diagBox.textContent = 'Wykryte wezly: ' + nodes.length + '\n\n' + lastRawSnippet;
-        }
+        appState.status = 'online';
+        appState.nodes = nodes;
+        appState.nodeCount = nodes.length;
+        appState.hasLoaded = true;
+        appState.errorMessage = null;
+        appState.lastUpdateDate = new Date(nowMs);
+        appState.lastUpdateIsTest = false;
+        appState.rawPayloadText = JSON.stringify(data, null, 2).slice(0, 2500);
 
-        clearError();
-        els.apiDot.className = 'dot online';
-        els.apiStatus.textContent = 'ONLINE (' + nodes.length + ')';
-        renderGrid(nodes);
-        els.lastUpdate.textContent = 'Ostatnia aktualizacja: ' + formatClock(new Date());
+        processSessions(nodes, nowMs);
+        renderApiStatus();
+        renderFooterTime();
+        renderDiagnostics();
+        renderGrid();
       } catch (err) {
-        lastRawSnippet = 'Blad pobierania: ' + err.message;
-        if (els.diagBox.classList.contains('visible')) {
-          els.diagBox.textContent = lastRawSnippet;
-        }
-        showError(
-          'Nie udalo sie pobrac statusu z <code>' + escapeHtml(CONFIG.apiUrl) + '</code> (' +
-          escapeHtml(err.message) + '). Najczestsza przyczyna to blokada CORS na serwerze reflektora. ' +
-          'Sprawdz przycisk <code>Diagnostyka</code> lub uruchom <code>Tryb testowy</code>.'
-        );
+        appState.status = 'error';
+        appState.errorMessage = err.message;
+        renderApiStatus();
+        renderDiagnostics();
       }
     }
+
+    els.langPlBtn.addEventListener('click', () => setLanguage('pl'));
+    els.langEnBtn.addEventListener('click', () => setLanguage('en'));
 
     els.tgGrid.addEventListener('click', (event) => {
       const card = event.target.closest('.tg-card');
@@ -860,15 +1109,13 @@
     els.diagBtn.addEventListener('click', () => {
       const visible = els.diagBox.classList.toggle('visible');
       els.diagBtn.classList.toggle('active', visible);
-      if (visible) {
-        els.diagBox.textContent = lastRawSnippet;
-      }
+      renderDiagnostics();
     });
 
     els.demoBtn.addEventListener('click', () => {
       demoMode = !demoMode;
       els.demoBtn.classList.toggle('active', demoMode);
-      els.demoBtn.textContent = demoMode ? 'Zatrzymaj test' : 'Tryb testowy';
+      els.demoBtn.textContent = demoMode ? t().demoStop : t().demoStart;
       if (demoTimeout) {
         clearTimeout(demoTimeout);
         demoTimeout = null;
@@ -878,7 +1125,7 @@
         demoTimeout = setTimeout(() => {
           demoMode = false;
           els.demoBtn.classList.remove('active');
-          els.demoBtn.textContent = 'Tryb testowy';
+          els.demoBtn.textContent = t().demoStart;
           pollReflector();
         }, 8000);
       } else {
@@ -886,7 +1133,8 @@
       }
     });
 
-    renderGrid([]);
+    renderStaticChrome();
+    renderGrid();
     pollReflector();
     setInterval(pollReflector, CONFIG.pollIntervalMs);
     setInterval(updateTimers, 1000);
