@@ -11,13 +11,12 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <title>MB7IYW | Monitor SVXLink</title>
+  <title>MB7IYW | Portal bramki SVXLink</title>
   <style>
     :root {
       --bg: #050a07;
       --surface: #0a140e;
       --surface-alt: #0f1e15;
-      --surface-elev: #12251a;
       --border: #1a3d27;
       --border-strong: #28613d;
       --text: #e2fae9;
@@ -26,39 +25,24 @@
       --matrix: #00e676;
       --matrix-bright: #5effa8;
       --matrix-dim: rgba(0, 230, 118, 0.13);
-      --matrix-glow: rgba(0, 230, 118, 0.25);
       --cyan: #2dd4bf;
       --cyan-dim: rgba(45, 212, 191, 0.13);
-      --red: #ff3b4e;
-      --red-dim: rgba(255, 59, 78, 0.18);
       --amber: #f5b041;
       --amber-dim: rgba(245, 176, 65, 0.16);
+      --red: #ff3b4e;
+      --red-dim: rgba(255, 59, 78, 0.18);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      background: var(--bg);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); }
 
     body {
       background-color: var(--bg);
       background-image:
         radial-gradient(circle at 50% -20%, rgba(0, 230, 118, 0.08), transparent 55%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(0, 230, 118, 0.025) 0px,
-          rgba(0, 230, 118, 0.025) 1px,
-          transparent 1px,
-          transparent 3px
-        );
+        repeating-linear-gradient(0deg, rgba(0, 230, 118, 0.025) 0px, rgba(0, 230, 118, 0.025) 1px, transparent 1px, transparent 3px);
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.45;
@@ -66,35 +50,27 @@
       padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
 
-    body.modal-open {
-      overflow: hidden;
-    }
-
     .container {
-      max-width: 1200px;
+      max-width: 1160px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    header {
+    header, .panel, footer {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px;
+      padding: 15px 18px;
+    }
+
+    header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .station-id {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
     }
 
     .station-title {
@@ -106,28 +82,10 @@
 
     .station-title h1 {
       font-family: var(--mono);
-      font-size: 1.48rem;
+      font-size: 1.5rem;
       letter-spacing: 0.08em;
-      font-weight: 700;
       color: var(--matrix);
-      text-shadow: 0 0 12px var(--matrix-glow);
-    }
-
-    .title-trigger {
-      background: none;
-      border: none;
-      padding: 0;
-      font: inherit;
-      color: inherit;
-      letter-spacing: inherit;
-      cursor: pointer;
-      border-bottom: 1px dashed rgba(0, 230, 118, 0.45);
-    }
-
-    .title-trigger:hover {
-      background: none;
-      border-color: var(--matrix-bright);
-      color: var(--matrix-bright);
+      text-shadow: 0 0 12px rgba(0, 230, 118, 0.25);
     }
 
     .badge {
@@ -140,58 +98,31 @@
       background: var(--surface-alt);
       color: var(--text-soft);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
 
-    .badge.ok {
-      color: var(--matrix);
-      border-color: rgba(0, 230, 118, 0.45);
-      background: var(--matrix-dim);
-    }
-
-    .badge.dyn {
-      color: var(--cyan);
-      border-color: rgba(45, 212, 191, 0.55);
-      background: var(--cyan-dim);
-    }
-
-    .badge.tx {
-      color: #ff8a95;
-      border-color: rgba(255, 59, 78, 0.6);
-      background: var(--red-dim);
-    }
-
-    .badge.warn {
-      color: var(--amber);
-      border-color: rgba(245, 176, 65, 0.5);
-      background: var(--amber-dim);
-    }
-
-    .badge.ver {
-      color: var(--text-soft);
-      border-color: var(--border);
-      background: transparent;
-    }
+    .badge.ok { color: var(--matrix); border-color: rgba(0, 230, 118, 0.45); background: var(--matrix-dim); }
+    .badge.warn { color: var(--amber); border-color: rgba(245, 176, 65, 0.5); background: var(--amber-dim); }
+    .badge.hot { color: #ff9ca6; border-color: rgba(255, 59, 78, 0.6); background: var(--red-dim); }
 
     .station-specs {
       font-family: var(--mono);
-      font-size: 0.77rem;
+      font-size: 0.78rem;
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 5px 13px;
+      gap: 6px 14px;
+      margin-top: 6px;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .clock-box {
-      display: inline-flex;
-      align-items: center;
       padding: 6px 10px;
       border-radius: 6px;
       background: var(--surface-alt);
@@ -200,60 +131,6 @@
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--matrix-bright);
-      letter-spacing: 0.04em;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      letter-spacing: 0.04em;
-      color: var(--text);
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .dot.online {
-      background: var(--matrix);
-      box-shadow: 0 0 8px var(--matrix);
-    }
-
-    .dot.cyan {
-      background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
-    }
-
-    .dot.error {
-      background: var(--red);
-      box-shadow: 0 0 8px var(--red);
-    }
-
-    .dot.warn {
-      background: var(--amber);
-      box-shadow: 0 0 8px var(--amber);
-    }
-
-    .dot.tx {
-      background: var(--red);
-      box-shadow: 0 0 10px var(--red);
-      animation: pulse 1.1s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.82); }
     }
 
     .lang-switch {
@@ -262,6 +139,23 @@
       overflow: hidden;
       border: 1px solid var(--border-strong);
       background: var(--surface-alt);
+    }
+
+    button {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 7px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--matrix-dim);
+      border-color: var(--matrix);
+      color: var(--matrix-bright);
     }
 
     .lang-switch button {
@@ -273,901 +167,95 @@
       font-weight: 600;
     }
 
-    .lang-switch button + button {
-      border-left: 1px solid var(--border);
-    }
+    .lang-switch button + button { border-left: 1px solid var(--border); }
+    .lang-switch button.lang-active { background: var(--matrix-dim); color: var(--matrix); }
 
-    .lang-switch button:hover {
-      background: rgba(0, 230, 118, 0.1);
-      color: var(--text);
-    }
-
-    .lang-switch button.lang-active {
-      background: var(--matrix-dim);
-      color: var(--matrix);
-    }
-
-    button {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      color: var(--text);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-
-    button:hover {
-      background: rgba(0, 230, 118, 0.12);
-      border-color: var(--matrix);
-      color: var(--matrix-bright);
-    }
-
-    button.btn-active {
-      border-color: var(--matrix);
-      background: var(--matrix-dim);
-      color: var(--matrix-bright);
-    }
-
-    button.btn-armed {
-      border-color: var(--amber);
-      background: var(--amber-dim);
-      color: var(--amber);
-    }
-
-    button.btn-live {
-      border-color: var(--red);
-      background: var(--red-dim);
-      color: #ffffff;
-    }
-
-    .tool-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .noc-strip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 16px;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-    }
-
-    .noc-group {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .noc-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 9px;
-      border-radius: 5px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--text-soft);
-    }
-
-    .noc-chip strong {
-      color: var(--text);
-    }
-
-    .noc-chip.ok {
-      border-color: rgba(0, 230, 118, 0.45);
-      color: var(--matrix-bright);
-    }
-
-    .noc-chip.warn {
-      border-color: rgba(245, 176, 65, 0.5);
-      color: var(--amber);
-    }
-
-    .noc-chip.hot {
-      border-color: rgba(255, 59, 78, 0.6);
-      background: var(--red-dim);
-      color: #ff9ca6;
-    }
-
-    .audio-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border-strong);
-      flex-wrap: wrap;
-    }
-
-    .audio-scope {
-      width: 112px;
-      height: 24px;
-      background: #040906;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      display: block;
-    }
-
-    .vol-slider {
-      width: 68px;
-      accent-color: var(--matrix);
-      cursor: pointer;
-    }
-
-    .audio-msg {
-      color: var(--muted);
-      font-size: 0.71rem;
-    }
-
-    .drawer-panel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 14px 18px;
-      flex-direction: column;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
       gap: 12px;
     }
 
-    .drawer-panel.open {
-      display: flex;
-    }
-
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 9px;
-    }
-
-    .drawer-head h2 {
+    .panel h2 {
       font-family: var(--mono);
       font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
       color: var(--matrix);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
     }
 
-    .alert-controls-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .control-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 11px 12px;
+    .search-form {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-    }
-
-    .control-label {
-      color: var(--muted);
-      font-size: 0.71rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .control-row {
-      display: flex;
-      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
-    select, input[type="text"] {
+    input[type="text"] {
+      flex: 1 1 200px;
       font-family: var(--mono);
-      font-size: 0.78rem;
-      padding: 7px 10px;
+      font-size: 0.82rem;
+      padding: 8px 11px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--bg);
       color: var(--text);
+      text-transform: uppercase;
       outline: none;
     }
 
-    select:focus, input[type="text"]:focus {
-      border-color: var(--matrix);
-    }
+    input[type="text"]:focus { border-color: var(--matrix); }
 
-    .watchlist-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+    .result-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 11px 12px;
+      padding: 11px 13px;
       font-family: var(--mono);
-    }
-
-    .watchlist-form {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .watchlist-form input {
-      flex: 1 1 200px;
-      text-transform: uppercase;
-    }
-
-    .watchlist-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      min-height: 24px;
-      align-items: center;
-    }
-
-    .watch-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      border-radius: 4px;
-      background: var(--amber-dim);
-      border: 1px solid rgba(245, 176, 65, 0.55);
-      color: var(--amber);
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-
-    .watch-chip button {
-      border: none;
-      background: none;
-      color: var(--amber);
-      padding: 0 2px;
       font-size: 0.78rem;
-      line-height: 1;
-    }
-
-    .watch-chip button:hover {
-      background: none;
-      color: #ffffff;
-    }
-
-    .hint-text {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .kpi-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-family: var(--mono);
-    }
-
-    .kpi-label {
-      font-size: 0.7rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .kpi-value {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--matrix-bright);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .stats-columns {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 12px;
-    }
-
-    .stats-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-family: var(--mono);
-    }
-
-    .stats-box-title {
-      font-size: 0.74rem;
-      color: var(--text-soft);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .hour-chart {
-      display: grid;
-      grid-template-columns: repeat(24, minmax(0, 1fr));
-      align-items: end;
-      gap: 3px;
-      height: 112px;
-      padding-top: 10px;
-    }
-
-    .hour-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-      gap: 4px;
-    }
-
-    .hour-bar-wrap {
-      width: 100%;
-      flex: 1;
-      display: flex;
-      align-items: flex-end;
-      background: rgba(0, 230, 118, 0.04);
-      border-radius: 2px;
-    }
-
-    .hour-bar {
-      width: 100%;
-      background: var(--matrix);
-      border-radius: 2px 2px 0 0;
-      min-height: 2px;
-    }
-
-    .hour-bar.empty {
-      background: var(--border);
-      opacity: 0.5;
-    }
-
-    .hour-lbl {
-      font-size: 0.6rem;
-      color: var(--muted);
-      line-height: 1;
-    }
-
-    .bar-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.74rem;
-    }
-
-    .bar-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .bar-item-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      color: var(--text-soft);
-    }
-
-    .bar-track {
-      height: 7px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--matrix);
-    }
-
-    .bar-fill.dyn-fill {
-      background: var(--cyan);
-    }
-
-    .top-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.75rem;
+      min-height: 76px;
     }
 
-    .top-row {
+    .result-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 8px;
-      border-radius: 5px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-    }
-
-    .top-meta {
-      color: var(--muted);
-      font-size: 0.72rem;
-    }
-
-    .workspace-main {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .map-panel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      flex-direction: column;
       gap: 10px;
+      border-bottom: 1px solid rgba(26, 61, 39, 0.6);
+      padding-bottom: 4px;
     }
 
-    .map-panel.open {
-      display: flex;
-    }
-
-    .map-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .map-head h2 {
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--matrix);
-    }
-
-    .map-legend {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      color: var(--muted);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .result-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .res-key { color: var(--muted); }
+    .res-val { color: var(--text); font-weight: 600; text-align: right; }
+    .res-geo { color: var(--cyan); font-weight: 700; }
 
     #qsoMap {
       width: 100%;
-      height: 290px;
+      height: 310px;
       border-radius: 7px;
       border: 1px solid var(--border-strong);
       background: #040906;
-      z-index: 1;
     }
-#qsoMap .leaflet-tile-pane {
+
+    #qsoMap .leaflet-tile-pane {
       filter: grayscale(100%) invert(100%) sepia(100%) hue-rotate(85deg) saturate(165%) brightness(74%) contrast(105%);
     }
-    .leaflet-container {
-      background: #040906;
-      font-family: var(--mono);
+
+    .leaflet-control-attribution {
+      background: rgba(5, 10, 7, 0.78) !important;
+      color: var(--muted) !important;
+      font-size: 0.64rem !important;
     }
+
+    .leaflet-control-attribution a { color: var(--matrix) !important; }
 
     .leaflet-popup-content-wrapper, .leaflet-popup-tip {
       background: #0a140e;
       color: #e2fae9;
       border: 1px solid #00e676;
-    }
-
-    .leaflet-popup-content {
-      margin: 8px 10px;
-      font-size: 0.76rem;
-      line-height: 1.4;
-    }
-
-    .mobile-tg-bar {
-      display: none;
-      position: sticky;
-      top: max(6px, env(safe-area-inset-top));
-      z-index: 25;
-      background: rgba(10, 20, 14, 0.94);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 6px;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .mobile-tg-bar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tg-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 11px;
-      font-size: 0.75rem;
-      white-space: nowrap;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text-soft);
-      flex-shrink: 0;
-    }
-
-    .tg-pill-btn.selected {
-      border-color: var(--matrix);
-      background: var(--matrix-dim);
-      color: var(--matrix-bright);
-    }
-
-    .tg-pill-btn.is-dyn {
-      border-color: var(--cyan);
-      background: var(--cyan-dim);
-      color: var(--cyan);
-    }
-
-    .tg-pill-btn.is-tx {
-      border-color: var(--red);
-      background: var(--red-dim);
-      color: #ffffff;
-    }
-
-    .entity-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: nowrap;
-    }
-
-    .type-tag {
-      font-family: var(--mono);
-      font-size: 0.62rem;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 3px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .type-tag.infra {
-      color: var(--cyan);
-      border-color: rgba(45, 212, 191, 0.45);
-      background: var(--cyan-dim);
-    }
-
-    .type-tag.op {
-      color: var(--matrix);
-      border-color: rgba(0, 230, 118, 0.42);
-      background: var(--matrix-dim);
-    }
-
-    .type-tag.sys {
-      color: var(--amber);
-      border-color: rgba(245, 176, 65, 0.45);
-      background: var(--amber-dim);
-    }
-
-    .type-tag.watch {
-      color: #111a14;
-      background: var(--amber);
-      border-color: var(--amber);
-    }
-
-    .station-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      border-radius: 0;
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
-      border-bottom: 1px dashed rgba(0, 230, 118, 0.45);
-      text-align: left;
-    }
-
-    .station-btn.infra-btn {
-      border-bottom-color: rgba(45, 212, 191, 0.55);
-    }
-
-    .station-btn.sys-btn {
-      color: var(--amber);
-      border-bottom-color: rgba(245, 176, 65, 0.45);
-    }
-
-    .station-btn:hover {
-      background: none;
-      color: var(--matrix-bright);
-      border-bottom-color: var(--matrix-bright);
-    }
-
-    .station-btn.infra-btn:hover {
-      color: var(--cyan);
-      border-bottom-color: var(--cyan);
-    }
-
-    .alert-box {
-      display: none;
-      background: var(--red-dim);
-      border: 1px solid rgba(255, 59, 78, 0.55);
-      border-radius: 8px;
-      padding: 11px 15px;
-      font-family: var(--mono);
-      font-size: 0.81rem;
-      color: #fecaca;
-    }
-
-    .alert-box.visible {
-      display: block;
-    }
-
-    .tg-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .tg-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 15px 17px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      cursor: pointer;
-      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-    }
-
-    .tg-card:hover {
-      border-color: var(--border-strong);
-    }
-
-    .tg-card.selected {
-      border-color: var(--matrix);
-      box-shadow: 0 0 14px rgba(0, 230, 118, 0.14);
-    }
-
-    .tg-card.dynamic-idle {
-      border-style: dashed;
-      border-color: var(--border-strong);
-      background: rgba(10, 20, 14, 0.72);
-      cursor: default;
-    }
-
-    .tg-card.dynamic-active {
-      border-color: var(--cyan);
-      box-shadow: 0 0 16px rgba(45, 212, 191, 0.18);
-      background: linear-gradient(180deg, rgba(45, 212, 191, 0.1) 0%, var(--surface) 75%);
-    }
-
-    .tg-card.dynamic-active .tg-number {
-      color: var(--cyan);
-    }
-
-    .tg-card.dynamic-active .tg-state {
-      border-color: rgba(45, 212, 191, 0.5);
-      background: var(--cyan-dim);
-      color: var(--cyan);
-    }
-
-    .tg-card.transmitting {
-      border-style: solid;
-      border-color: var(--red);
-      box-shadow: 0 0 18px rgba(255, 59, 78, 0.24);
-      background: linear-gradient(180deg, rgba(255, 59, 78, 0.14) 0%, var(--surface) 75%);
-    }
-
-    .tg-card.transmitting.watched-hit {
-      border-color: var(--amber);
-      box-shadow: 0 0 22px rgba(245, 176, 65, 0.34);
-      background: linear-gradient(180deg, rgba(245, 176, 65, 0.18) 0%, var(--surface) 75%);
-    }
-
-    .tg-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .tg-name {
-      font-family: var(--mono);
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--text);
-    }
-
-    .tg-number {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--matrix);
-      margin-top: 2px;
-    }
-
-    .tg-state {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      padding: 4px 8px;
-      border-radius: 4px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      letter-spacing: 0.05em;
-      flex-shrink: 0;
-    }
-
-    .tg-card.transmitting .tg-state {
-      background: var(--red-dim);
-      border-color: rgba(255, 59, 78, 0.6);
-      color: #ff9ca6;
-    }
-
-    .tg-active-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 11px 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      min-height: 64px;
-    }
-
-    .tg-card.transmitting .tg-active-box {
-      border-color: rgba(255, 59, 78, 0.5);
-      background: rgba(255, 59, 78, 0.08);
-    }
-
-    .talker-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .talker-call {
-      font-family: var(--mono);
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--matrix-bright);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tg-card.transmitting .talker-call {
-      color: #ffffff;
-      text-shadow: 0 0 10px rgba(255, 59, 78, 0.45);
-    }
-
-    .talker-call.idle {
-      font-size: 0.85rem;
-      font-weight: 400;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-    }
-
-    .talker-info {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--text-soft);
-      word-break: break-word;
-    }
-
-    .talker-geo {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--cyan);
-      font-weight: 600;
-    }
-
-    .talker-timer {
-      font-family: var(--mono);
-      font-size: 1.04rem;
-      color: var(--amber);
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .tg-meta {
-      display: flex;
-      align-items: baseline;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nodes-count {
-      color: var(--text-soft);
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .nodes-line {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 8px;
-      align-items: center;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 15px 17px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .panel-header h2 {
-      font-family: var(--mono);
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--matrix);
-    }
-
-    .table-wrap {
-      width: 100%;
     }
 
     table {
@@ -1179,1141 +267,211 @@
 
     th, td {
       text-align: left;
-      padding: 9px 10px;
+      padding: 8px 9px;
       border-bottom: 1px solid var(--border);
-      vertical-align: middle;
     }
 
     th {
       color: var(--muted);
-      font-weight: 600;
       font-size: 0.71rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      white-space: nowrap;
     }
 
-    td.col-time {
-      color: var(--text-soft);
-      white-space: nowrap;
-      width: 1%;
+    tr:last-child td { border-bottom: none; }
+    .tg-code { color: var(--matrix-bright); font-weight: 700; }
+    .dtmf-cmd { color: var(--cyan); font-weight: 700; }
+
+    .dtmf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
     }
 
-    td.col-station {
-      white-space: nowrap;
-      width: 1%;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    td.col-info {
-      color: var(--text);
-      line-height: 1.4;
-      white-space: normal;
-      word-break: break-word;
-    }
-
-    .geo-inline {
-      display: inline-block;
-      margin-left: 6px;
-      color: var(--cyan);
-      font-size: 0.73rem;
-      font-weight: 600;
-    }
-
-    td.col-tg {
-      white-space: nowrap;
-      width: 1%;
-    }
-
-    .tg-chip {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 4px;
+    .dtmf-card {
       background: var(--surface-alt);
-      border: 1px solid var(--border-strong);
-      color: var(--matrix-bright);
-      font-size: 0.72rem;
-      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
     }
 
-    .tg-chip.dyn-chip {
-      border-color: rgba(45, 212, 191, 0.55);
-      background: var(--cyan-dim);
-      color: var(--cyan);
-    }
-
-    td.col-dur {
-      color: var(--amber);
-      font-weight: 600;
-      white-space: nowrap;
-      width: 1%;
-      text-align: right;
-    }
-
-    th.th-dur {
-      text-align: right;
-    }
-
-    tbody tr:hover {
-      background: rgba(0, 230, 118, 0.05);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .empty-row {
-      color: var(--muted);
-      text-align: center;
-      padding: 18px 10px;
-    }
+    .dtmf-card strong { color: var(--matrix-bright); display: block; margin-bottom: 3px; }
+    .dtmf-card span { color: var(--text-soft); }
 
     footer {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 15px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
+      justify-content: space-between;
       gap: 8px 16px;
       font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--text-soft);
-    }
-
-    .footer-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .footer-label {
+      font-size: 0.75rem;
       color: var(--muted);
     }
 
-    .footer-val {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .footer-sep {
-      color: var(--border-strong);
-      user-select: none;
-    }
-
-    body.tv-mode {
-      padding: 12px;
-    }
-
-    body.tv-mode .container {
-      max-width: 100%;
-    }
-
-    body.tv-mode .drawer-panel,
-    body.tv-mode footer,
-    body.tv-mode #exportCsvBtn,
-    body.tv-mode #clearLogBtn {
-      display: none !important;
-    }
-
-    body.tv-mode .workspace-main {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      align-items: start;
-      gap: 12px;
-    }
-
-    body.tv-mode .map-panel {
-      display: flex !important;
-      order: 2;
-    }
-
-    body.tv-mode #qsoMap {
-      height: 460px;
-    }
-
-    body.tv-mode .tg-grid {
-      order: 1;
-    }
-
-    body.tv-mode .talker-call {
-      font-size: 1.45rem;
-    }
-
-    body.tv-mode .talker-timer {
-      font-size: 1.25rem;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      background: rgba(2, 6, 4, 0.78);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 480px;
-      background: var(--surface);
-      border: 1px solid var(--matrix);
-      border-radius: 12px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 22px rgba(0, 230, 118, 0.14);
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      max-height: 86vh;
-      overflow-y: auto;
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-
-    .modal-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-family: var(--mono);
-      font-size: 1.22rem;
-      font-weight: 700;
-      color: var(--matrix-bright);
-      letter-spacing: 0.05em;
-    }
-
-    .modal-close {
-      padding: 6px 11px;
-      font-size: 0.85rem;
-    }
-
-    .modal-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.79rem;
-    }
-
-    .modal-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 7px 10px;
-      border-radius: 6px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-    }
-
-    .modal-key {
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .modal-val {
-      color: var(--text);
-      font-weight: 600;
-      text-align: right;
-      word-break: break-word;
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-top: 4px;
-    }
-
-    .modal-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1 1 auto;
-      padding: 9px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-elev);
-      color: var(--matrix-bright);
-      text-decoration: none;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .modal-link:hover {
-      border-color: var(--matrix);
-      background: var(--matrix-dim);
-    }
-
-    @media (max-width: 960px) {
-      body.tv-mode .workspace-main {
-        grid-template-columns: 1fr;
-      }
-      body.tv-mode #qsoMap {
-        height: 280px;
-      }
-    }
-
-    @media (max-width: 760px) {
-      body {
-        padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-      }
-
-      header {
-        padding: 12px 13px;
-        gap: 10px;
-      }
-
-      .station-title h1 {
-        font-size: 1.3rem;
-      }
-
-      .header-right {
-        width: 100%;
-        justify-content: space-between;
-        gap: 6px;
-      }
-
-      .clock-box, .status-pill {
-        font-size: 0.72rem;
-        padding: 6px 8px;
-      }
-
-      .noc-strip {
-        padding: 9px 11px;
-        font-size: 0.71rem;
-      }
-
-      .audio-bar {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .alert-controls-grid, .stats-columns {
-        grid-template-columns: 1fr;
-      }
-
-      .kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .mobile-tg-bar {
-        display: flex;
-      }
-
-      .tg-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-
-      .tg-card {
-        padding: 13px 14px;
-      }
-
-      #qsoMap {
-        height: 230px;
-      }
-
-      .panel {
-        padding: 13px 14px;
-      }
-
-      table, thead, tbody, tr, td {
-        display: block;
-        width: 100%;
-      }
-
-      thead {
-        display: none;
-      }
-
-      tbody {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-      }
-
-      tbody tr:not(.empty-tr) {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        grid-template-areas:
-          "station dur"
-          "info info"
-          "tg time";
-        gap: 6px 10px;
-        padding: 11px 12px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--surface-alt);
-      }
-
-      tbody tr:not(.empty-tr) td {
-        padding: 0;
-        border: none;
-        width: auto;
-      }
-
-      td.col-station { grid-area: station; font-size: 0.9rem; }
-      td.col-dur { grid-area: dur; font-size: 0.85rem; align-self: center; }
-      td.col-info { grid-area: info; font-size: 0.79rem; color: var(--text); }
-      td.col-tg { grid-area: tg; align-self: center; }
-      td.col-time { grid-area: time; font-size: 0.71rem; color: var(--muted); text-align: right; align-self: center; }
-
-      tr.empty-tr td {
-        border: 1px dashed var(--border);
-        border-radius: 8px;
-      }
-
-      footer {
-        padding: 10px 12px;
-        gap: 6px 12px;
-        font-size: 0.73rem;
-      }
-
-      .footer-sep {
-        display: none;
-      }
-
-      .footer-item {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .modal-backdrop {
-        align-items: flex-end;
-        padding: 0;
-      }
-
-      .modal-card {
-        max-width: 100%;
-        border-radius: 16px 16px 0 0;
-        border-left: none;
-        border-right: none;
-        border-bottom: none;
-        padding: 18px 16px max(22px, env(safe-area-inset-bottom)) 16px;
-        max-height: 82vh;
-      }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .dtmf-grid { grid-template-columns: 1fr; }
+      #qsoMap { height: 250px; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="station-id">
+      <div>
         <div class="station-title">
-          <h1><button type="button" class="title-trigger" data-station-call="MB7IYW">MB7IYW</button></h1>
-          <span id="gwBadge" class="badge">BRAMKA: SPRAWDZANIE</span>
-          <span id="gwTgBadge" class="badge">TG: --</span>
-          <span id="verBadge" class="badge ver">v3.1.0</span>
+          <h1>MB7IYW</h1>
+          <span id="modeBadge" class="badge ok">PORTAL STATYCZNY</span>
+          <span id="solarBadge" class="badge">SFI -- · Kp --</span>
+          <span class="badge">v4.0.0</span>
         </div>
         <div class="station-specs">
           <span>145.33750 MHz</span>
           <span>CTCSS 110.9 Hz</span>
-          <span>OP: <button type="button" class="station-btn" data-station-call="M7OYW">M7OYW</button></span>
+          <span>OP: M7OYW</span>
           <span>QTH: IO93</span>
           <span>NET: FM261</span>
         </div>
       </div>
-
       <div class="header-right">
-        <div id="clockLocal" class="clock-box" aria-live="off">---- -- -- --:--:--</div>
-        <div class="status-pill">
-          <span id="apiDot" class="dot"></span>
-          <span id="apiStatus">ŁĄCZENIE</span>
-        </div>
-        <button id="mapToggleBtn" type="button" class="tool-btn">
-          <span id="mapBtnLbl">Mapa</span>
-        </button>
-        <button id="alertsToggleBtn" type="button" class="tool-btn">
-          <span id="alertsDot" class="dot"></span>
-          <span id="alertsBtnLbl">Alerty</span>
-        </button>
-        <button id="statsToggleBtn" type="button" class="tool-btn">
-          <span id="statsBtnLbl">Statystyki</span>
-        </button>
-        <button id="tvToggleBtn" type="button" class="tool-btn">TV</button>
+        <div id="clockLocal" class="clock-box">---- -- -- --:--:--</div>
         <div class="lang-switch" role="group" aria-label="Language">
-          <button id="langPlBtn" type="button" data-lang="pl">PL</button>
-          <button id="langEnBtn" type="button" data-lang="en">EN</button>
+          <button id="langPlBtn" type="button">PL</button>
+          <button id="langEnBtn" type="button">EN</button>
         </div>
       </div>
     </header>
 
-    <section class="noc-strip" aria-label="Telemetria i audio">
-      <div class="noc-group">
-        <span id="solarChip" class="noc-chip">SFI -- · Kp --</span>
-        <span id="hwChip" class="noc-chip">HW: OCZEKIWANIE</span>
-        <span id="rfChip" class="noc-chip" style="display:none;">RF SQL</span>
-        <span id="dbChip" class="noc-chip">D1: --</span>
-      </div>
-      <div class="audio-bar">
-        <button id="audioPlayBtn" type="button">Odsłuch LIVE</button>
-        <canvas id="audioScope" class="audio-scope" width="112" height="24"></canvas>
-        <input id="audioVol" class="vol-slider" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
-        <span id="audioStatusMsg" class="audio-msg">OFF</span>
-        <audio id="liveAudioEl" preload="none" crossorigin="anonymous"></audio>
-      </div>
-    </section>
-
-    <section id="alertsPanel" class="drawer-panel" aria-label="Alerty i Watchlist">
-      <div class="drawer-head">
-        <h2 id="alertsPanelTitle">Pager i lista obserwowanych stacji (Watchlist)</h2>
-        <button id="testBeepBtn" type="button">Test dźwięku</button>
-      </div>
-      <div class="alert-controls-grid">
-        <div class="control-box">
-          <span id="lblSound" class="control-label">Sygnał dźwiękowy</span>
-          <div class="control-row">
-            <button id="soundToggleBtn" type="button">WYŁĄCZONY</button>
-          </div>
-          <span id="soundHint" class="hint-text">Generowany lokalnie przez Web Audio API.</span>
-        </div>
-        <div class="control-box">
-          <span id="lblNotify" class="control-label">Powiadomienia systemowe</span>
-          <div class="control-row">
-            <button id="notifyToggleBtn" type="button">WYŁĄCZONE</button>
-          </div>
-          <span id="notifyHint" class="hint-text">Wymaga zgody przeglądarki (iOS: tryb PWA).</span>
-        </div>
-        <div class="control-box">
-          <span id="lblAlertMode" class="control-label">Wyzwalanie alertu</span>
-          <select id="alertModeSelect">
-            <option value="all">Wszystkie monitorowane grupy</option>
-            <option value="selected">Tylko wybrana grupa</option>
-            <option value="watchlist">Tylko znaki z Watchlist</option>
-          </select>
-          <span id="modeHint" class="hint-text">Znaki z Watchlist zawsze wywołują podwójny ton.</span>
-        </div>
-      </div>
-      <div class="watchlist-bar">
-        <span id="lblWatchlist" class="control-label">Obserwowane znaki (Watchlist)</span>
-        <form id="watchlistForm" class="watchlist-form">
-          <input id="watchlistInput" type="text" maxlength="16" placeholder="np. M7OYW, G0DEMO" autocomplete="off">
-          <button id="watchlistAddBtn" type="submit">Dodaj znak</button>
-        </form>
-        <div id="watchlistChips" class="watchlist-chips"></div>
-      </div>
-    </section>
-
-    <section id="statsPanel" class="drawer-panel" aria-label="Statystyki ruchu">
-      <div class="drawer-head">
-        <h2 id="statsPanelTitle">Statystyki ruchu (chmura D1 + sesja)</h2>
-        <span id="statsRefHint" class="hint-text">Odniesienie dystansu: IO93</span>
-      </div>
-      <div id="statsKpiGrid" class="kpi-grid"></div>
-      <div class="stats-columns">
-        <div class="stats-box">
-          <div id="statsHourTitle" class="stats-box-title">Rozkład godzinowy (00-23)</div>
-          <div id="hourChart" class="hour-chart"></div>
-        </div>
-        <div class="stats-box">
-          <div id="statsTgTitle" class="stats-box-title">Udział grup TG</div>
-          <div id="tgShareBars" class="bar-list"></div>
-          <div id="statsTopTitle" class="stats-box-title" style="margin-top:6px;">Top 5 stacji</div>
-          <div id="topStationsList" class="top-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <nav id="mobileTgBar" class="mobile-tg-bar" aria-label="Szybki wybór grup"></nav>
-
-    <div id="alertBox" class="alert-box"></div>
-
-    <div class="workspace-main">
-      <section id="mapPanel" class="map-panel" aria-label="Mapa QSO">
-        <div class="map-head">
-          <h2 id="mapPanelTitle">Radarowa mapa QSO (ortodroma od IO93)</h2>
-          <div class="map-legend">
-            <span class="legend-item"><span class="dot online"></span><span>MB7IYW (IO93)</span></span>
-            <span class="legend-item"><span class="dot tx"></span><span id="legTx">Aktywne TX</span></span>
-            <span class="legend-item"><span class="dot cyan"></span><span id="legRecent">Ostatnie stacje</span></span>
-            <button id="mapFitBtn" type="button">Centruj</button>
-          </div>
-        </div>
+    <div class="grid-2">
+      <section class="panel">
+        <h2 id="mapTitle">Mapa zasięgu i radar ortodromy (IO93)</h2>
         <div id="qsoMap"></div>
       </section>
 
-      <section id="tgGrid" class="tg-grid" aria-label="Monitorowane grupy"></section>
+      <section class="panel">
+        <h2 id="lookupTitle">Wyszukiwarka stacji UK / HamDB i kalkulator QTH</h2>
+        <form id="lookupForm" class="search-form">
+          <input id="lookupInput" type="text" maxlength="16" placeholder="Znak (np. GB3HF, M7OYW) lub lokator (np. JO81)" autocomplete="off">
+          <button id="lookupBtn" type="submit">Sprawdź</button>
+          <button id="clearMapBtn" type="button">Reset</button>
+        </form>
+        <div id="lookupResult" class="result-box">
+          <span id="lookupHint" style="color: var(--muted);">Wpisz znak stacji lub 4/6-znakowy lokator Maidenhead, aby policzyć dystans, azymut od IO93 i wyrysować kierunek na mapie.</span>
+        </div>
+      </section>
     </div>
 
     <section class="panel">
-      <div class="panel-header">
-        <h2 id="logTitle">Ostatnia aktywność (wszystkie grupy)</h2>
-        <div class="header-right">
-          <button id="resetFilterBtn" type="button" style="display:none;">Pokaż wszystkie</button>
-          <button id="syncDbBtn" type="button">Sync D1</button>
-          <button id="exportCsvBtn" type="button">Eksport CSV</button>
-          <button id="clearLogBtn" type="button">Wyczyść widok</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th id="thDateTime">Data i godzina</th>
-              <th id="thCall">Stacja</th>
-              <th id="thInfo">Dane na żywo</th>
-              <th id="thGroup">Grupa</th>
-              <th id="thDuration" class="th-dur">Czas</th>
-            </tr>
-          </thead>
-          <tbody id="logBody">
-            <tr class="empty-tr"><td colspan="5" class="empty-row">Brak zarejestrowanych transmisji w tej sesji.</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <h2 id="tgTitle">Grupy rozmowne (TG) i sterowanie DTMF</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>TG</th>
+            <th id="thName">Nazwa grupy</th>
+            <th id="thDtmf">Komenda DTMF</th>
+            <th id="thRole">Uwagi</th>
+          </tr>
+        </thead>
+        <tbody id="tgTableBody"></tbody>
+      </table>
+      <div id="dtmfHelp" class="dtmf-grid"></div>
     </section>
 
     <footer>
-      <div class="footer-item">
-        <span id="footUpdLabel" class="footer-label">Aktualizacja:</span>
-        <span id="lastUpdate" class="footer-val">--:--:--</span>
-      </div>
-      <span class="footer-sep" aria-hidden="true">|</span>
-      <div class="footer-item">
-        <span id="footVerLabel" class="footer-label">Wersja:</span>
-        <span id="footerVer" class="footer-val">v3.1.0</span>
-      </div>
-      <span class="footer-sep" aria-hidden="true">|</span>
-      <div class="footer-item">
-        <span id="footSrcLabel" class="footer-label">Źródło:</span>
-        <span id="footerSources" class="footer-val">s1.d4a.uk + D1 + RSGB API + HamDB + NOAA</span>
-      </div>
+      <span id="footLeft">MB7IYW Simplex VHF Gateway · South Yorkshire (IO93) · Zero zapytań do API reflektora</span>
+      <span id="footRight">Źródła: OpenStreetMap, uk-nodes.json (RSGB ETCC), HamDB, NOAA SWPC</span>
     </footer>
-  </div>
-
-  <div id="stationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalCallTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div id="modalCallTitle" class="modal-title"></div>
-        <button id="modalCloseBtn" type="button" class="modal-close">X</button>
-      </div>
-      <div id="modalRows" class="modal-rows"></div>
-      <div id="modalActions" class="modal-actions"></div>
-    </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
-    const CONFIG = {
-      version: 'v3.1.1',
-      workerBase: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
-      audioStreamUrl: 'https://audio.szczepanik.uk/mb7iyw.mp3',
-      ukNodesUrl: './uk-nodes.json',
-      hamDbBase: 'https://api.hamdb.org',
-      hamDbApp: 'mb7iyw-monitor',
-      gatewayCallsign: 'MB7IYW',
-      gatewayGrid: 'IO93',
-      pollIntervalMs: 2000,
-      dbSyncIntervalMs: 15000,
-      telemetryIntervalMs: 20000,
-      solarIntervalMs: 600000,
-      maxHistory: 250,
-      lookupTtlMs: 7 * 24 * 60 * 60 * 1000,
-      storageKey: 'mb7iyw_last_heard_v1',
-      langKey: 'mb7iyw_lang_v1',
-      lookupCacheKey: 'mb7iyw_call_cache_v2',
-      rsgbCacheKey: 'mb7iyw_rsgb_cache_v1',
-      alertsKey: 'mb7iyw_alerts_v1',
-      hideBeforeKey: 'mb7iyw_hide_before_v1',
-      talkgroups: [
-        { id: 26102, name: 'UK NORTH', isDefault: true },
-        { id: 26101, name: 'UK SOUTH', isDefault: false },
-        { id: 26061, name: 'PL LEGNICA', isDefault: false },
-        { id: 3109312, name: 'POLONIA USA', isDefault: false },
-        { id: 2610, name: 'POLONIA GLOBAL', isDefault: false }
-      ],
-      localDirectory: {
-        MB7IYW: {
-          typePl: 'Bramka Simplex VHF (SVXLink)',
-          typeEn: 'VHF Simplex Gateway (SVXLink)',
-          freq: '145.33750 MHz',
-          ctcss: '110.9 Hz',
-          operator: 'M7OYW',
-          region: 'South Yorkshire, UK',
-          grid: 'IO93',
-          network: 'FM261 (s1.d4a.uk)'
-        }
-      }
-    };
+    const HOME_GRID = 'IO93';
+    const TALKGROUPS = [
+      { id: 26102, name: 'UK NORTH', rolePl: 'Domyślna grupa startowa', roleEn: 'Default talkgroup' },
+      { id: 26101, name: 'UK SOUTH', rolePl: 'Monitorowana', roleEn: 'Monitored' },
+      { id: 26061, name: 'PL LEGNICA', rolePl: 'Monitorowana', roleEn: 'Monitored' },
+      { id: 3109312, name: 'POLONIA USA', rolePl: 'Monitorowana', roleEn: 'Monitored' },
+      { id: 2610, name: 'POLONIA GLOBAL', rolePl: 'Monitorowana', roleEn: 'Monitored' }
+    ];
 
     const I18N = {
       pl: {
-        pageTitle: 'MB7IYW | Monitor SVXLink',
-        gridAria: 'Monitorowane grupy',
-        gwChecking: 'BRAMKA: SPRAWDZANIE',
-        gwOnline: 'BRAMKA: ONLINE',
-        gwTx: 'BRAMKA: TX',
-        gwNotListed: 'BRAMKA: BRAK NA LIŚCIE',
-        tgStandby: 'TG: STANDBY',
-        apiConnecting: 'ŁĄCZENIE',
-        apiError: 'BŁĄD API',
-        apiOnline: (count) => 'ONLINE (' + count + ')',
-        mapBtn: 'Mapa',
-        alertsBtn: 'Alerty',
-        statsBtn: 'Statystyki',
-        mapPanelTitle: 'Radarowa mapa QSO (ortodroma od IO93)',
-        legTx: 'Aktywne TX',
-        legRecent: 'Ostatnie stacje',
-        mapFit: 'Centruj',
-        audioPlay: 'Odsłuch LIVE',
-        audioStop: 'Zatrzymaj',
-        audioOff: 'OFF',
-        audioConnecting: 'ŁĄCZENIE...',
-        audioPlaying: 'LIVE',
-        audioErr: 'OFFLINE (Blok C)',
-        hwWait: 'HW: OCZEKIWANIE',
-        hwStale: 'HW: BRAK SYGNAŁU',
-        rfOpen: 'RF SQL: OTWARTY',
-        rfIdle: 'RF: CISZA',
-        dbCloud: (n) => 'D1: ' + n,
-        dbLocal: 'D1: LOKALNIE',
-        alertsPanelTitle: 'Pager i lista obserwowanych stacji (Watchlist)',
-        testBeep: 'Test dźwięku',
-        lblSound: 'Sygnał dźwiękowy',
-        soundOn: 'WŁĄCZONY',
-        soundOff: 'WYŁĄCZONY',
-        soundHint: 'Generowany lokalnie przez Web Audio API.',
-        lblNotify: 'Powiadomienia systemowe',
-        notifyOn: 'WŁĄCZONE',
-        notifyOff: 'WYŁĄCZONE',
-        notifyBlocked: 'ZABLOKOWANE',
-        notifyUnsupported: 'NIEOBSŁUGIWANE',
-        notifyHint: 'Wymaga zgody przeglądarki (iOS: tryb PWA).',
-        lblAlertMode: 'Wyzwalanie alertu',
-        modeAll: 'Wszystkie monitorowane grupy',
-        modeSelected: 'Tylko wybrana grupa',
-        modeWatchlist: 'Tylko znaki z Watchlist',
-        modeHint: 'Znaki z Watchlist zawsze wywołują podwójny ton.',
-        lblWatchlist: 'Obserwowane znaki (Watchlist)',
-        watchPlaceholder: 'np. M7OYW, G0DEMO',
-        watchAdd: 'Dodaj znak',
-        watchEmpty: 'Brak dodanych znaków. Wpisz znak i kliknij Dodaj.',
-        statsPanelTitle: 'Statystyki ruchu (chmura D1 + sesja)',
-        statsRefHint: (grid) => 'Odniesienie dystansu: ' + grid,
-        kpiTotalTx: 'Transmisje',
-        kpiAirTime: 'Łączny czas',
-        kpiTopTg: 'Najaktywniejsza TG',
-        kpiTopCall: 'Najczęstsza stacja',
-        statsHourTitle: 'Rozkład godzinowy (00-23)',
-        statsTgTitle: 'Udział grup TG',
-        statsTopTitle: 'Top 5 stacji',
-        statsDynBucket: 'DTMF (INNE GRUPY)',
-        statsNoData: 'Brak danych w historii.',
-        defaultTag: ' (DOMYŚLNA)',
-        dynCardTitle: 'GRUPA DYNAMICZNA',
-        dynActiveTitle: 'DTMF · DYNAMICZNA',
-        dynActiveSub: (id) => 'TG ' + id + ' (WYBRANA PRZEZ MB7IYW)',
-        dynIdleSub: 'AUTO-WYKRYWANIE DTMF',
-        dynLastUsed: (id) => 'OSTATNIA DTMF: TG ' + id,
-        dynWaiting: 'Wklep grupę spoza listy na bramce',
-        dynHint: 'Aktywuje się automatycznie po zmianie TG przez MB7IYW',
-        dynStateIdle: 'STANDBY',
-        dynStateActive: 'DTMF ON',
-        txActive: 'NADAWANIE',
-        idleState: 'CISZA',
-        waitingSignal: 'Oczekiwanie na sygnał',
-        nodesLabel: 'Węzły:',
-        noNodes: 'brak węzłów',
-        allShort: 'Wszystkie',
-        loadingInfo: 'Pobieranie danych...',
-        etccHint: 'Bramka / przemiennik UK',
-        plRptHint: 'Przemiennik PL',
-        bridgeHint: 'Mostek / łącze sieciowe',
-        localGrid: (g) => 'Lokalnie (' + g + ')',
-        logTitleAll: 'Ostatnia aktywność (wszystkie grupy)',
-        logTitleFiltered: (id, name) => 'Ostatnia aktywność: TG ' + id + ' (' + name + ')',
-        showAll: 'Pokaż wszystkie',
-        syncDb: 'Sync D1',
-        exportCsv: 'Eksport CSV',
-        clearLog: 'Wyczyść widok',
-        thDateTime: 'Data i godzina',
-        thCall: 'Stacja',
-        thInfo: 'Dane na żywo',
-        thGroup: 'Grupa',
-        thDuration: 'Czas',
-        emptyLog: 'Brak zarejestrowanych transmisji dla wybranego widoku.',
-        footUpdLabel: 'Aktualizacja:',
-        footVerLabel: 'Wersja:',
-        footSrcLabel: 'Źródło:',
-        errorBanner: (msg) => 'Brak połączenia z reflektorem (' + msg + '). Ponowna próba automatycznie.',
-        modalType: 'Typ stacji',
-        modalFreq: 'Częstotliwość TX',
-        modalRxFreq: 'Częstotliwość RX',
-        modalCtcss: 'Ton CTCSS',
-        modalStatus: 'Status ETCC',
-        modalMode: 'Tryb / pasmo',
-        modalKeeper: 'Opiekun (Keeper)',
-        modalEtccSrc: 'Źródło UK',
-        modalSrcLive: 'RSGB API (na żywo)',
-        modalSrcCsv: 'uk-nodes.json (ETCC CSV)',
-        modalOp: 'Operator',
-        modalRegion: 'Region / QTH',
-        modalNet: 'Sieć',
-        modalGrid: 'Lokator',
-        modalGeo: 'Dystans i azymut',
-        modalRefState: 'Status w reflektorze',
-        modalRefTg: 'Aktywna grupa',
-        modalRefMon: 'Monitorowane TG',
-        modalRefMeta: 'Opis z reflektora',
-        modalHamDb: 'Baza HamDB',
-        modalStateTx: 'NADAWANIE (TX)',
-        modalStateOnline: 'POŁĄCZONY (ONLINE)',
-        modalStateOffline: 'Poza listą aktywnych węzłów',
-        modalNoHamDb: 'Brak wpisu w publicznej bazie HamDB',
-        btnWatchAdd: 'Dodaj do Watchlist',
-        btnWatchRemove: 'Usuń z Watchlist',
-        btnFindEtcc: 'Znajdź w ukrepeater.net',
-        btnOpenEtcc: 'Portal ukrepeater.net',
-        btnFindPl: 'Znajdź w przemienniki.eu',
-        btnOpenPl: 'Portal przemienniki.eu',
-        btnQrz: 'Profil QRZ.com',
-        btnClose: 'Zamknij',
-        notifTitle: (call, tg) => call + ' nadaje na TG ' + tg,
-        notifWatchPrefix: '[WATCHLIST] '
+        title: 'MB7IYW | Portal bramki SVXLink',
+        modeBadge: 'PORTAL STATYCZNY',
+        mapTitle: 'Mapa zasięgu i radar ortodromy (IO93)',
+        lookupTitle: 'Wyszukiwarka stacji UK / HamDB i kalkulator QTH',
+        placeholder: 'Znak (np. GB3HF, M7OYW) lub lokator (np. JO81)',
+        btnCheck: 'Sprawdź',
+        btnReset: 'Reset',
+        hint: 'Wpisz znak stacji lub 4/6-znakowy lokator Maidenhead, aby policzyć dystans, azymut od IO93 i wyrysować kierunek na mapie.',
+        searching: 'Wyszukiwanie...',
+        notFound: 'Brak danych w lokalnej bazie UK (uk-nodes.json) oraz w HamDB.',
+        tgTitle: 'Grupy rozmowne (TG) i sterowanie DTMF',
+        thName: 'Nazwa grupy',
+        thDtmf: 'Komenda DTMF',
+        thRole: 'Uwagi',
+        dtmfCards: [
+          ['91<TG>#', 'Przełącza bramkę na wybraną grupę rozmowną'],
+          ['910#', 'Rozłącza aktywną grupę i wraca do nasłuchu'],
+          ['*#', 'Wywołuje komunikat statusu bramki']
+        ],
+        footLeft: 'MB7IYW Simplex VHF Gateway · South Yorkshire (IO93) · Zero zapytań do API reflektora',
+        lblCall: 'Stacja / cel',
+        lblSource: 'Źródło',
+        lblDetails: 'Parametry / QTH',
+        lblGrid: 'Lokator',
+        lblGeo: 'Dystans i azymut od IO93',
+        localGrid: 'Lokalnie (kwadrat IO93)'
       },
       en: {
-        pageTitle: 'MB7IYW | SVXLink Monitor',
-        gridAria: 'Monitored talkgroups',
-        gwChecking: 'GATEWAY: CHECKING',
-        gwOnline: 'GATEWAY: ONLINE',
-        gwTx: 'GATEWAY: TX',
-        gwNotListed: 'GATEWAY: NOT LISTED',
-        tgStandby: 'TG: STANDBY',
-        apiConnecting: 'CONNECTING',
-        apiError: 'API ERROR',
-        apiOnline: (count) => 'ONLINE (' + count + ')',
-        mapBtn: 'Map',
-        alertsBtn: 'Alerts',
-        statsBtn: 'Stats',
-        mapPanelTitle: 'QSO Radar Map (great-circle from IO93)',
-        legTx: 'Active TX',
-        legRecent: 'Recent stations',
-        mapFit: 'Center',
-        audioPlay: 'Listen LIVE',
-        audioStop: 'Stop',
-        audioOff: 'OFF',
-        audioConnecting: 'CONNECTING...',
-        audioPlaying: 'LIVE',
-        audioErr: 'OFFLINE (Block C)',
-        hwWait: 'HW: STANDBY',
-        hwStale: 'HW: STALE',
-        rfOpen: 'RF SQL: OPEN',
-        rfIdle: 'RF: IDLE',
-        dbCloud: (n) => 'D1: ' + n,
-        dbLocal: 'D1: LOCAL',
-        alertsPanelTitle: 'Pager & Station Watchlist',
-        testBeep: 'Test beep',
-        lblSound: 'Audio alert',
-        soundOn: 'ENABLED',
-        soundOff: 'DISABLED',
-        soundHint: 'Generated locally via Web Audio API.',
-        lblNotify: 'System notifications',
-        notifyOn: 'ENABLED',
-        notifyOff: 'DISABLED',
-        notifyBlocked: 'BLOCKED',
-        notifyUnsupported: 'UNSUPPORTED',
-        notifyHint: 'Requires browser permission (iOS: PWA mode).',
-        lblAlertMode: 'Alert trigger',
-        modeAll: 'All monitored talkgroups',
-        modeSelected: 'Selected talkgroup only',
-        modeWatchlist: 'Watchlist callsigns only',
-        modeHint: 'Watchlist hits always play a double tone.',
-        lblWatchlist: 'Watched callsigns (Watchlist)',
-        watchPlaceholder: 'e.g. M7OYW, G0DEMO',
-        watchAdd: 'Add call',
-        watchEmpty: 'No callsigns added yet. Enter a callsign above.',
-        statsPanelTitle: 'Traffic analytics (D1 cloud + session)',
-        statsRefHint: (grid) => 'Distance reference: ' + grid,
-        kpiTotalTx: 'Transmissions',
-        kpiAirTime: 'Total air time',
-        kpiTopTg: 'Busiest TG',
-        kpiTopCall: 'Top station',
-        statsHourTitle: 'Hourly activity (00-23)',
-        statsTgTitle: 'Talkgroup share',
-        statsTopTitle: 'Top 5 stations',
-        statsDynBucket: 'DTMF (OTHER TGS)',
-        statsNoData: 'No history recorded yet.',
-        defaultTag: ' (DEFAULT)',
-        dynCardTitle: 'DYNAMIC TALKGROUP',
-        dynActiveTitle: 'DTMF · DYNAMIC',
-        dynActiveSub: (id) => 'TG ' + id + ' (KEYED ON MB7IYW)',
-        dynIdleSub: 'DTMF AUTO-DETECT',
-        dynLastUsed: (id) => 'LAST DTMF: TG ' + id,
-        dynWaiting: 'Key any non-listed TG via DTMF',
-        dynHint: 'Activates automatically when MB7IYW joins another TG',
-        dynStateIdle: 'STANDBY',
-        dynStateActive: 'DTMF ON',
-        txActive: 'TX ACTIVE',
-        idleState: 'IDLE',
-        waitingSignal: 'Waiting for signal',
-        nodesLabel: 'Nodes:',
-        noNodes: 'no nodes',
-        allShort: 'All',
-        loadingInfo: 'Fetching details...',
-        etccHint: 'UK gateway / repeater',
-        plRptHint: 'PL repeater',
-        bridgeHint: 'Network bridge / trunk',
-        localGrid: (g) => 'Local (' + g + ')',
-        logTitleAll: 'Recent activity (all talkgroups)',
-        logTitleFiltered: (id, name) => 'Recent activity: TG ' + id + ' (' + name + ')',
-        showAll: 'Show all',
-        syncDb: 'Sync D1',
-        exportCsv: 'Export CSV',
-        clearLog: 'Clear view',
-        thDateTime: 'Date & time',
-        thCall: 'Station',
-        thInfo: 'Live details',
-        thGroup: 'Talkgroup',
-        thDuration: 'Duration',
-        emptyLog: 'No transmissions recorded for the selected view.',
-        footUpdLabel: 'Updated:',
-        footVerLabel: 'Version:',
-        footSrcLabel: 'Source:',
-        errorBanner: (msg) => 'Reflector connection error (' + msg + '). Retrying automatically.',
-        modalType: 'Station type',
-        modalFreq: 'TX frequency',
-        modalRxFreq: 'RX frequency',
-        modalCtcss: 'CTCSS tone',
-        modalStatus: 'ETCC status',
-        modalMode: 'Mode / band',
-        modalKeeper: 'Keeper',
-        modalEtccSrc: 'UK data source',
-        modalSrcLive: 'RSGB API (live)',
-        modalSrcCsv: 'uk-nodes.json (ETCC CSV)',
-        modalOp: 'Operator',
-        modalRegion: 'Region / QTH',
-        modalNet: 'Network',
-        modalGrid: 'Grid locator',
-        modalGeo: 'Distance & bearing',
-        modalRefState: 'Reflector status',
-        modalRefTg: 'Active TG',
-        modalRefMon: 'Monitored TGs',
-        modalRefMeta: 'Reflector info',
-        modalHamDb: 'HamDB record',
-        modalStateTx: 'TRANSMITTING (TX)',
-        modalStateOnline: 'CONNECTED (ONLINE)',
-        modalStateOffline: 'Not on active node list',
-        modalNoHamDb: 'No record in public HamDB database',
-        btnWatchAdd: 'Add to Watchlist',
-        btnWatchRemove: 'Remove from Watchlist',
-        btnFindEtcc: 'Find on ukrepeater.net',
-        btnOpenEtcc: 'Open ukrepeater.net',
-        btnFindPl: 'Find on przemienniki.eu',
-        btnOpenPl: 'Open przemienniki.eu',
-        btnQrz: 'QRZ.com profile',
-        btnClose: 'Close',
-        notifTitle: (call, tg) => call + ' transmitting on TG ' + tg,
-        notifWatchPrefix: '[WATCHLIST] '
+        title: 'MB7IYW | SVXLink Gateway Portal',
+        modeBadge: 'STATIC PORTAL',
+        mapTitle: 'Coverage map & great-circle radar (IO93)',
+        lookupTitle: 'UK / HamDB station lookup & QTH calculator',
+        placeholder: 'Callsign (e.g. GB3HF, M7OYW) or grid (e.g. JO81)',
+        btnCheck: 'Lookup',
+        btnReset: 'Reset',
+        hint: 'Enter any callsign or 4/6-character Maidenhead locator to calculate distance, bearing from IO93 and plot it on the map.',
+        searching: 'Searching...',
+        notFound: 'No record found in local UK database (uk-nodes.json) or HamDB.',
+        tgTitle: 'Talkgroups (TG) & DTMF control',
+        thName: 'Talkgroup name',
+        thDtmf: 'DTMF command',
+        thRole: 'Notes',
+        dtmfCards: [
+          ['91<TG>#', 'Selects the requested talkgroup on the gateway'],
+          ['910#', 'Disconnects active talkgroup and returns to idle'],
+          ['*#', 'Triggers gateway status announcement']
+        ],
+        footLeft: 'MB7IYW Simplex VHF Gateway · South Yorkshire (IO93) · Zero reflector API traffic',
+        lblCall: 'Station / target',
+        lblSource: 'Source',
+        lblDetails: 'Details / QTH',
+        lblGrid: 'Locator',
+        lblGeo: 'Distance & bearing from IO93',
+        localGrid: 'Local (IO93 square)'
       }
     };
 
-    const TG_MAP = new Map(CONFIG.talkgroups.map(tg => [tg.id, tg]));
-    const activeSessions = new Map();
-    const pendingLookups = new Set();
-    const pendingRsgbLookups = new Set();
-    let callCache = loadJsonStorage(CONFIG.lookupCacheKey, {});
-    let rsgbCache = loadJsonStorage(CONFIG.rsgbCacheKey, {});
-    let ukNodesDb = {};
-    let historyLog = loadHistory();
-    let alertSettings = loadAlertSettings();
-    let currentLang = loadLanguage();
-    let hideBeforeTs = loadHideBeforeTs();
-    let selectedTgFilter = null;
-    let activeModalCall = null;
-    let mapOpen = window.innerWidth > 760;
-    let alertsOpen = false;
-    let statsOpen = false;
-    let tvMode = false;
-    let audioCtx = null;
-    let streamAudioCtx = null;
-    let streamAnalyser = null;
-    let streamSourceConnected = false;
-    let scopeRafId = null;
-    let audioPlaying = false;
-    let leafletMap = null;
-    let mapDynamicLayer = null;
+    let lang = (localStorage.getItem('mb7iyw_lang_v1') === 'en') ? 'en' : 'pl';
+    let ukNodes = {};
+    let map = null;
+    let targetLayer = null;
 
-    let appState = {
-      status: 'connecting',
-      nodes: [],
-      nodeCount: 0,
-      dynamicTg: null,
-      lastDynamicTg: null,
-      dbConnected: false,
-      solar: null,
-      telemetry: null,
-      hasLoaded: false,
-      lastUpdateDate: null,
-      errorMessage: null
-    };
-
-    const els = {
-      tgGrid: document.getElementById('tgGrid'),
-      mobileTgBar: document.getElementById('mobileTgBar'),
-      logBody: document.getElementById('logBody'),
-      logTitle: document.getElementById('logTitle'),
-      apiDot: document.getElementById('apiDot'),
-      apiStatus: document.getElementById('apiStatus'),
-      gwBadge: document.getElementById('gwBadge'),
-      gwTgBadge: document.getElementById('gwTgBadge'),
-      verBadge: document.getElementById('verBadge'),
-      alertBox: document.getElementById('alertBox'),
-      lastUpdate: document.getElementById('lastUpdate'),
-      footerVer: document.getElementById('footerVer'),
-      footUpdLabel: document.getElementById('footUpdLabel'),
-      footVerLabel: document.getElementById('footVerLabel'),
-      footSrcLabel: document.getElementById('footSrcLabel'),
-      clockLocal: document.getElementById('clockLocal'),
-      solarChip: document.getElementById('solarChip'),
-      hwChip: document.getElementById('hwChip'),
-      rfChip: document.getElementById('rfChip'),
-      dbChip: document.getElementById('dbChip'),
-      audioPlayBtn: document.getElementById('audioPlayBtn'),
-      audioScope: document.getElementById('audioScope'),
-      audioVol: document.getElementById('audioVol'),
-      audioStatusMsg: document.getElementById('audioStatusMsg'),
-      liveAudioEl: document.getElementById('liveAudioEl'),
-      mapToggleBtn: document.getElementById('mapToggleBtn'),
-      mapBtnLbl: document.getElementById('mapBtnLbl'),
-      mapPanel: document.getElementById('mapPanel'),
-      mapPanelTitle: document.getElementById('mapPanelTitle'),
-      legTx: document.getElementById('legTx'),
-      legRecent: document.getElementById('legRecent'),
-      mapFitBtn: document.getElementById('mapFitBtn'),
-      tvToggleBtn: document.getElementById('tvToggleBtn'),
-      syncDbBtn: document.getElementById('syncDbBtn'),
-      clearLogBtn: document.getElementById('clearLogBtn'),
-      exportCsvBtn: document.getElementById('exportCsvBtn'),
-      resetFilterBtn: document.getElementById('resetFilterBtn'),
-      langPlBtn: document.getElementById('langPlBtn'),
-      langEnBtn: document.getElementById('langEnBtn'),
-      thDateTime: document.getElementById('thDateTime'),
-      thCall: document.getElementById('thCall'),
-      thInfo: document.getElementById('thInfo'),
-      thGroup: document.getElementById('thGroup'),
-      thDuration: document.getElementById('thDuration'),
-      alertsToggleBtn: document.getElementById('alertsToggleBtn'),
-      alertsDot: document.getElementById('alertsDot'),
-      alertsBtnLbl: document.getElementById('alertsBtnLbl'),
-      statsToggleBtn: document.getElementById('statsToggleBtn'),
-      statsBtnLbl: document.getElementById('statsBtnLbl'),
-      alertsPanel: document.getElementById('alertsPanel'),
-      alertsPanelTitle: document.getElementById('alertsPanelTitle'),
-      testBeepBtn: document.getElementById('testBeepBtn'),
-      lblSound: document.getElementById('lblSound'),
-      soundToggleBtn: document.getElementById('soundToggleBtn'),
-      soundHint: document.getElementById('soundHint'),
-      lblNotify: document.getElementById('lblNotify'),
-      notifyToggleBtn: document.getElementById('notifyToggleBtn'),
-      notifyHint: document.getElementById('notifyHint'),
-      lblAlertMode: document.getElementById('lblAlertMode'),
-      alertModeSelect: document.getElementById('alertModeSelect'),
-      modeHint: document.getElementById('modeHint'),
-      lblWatchlist: document.getElementById('lblWatchlist'),
-      watchlistForm: document.getElementById('watchlistForm'),
-      watchlistInput: document.getElementById('watchlistInput'),
-      watchlistAddBtn: document.getElementById('watchlistAddBtn'),
-      watchlistChips: document.getElementById('watchlistChips'),
-      statsPanel: document.getElementById('statsPanel'),
-      statsPanelTitle: document.getElementById('statsPanelTitle'),
-      statsRefHint: document.getElementById('statsRefHint'),
-      statsKpiGrid: document.getElementById('statsKpiGrid'),
-      statsHourTitle: document.getElementById('statsHourTitle'),
-      hourChart: document.getElementById('hourChart'),
-      statsTgTitle: document.getElementById('statsTgTitle'),
-      tgShareBars: document.getElementById('tgShareBars'),
-      statsTopTitle: document.getElementById('statsTopTitle'),
-      topStationsList: document.getElementById('topStationsList'),
-      stationModal: document.getElementById('stationModal'),
-      modalCallTitle: document.getElementById('modalCallTitle'),
-      modalRows: document.getElementById('modalRows'),
-      modalActions: document.getElementById('modalActions'),
-      modalCloseBtn: document.getElementById('modalCloseBtn')
-    };
-
-    function t() {
-      return I18N[currentLang] || I18N.pl;
+    function t() { return I18N[lang] || I18N.pl; }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function esc(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function pad2(n) {
-      return String(n).padStart(2, '0');
-    }
-
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function formatDateIso(date) {
-      return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
-    }
-
-    function formatTime24(date) {
-      return pad2(date.getHours()) + ':' + pad2(date.getMinutes()) + ':' + pad2(date.getSeconds());
-    }
-
-    function formatDuration(seconds) {
-      const s = Math.max(0, Math.floor(seconds));
-      const hrs = Math.floor(s / 3600);
-      const mins = Math.floor((s % 3600) / 60);
-      const secs = s % 60;
-      if (hrs > 0) return hrs + ':' + pad2(mins) + ':' + pad2(secs);
-      return pad2(mins) + ':' + pad2(secs);
-    }
-
-    function formatUptimeShort(sec) {
-      const s = Math.max(0, Number(sec) || 0);
-      const d = Math.floor(s / 86400);
-      const h = Math.floor((s % 86400) / 3600);
-      if (d > 0) return d + 'd ' + h + 'h';
-      const m = Math.floor((s % 3600) / 60);
-      return h + 'h ' + m + 'm';
-    }
-
-    function parseDurationToSec(val) {
-      if (typeof val === 'number' && !Number.isNaN(val)) return val;
-      const parts = String(val || '0:00').split(':').map(Number);
-      if (parts.some(Number.isNaN)) return 0;
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      return parts[0] || 0;
-    }
-
-    function updateClock() {
-      const now = new Date();
-      els.clockLocal.textContent = formatDateIso(now) + ' ' + formatTime24(now);
-    }
-
-    function gridToLatLon(rawGrid) {
-      const g = String(rawGrid || '').trim().toUpperCase();
+    function gridToLatLon(raw) {
+      const g = String(raw || '').trim().toUpperCase();
       if (!/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(g)) return null;
-      let lon = (g.charCodeAt(0) - 65) * 20 - 180;
-      let lat = (g.charCodeAt(1) - 65) * 10 - 90;
-      lon += Number(g[2]) * 2;
-      lat += Number(g[3]) * 1;
+      let lon = (g.charCodeAt(0) - 65) * 20 - 180 + Number(g[2]) * 2;
+      let lat = (g.charCodeAt(1) - 65) * 10 - 90 + Number(g[3]) * 1;
       if (g.length === 6) {
         lon += (g.charCodeAt(4) - 65) * (2 / 24) + (1 / 24);
         lat += (g.charCodeAt(5) - 65) * (1 / 24) + (0.5 / 24);
@@ -2324,1747 +482,229 @@
       return { lat, lon, grid: g };
     }
 
-    const HOME_COORDS = gridToLatLon(CONFIG.gatewayGrid);
+    const HOME = gridToLatLon(HOME_GRID);
 
-    function computeGeoFromGrid(targetGrid) {
-      if (!HOME_COORDS || !targetGrid) return null;
-      const dest = gridToLatLon(targetGrid);
-      if (!dest) return null;
-
-      if (dest.grid.slice(0, 4) === HOME_COORDS.grid.slice(0, 4) && dest.grid.length === 4) {
-        return { local: true, grid: dest.grid, km: 0, mi: 0, bearing: null, compass: '', lat: dest.lat, lon: dest.lon };
+    function computeGeo(grid) {
+      const dest = gridToLatLon(grid);
+      if (!HOME || !dest) return null;
+      if (dest.grid.slice(0, 4) === HOME.grid.slice(0, 4) && dest.grid.length === 4) {
+        return { local: true, grid: dest.grid, lat: dest.lat, lon: dest.lon, km: 0, mi: 0, bearing: null, compass: '' };
       }
-
-      const toRad = (deg) => deg * Math.PI / 180;
-      const toDeg = (rad) => rad * 180 / Math.PI;
-      const lat1 = toRad(HOME_COORDS.lat);
-      const lat2 = toRad(dest.lat);
-      const dLat = toRad(dest.lat - HOME_COORDS.lat);
-      const dLon = toRad(dest.lon - HOME_COORDS.lon);
-
+      const rad = d => d * Math.PI / 180;
+      const deg = r => r * 180 / Math.PI;
+      const lat1 = rad(HOME.lat), lat2 = rad(dest.lat);
+      const dLat = rad(dest.lat - HOME.lat), dLon = rad(dest.lon - HOME.lon);
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
       const km = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-      if (km < 1) {
-        return { local: true, grid: dest.grid, km: 0, mi: 0, bearing: null, compass: '', lat: dest.lat, lon: dest.lon };
-      }
-
       const mi = Math.round(km * 0.621371);
       const y = Math.sin(dLon) * Math.cos(lat2);
       const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
-      const bearing = Math.round((toDeg(Math.atan2(y, x)) + 360) % 360);
+      const bearing = Math.round((deg(Math.atan2(y, x)) + 360) % 360);
       const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-      const compass = dirs[Math.round(bearing / 45) % 8];
-
-      return { local: false, grid: dest.grid, km, mi, bearing, compass, lat: dest.lat, lon: dest.lon };
+      return { local: km < 1, grid: dest.grid, lat: dest.lat, lon: dest.lon, km, mi, bearing, compass: dirs[Math.round(bearing / 45) % 8] };
     }
 
-    function buildGreatCirclePoints(from, to, segments = 32) {
-      const toRad = (d) => d * Math.PI / 180;
-      const toDeg = (r) => r * 180 / Math.PI;
-      const p1 = toRad(from.lat), l1 = toRad(from.lon);
-      const p2 = toRad(to.lat), l2 = toRad(to.lon);
-
+    function buildArc(from, to, segs = 32) {
+      const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+      const p1 = rad(from.lat), l1 = rad(from.lon), p2 = rad(to.lat), l2 = rad(to.lon);
       const x1 = Math.cos(p1) * Math.cos(l1), y1 = Math.cos(p1) * Math.sin(l1), z1 = Math.sin(p1);
       const x2 = Math.cos(p2) * Math.cos(l2), y2 = Math.cos(p2) * Math.sin(l2), z2 = Math.sin(p2);
-      const dot = Math.min(1, Math.max(-1, x1 * x2 + y1 * y2 + z1 * z2));
-      const omega = Math.acos(dot);
-
+      const omega = Math.acos(Math.min(1, Math.max(-1, x1 * x2 + y1 * y2 + z1 * z2)));
       if (omega < 0.001) return [[from.lat, from.lon], [to.lat, to.lon]];
-      const sinOmega = Math.sin(omega);
       const pts = [];
-      for (let i = 0; i <= segments; i++) {
-        const f = i / segments;
-        const A = Math.sin((1 - f) * omega) / sinOmega;
-        const B = Math.sin(f * omega) / sinOmega;
-        const x = A * x1 + B * x2;
-        const y = A * y1 + B * y2;
-        const z = A * z1 + B * z2;
-        pts.push([toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))), toDeg(Math.atan2(y, x))]);
+      for (let i = 0; i <= segs; i++) {
+        const f = i / segs;
+        const A = Math.sin((1 - f) * omega) / Math.sin(omega);
+        const B = Math.sin(f * omega) / Math.sin(omega);
+        const x = A * x1 + B * x2, y = A * y1 + B * y2, z = A * z1 + B * z2;
+        pts.push([deg(Math.atan2(z, Math.sqrt(x * x + y * y))), deg(Math.atan2(y, x))]);
       }
       return pts;
     }
 
-    function formatGeoShort(geo) {
-      if (!geo) return '';
-      if (geo.local) return t().localGrid(geo.grid);
-      return geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass;
+    function initMap() {
+      map = L.map('qsoMap', { center: [HOME.lat, HOME.lon], zoom: 6 });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 13, minZoom: 2, attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      L.circleMarker([HOME.lat, HOME.lon], {
+        radius: 7, color: '#00e676', fillColor: '#00e676', fillOpacity: 0.9, weight: 2
+      }).bindPopup('<strong>MB7IYW</strong><br>145.33750 MHz · CTCSS 110.9 Hz<br>QTH: IO93').addTo(map);
+      targetLayer = L.layerGroup().addTo(map);
     }
 
-    function loadJsonStorage(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        const parsed = raw ? JSON.parse(raw) : fallback;
-        return (parsed && typeof parsed === 'object') ? parsed : fallback;
-      } catch (_) { return fallback; }
+    function plotTarget(label, details, geo) {
+      if (!targetLayer || !geo) return;
+      targetLayer.clearLayers();
+      if (!geo.local) {
+        L.polyline(buildArc(HOME, geo), { color: '#00e676', weight: 2.5, dashArray: '6, 5' }).addTo(targetLayer);
+      }
+      L.circleMarker([geo.lat, geo.lon], {
+        radius: 7, color: '#2dd4bf', fillColor: '#2dd4bf', fillOpacity: 0.9, weight: 2
+      }).bindPopup('<strong>' + esc(label) + '</strong>' + (details ? '<br>' + esc(details) : '')).addTo(targetLayer).openPopup();
+      map.fitBounds([[HOME.lat, HOME.lon], [geo.lat, geo.lon]], { padding: [36, 36], maxZoom: 9 });
     }
 
-    function savePrunedCache(key, mapObj) {
-      try {
-        const now = Date.now();
-        const pruned = {};
-        for (const [k, v] of Object.entries(mapObj)) {
-          if (v && v.ts && (now - v.ts) < CONFIG.lookupTtlMs) pruned[k] = v;
+    function renderResult(rows) {
+      const box = document.getElementById('lookupResult');
+      box.innerHTML = rows.map(([k, v, cls]) =>
+        '<div class="result-row"><span class="res-key">' + esc(k) + '</span><span class="res-val ' + (cls || '') + '">' + esc(v) + '</span></div>'
+      ).join('');
+    }
+
+    async function runLookup(rawInput) {
+      const q = String(rawInput || '').trim().toUpperCase().split(/[-/\s]+/)[0];
+      if (!q) return;
+      const dict = t();
+      const box = document.getElementById('lookupResult');
+      box.innerHTML = '<span style="color:var(--muted);">' + esc(dict.searching) + '</span>';
+
+      if (/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(q)) {
+        const geo = computeGeo(q);
+        const geoTxt = geo.local ? dict.localGrid : (geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass);
+        renderResult([[dict.lblCall, q], [dict.lblSource, 'Maidenhead'], [dict.lblGeo, geoTxt, 'res-geo']]);
+        plotTarget(q, geoTxt, geo);
+        return;
+      }
+
+      if (ukNodes[q]) {
+        const n = ukNodes[q];
+        const parts = [];
+        if (n.q) parts.push(n.q);
+        if (n.f) parts.push(n.f + ' MHz');
+        if (n.c) parts.push('CTCSS ' + n.c + ' Hz');
+        const details = parts.join(' | ');
+        const geo = n.g ? computeGeo(n.g) : null;
+        const rows = [[dict.lblCall, q], [dict.lblSource, 'uk-nodes.json (RSGB ETCC)'], [dict.lblDetails, details || '--']];
+        if (n.g) rows.push([dict.lblGrid, n.g]);
+        if (geo) {
+          const geoTxt = geo.local ? dict.localGrid : (geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass);
+          rows.push([dict.lblGeo, geoTxt, 'res-geo']);
+          plotTarget(q, details, geo);
         }
-        localStorage.setItem(key, JSON.stringify(pruned));
-        return pruned;
-      } catch (_) { return mapObj; }
-    }
+        renderResult(rows);
+        return;
+      }
 
-    function loadLanguage() {
       try {
-        const saved = localStorage.getItem(CONFIG.langKey);
-        if (saved === 'pl' || saved === 'en') return saved;
-      } catch (_) {}
-      return 'pl';
-    }
-
-    function saveLanguage(lang) {
-      try { localStorage.setItem(CONFIG.langKey, lang); } catch (_) {}
-    }
-
-    function loadHideBeforeTs() {
-      try {
-        const v = Number(localStorage.getItem(CONFIG.hideBeforeKey) || 0);
-        return Number.isNaN(v) ? 0 : v;
-      } catch (_) { return 0; }
-    }
-
-    function saveHideBeforeTs(val) {
-      hideBeforeTs = val;
-      try { localStorage.setItem(CONFIG.hideBeforeKey, String(val)); } catch (_) {}
-    }
-
-    function loadHistory() {
-      try {
-        const raw = localStorage.getItem(CONFIG.storageKey);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) { return []; }
-    }
-
-    function saveHistory() {
-      try {
-        localStorage.setItem(CONFIG.storageKey, JSON.stringify(historyLog.slice(0, CONFIG.maxHistory)));
-      } catch (_) {}
-    }
-
-    function loadAlertSettings() {
-      const defaults = { sound: false, notify: false, mode: 'all', watchlist: [] };
-      try {
-        const raw = localStorage.getItem(CONFIG.alertsKey);
-        if (!raw) return defaults;
-        const parsed = JSON.parse(raw);
-        return {
-          sound: Boolean(parsed.sound),
-          notify: Boolean(parsed.notify),
-          mode: ['all', 'selected', 'watchlist'].includes(parsed.mode) ? parsed.mode : 'all',
-          watchlist: Array.isArray(parsed.watchlist)
-            ? parsed.watchlist.map(s => String(s).trim().toUpperCase()).filter(Boolean)
-            : []
-        };
-      } catch (_) { return defaults; }
-    }
-
-    function saveAlertSettings() {
-      try { localStorage.setItem(CONFIG.alertsKey, JSON.stringify(alertSettings)); } catch (_) {}
-    }
-
-    function ensureAudioContext() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        return audioCtx;
-      } catch (_) { return null; }
-    }
-
-    function playTone(isPriority) {
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        const playNote = (freq, startOffset, dur, vol) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + startOffset);
-          gain.gain.setValueAtTime(0.0001, now + startOffset);
-          gain.gain.exponentialRampToValueAtTime(vol, now + startOffset + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + startOffset);
-          osc.stop(now + startOffset + dur + 0.02);
-        };
-        if (isPriority) {
-          playNote(880, 0, 0.1, 0.12);
-          playNote(1318.5, 0.12, 0.13, 0.13);
-        } else {
-          playNote(660, 0, 0.11, 0.08);
-        }
-      } catch (_) {}
-    }
-
-    function drawIdleScope() {
-      const canvas = els.audioScope;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#040906';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = '#1a3d27';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, canvas.height / 2);
-      ctx.lineTo(canvas.width, canvas.height / 2);
-      ctx.stroke();
-    }
-
-    function startScopeLoop() {
-      if (scopeRafId) cancelAnimationFrame(scopeRafId);
-      const canvas = els.audioScope;
-      const ctx = canvas.getContext('2d');
-      const buf = streamAnalyser ? new Uint8Array(streamAnalyser.fftSize) : null;
-
-      const renderFrame = () => {
-        if (!audioPlaying) {
-          drawIdleScope();
+        const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(q) + '/json/mb7iyw-portal');
+        const data = await res.json();
+        const ok = data && data.hamdb && data.hamdb.messages && data.hamdb.messages.status === 'OK';
+        if (!ok) {
+          box.innerHTML = '<span style="color:var(--amber);">' + esc(dict.notFound) + '</span>';
           return;
         }
-        ctx.fillStyle = '#040906';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = '#00e676';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-
-        if (streamAnalyser && buf) {
-          streamAnalyser.getByteTimeDomainData(buf);
-          const slice = canvas.width / buf.length;
-          let x = 0;
-          for (let i = 0; i < buf.length; i++) {
-            const v = buf[i] / 128.0;
-            const y = (v * canvas.height) / 2;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-            x += slice;
+        const c = data.hamdb.callsign || {};
+        const clean = v => (v && !['NOT_FOUND', 'UNKNOWN', 'N/A'].includes(String(v).toUpperCase())) ? String(v).trim() : '';
+        const name = [clean(c.fname), clean(c.name)].filter(Boolean).join(' ');
+        const qth = [clean(c.addr2), clean(c.state), clean(c.country)].filter(Boolean).join(', ');
+        const grid = clean(c.grid).toUpperCase();
+        const details = [name, qth].filter(Boolean).join(' | ');
+        const rows = [[dict.lblCall, q], [dict.lblSource, 'HamDB'], [dict.lblDetails, details || '--']];
+        if (grid) {
+          rows.push([dict.lblGrid, grid]);
+          const geo = computeGeo(grid);
+          if (geo) {
+            const geoTxt = geo.local ? dict.localGrid : (geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass);
+            rows.push([dict.lblGeo, geoTxt, 'res-geo']);
+            plotTarget(q, details, geo);
           }
-        } else {
-          ctx.moveTo(0, canvas.height / 2);
-          ctx.lineTo(canvas.width, canvas.height / 2);
         }
-        ctx.stroke();
-        scopeRafId = requestAnimationFrame(renderFrame);
-      };
-      renderFrame();
-    }
-
-    function stopLiveAudio(statusText) {
-      audioPlaying = false;
-      if (scopeRafId) {
-        cancelAnimationFrame(scopeRafId);
-        scopeRafId = null;
-      }
-      els.liveAudioEl.pause();
-      els.liveAudioEl.removeAttribute('src');
-      els.liveAudioEl.load();
-      els.audioPlayBtn.classList.remove('btn-live');
-      els.audioPlayBtn.textContent = t().audioPlay;
-      els.audioStatusMsg.textContent = statusText || t().audioOff;
-      drawIdleScope();
-    }
-
-    async function toggleLiveAudio() {
-      if (audioPlaying) {
-        stopLiveAudio(t().audioOff);
-        return;
-      }
-      if (!CONFIG.audioStreamUrl) {
-        els.audioStatusMsg.textContent = t().audioErr;
-        return;
-      }
-
-      els.audioStatusMsg.textContent = t().audioConnecting;
-      els.liveAudioEl.volume = Number(els.audioVol.value);
-      els.liveAudioEl.src = CONFIG.audioStreamUrl + '?t=' + Date.now();
-
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx && !streamAudioCtx) streamAudioCtx = new Ctx();
-        if (streamAudioCtx && streamAudioCtx.state === 'suspended') await streamAudioCtx.resume();
-        if (streamAudioCtx && !streamSourceConnected) {
-          const srcNode = streamAudioCtx.createMediaElementSource(els.liveAudioEl);
-          streamAnalyser = streamAudioCtx.createAnalyser();
-          streamAnalyser.fftSize = 256;
-          srcNode.connect(streamAnalyser);
-          streamAnalyser.connect(streamAudioCtx.destination);
-          streamSourceConnected = true;
-        }
-      } catch (_) {}
-
-      try {
-        await els.liveAudioEl.play();
-        audioPlaying = true;
-        els.audioPlayBtn.classList.add('btn-live');
-        els.audioPlayBtn.textContent = t().audioStop;
-        els.audioStatusMsg.textContent = t().audioPlaying;
-        startScopeLoop();
+        renderResult(rows);
       } catch (_) {
-        stopLiveAudio(t().audioErr);
+        box.innerHTML = '<span style="color:var(--amber);">' + esc(dict.notFound) + '</span>';
       }
     }
 
-    function isCallWatched(rawCall) {
-      if (!alertSettings.watchlist.length) return false;
-      const full = String(rawCall || '').trim().toUpperCase();
-      const base = full.split(/[-/\s]+/)[0];
-      return alertSettings.watchlist.includes(full) || alertSettings.watchlist.includes(base);
-    }
-
-    function triggerTxAlert(callsign, tgId, infoText) {
-      if (!alertSettings.sound && !alertSettings.notify) return;
-      const watched = isCallWatched(callsign);
-
-      let shouldFire = false;
-      if (watched) shouldFire = true;
-      else if (alertSettings.mode === 'all') shouldFire = true;
-      else if (alertSettings.mode === 'selected') shouldFire = selectedTgFilter === null || selectedTgFilter === tgId;
-
-      if (!shouldFire) return;
-      if (alertSettings.sound) playTone(watched);
-
-      if (alertSettings.notify && 'Notification' in window && Notification.permission === 'granted') {
-        try {
-          const tgObj = TG_MAP.get(tgId);
-          const tgLabel = tgObj ? tgObj.name : 'DTMF';
-          const prefix = watched ? t().notifWatchPrefix : '';
-          const title = prefix + t().notifTitle(callsign, tgId + ' ' + tgLabel);
-          new Notification(title, { body: infoText || 'MB7IYW SVXLink Monitor', tag: 'mb7iyw-tx-' + tgId });
-        } catch (_) {}
-      }
-    }
-
-    /* Klasyfikacja stacji, RSGB API live, ETCC CSV i HamDB */
-    function inferOpCountry(base) {
-      if (/^(M[0-9]|2[E-W][0-9]|G[0-9])/.test(base)) return 'UK';
-      if (/^(SP|SQ|SO|SN|HF|3Z)[0-9]/.test(base)) return 'PL';
-      if (/^(A[A-L]|[KNW])[0-9]/.test(base)) return 'US';
-      if (/^(D[A-R])[0-9]/.test(base)) return 'DE';
-      if (/^(V[AE-GY])[0-9]/.test(base)) return 'CA';
-      if (/^(E[I-J])[0-9]/.test(base)) return 'IE';
-      return '';
-    }
-
-    function classifyStation(rawCall) {
-      const full = String(rawCall || '').trim().toUpperCase();
-      const parts = full.split(/[-/\s]+/);
-      const base = parts[0] || '';
-      const suffix = parts.length > 1 ? parts[1] : '';
-
-      const isSystemWord = /^(TRUNK|BRIDGE|XLX|DMR|FM261|FM\d|SVX|HUB|REF|ECHO|ALLSTAR|ASL|YSF|BM|TG\d|NODE|CONF|LINK|ZELLO|M17)/.test(full)
-        || /_(TRUNK|BRIDGE|LINK)$/.test(full)
-        || /^(B|T|BRIDGE|TRUNK)$/.test(suffix)
-        || /^\d+$/.test(base);
-
-      if (isSystemWord || !/^[A-Z0-9]{3,10}$/.test(base) || !/[A-Z]/.test(base) || !/[0-9]/.test(base)) {
-        return { kind: 'sys', badge: /^TRUNK/.test(full) ? 'TRUNK' : 'BRIDGE', badgeClass: 'sys', base: full, useHamDb: false, useRsgb: false };
-      }
-      if (/^MB[67][A-Z0-9]{2,4}$/.test(base)) {
-        return { kind: 'uk_gw', badge: 'GW UK', badgeClass: 'infra', base, useHamDb: false, useRsgb: true };
-      }
-      if (/^GB[37][A-Z0-9]{2,4}$/.test(base)) {
-        return { kind: 'uk_rpt', badge: 'RPT UK', badgeClass: 'infra', base, useHamDb: false, useRsgb: true };
-      }
-      if (/^SR[0-9][A-Z0-9]{1,4}$/.test(base)) {
-        return { kind: 'pl_rpt', badge: 'RPT PL', badgeClass: 'infra', base, useHamDb: true, useRsgb: false };
-      }
-      if (suffix === 'L' || suffix === 'R') {
-        return { kind: 'link_node', badge: suffix === 'R' ? 'RPT' : 'LINK', badgeClass: 'infra', base, useHamDb: true, useRsgb: false };
-      }
-      const cc = inferOpCountry(base);
-      return { kind: 'op', badge: cc ? ('OP ' + cc) : 'OP', badgeClass: 'op', base, useHamDb: true, useRsgb: false };
-    }
-
-    function renderStationElement(rawCall, showBadge) {
-      const cls = classifyStation(rawCall);
-      const display = escapeHtml(rawCall);
-      const watched = isCallWatched(rawCall);
-      const badgeHtml = showBadge ? '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>' : '';
-      const watchHtml = (showBadge && watched) ? '<span class="type-tag watch">WATCH</span>' : '';
-
-      let btnClass = 'station-btn';
-      if (cls.badgeClass === 'infra') btnClass += ' infra-btn';
-      if (cls.badgeClass === 'sys') btnClass += ' sys-btn';
-
-      return '<span class="entity-wrap">' + badgeHtml + watchHtml +
-        '<button type="button" class="' + btnClass + '" data-station-call="' + escapeHtml(rawCall) + '">' +
-        display + '</button></span>';
-    }
-
-    function cleanField(val) {
-      const s = String(val || '').trim();
-      if (!s) return '';
-      const up = s.toUpperCase();
-      if (up === 'NOT_FOUND' || up === 'UNKNOWN' || up === 'N/A') return '';
-      return s;
-    }
-
-    function parseHamDbRecord(record) {
-      if (!record || typeof record !== 'object') return { summary: '', grid: '' };
-      const fname = cleanField(record.fname);
-      const lname = cleanField(record.name);
-      const fullName = [fname, lname].filter(Boolean).join(' ');
-      const city = cleanField(record.addr2);
-      const state = cleanField(record.state);
-      const country = cleanField(record.country);
-      const grid = cleanField(record.grid).toUpperCase();
-
-      const qth = [city, state].filter(Boolean).join(', ');
-      const parts = [];
-      if (fullName) parts.push(fullName);
-      if (qth) parts.push(qth);
-      if (country && !qth.toLowerCase().includes(country.toLowerCase())) parts.push(country);
-      if (grid) parts.push(grid);
-      return { summary: parts.join(' | '), grid };
-    }
-
-    function getUkNodeData(base) {
-      if (!base) return null;
-      const csvRec = ukNodesDb[base] || null;
-      const now = Date.now();
-      const rawLive = rsgbCache[base];
-      const liveRec = (rawLive && rawLive.ts && (now - rawLive.ts) < CONFIG.lookupTtlMs && rawLive.found) ? rawLive : null;
-
-      if (!csvRec && !liveRec) return null;
-      return {
-        f: (liveRec && liveRec.f) || (csvRec && csvRec.f) || '',
-        r: (liveRec && liveRec.r) || (csvRec && csvRec.r) || '',
-        c: (liveRec && liveRec.c) || (csvRec && csvRec.c) || '',
-        q: (liveRec && liveRec.q) || (csvRec && csvRec.q) || '',
-        g: (liveRec && liveRec.g) || (csvRec && csvRec.g) || '',
-        s: (liveRec && liveRec.s) || '',
-        m: (liveRec && liveRec.m) || '',
-        k: (liveRec && liveRec.k) || '',
-        isLive: Boolean(liveRec)
-      };
-    }
-
-    function getStationGrid(rawCall, reflectorGrid) {
-      const cls = classifyStation(rawCall);
-      const localEntry = CONFIG.localDirectory[cls.base];
-      if (localEntry && localEntry.grid) return localEntry.grid;
-      const ukNode = getUkNodeData(cls.base);
-      if (ukNode && ukNode.g) return ukNode.g;
-      if (reflectorGrid) return reflectorGrid;
-      const cached = cls.base ? callCache[cls.base] : null;
-      if (cached && cached.grid) return cached.grid;
-      return '';
-    }
-
-    function getCachedSummary(rawCall, reflectorInfo) {
-      const cls = classifyStation(rawCall);
-      const localEntry = CONFIG.localDirectory[cls.base];
-      if (localEntry) return localEntry.region + ' | ' + localEntry.freq;
-
-      const ukNode = getUkNodeData(cls.base);
-      if (ukNode) {
-        const parts = [];
-        if (ukNode.q) parts.push(ukNode.q);
-        if (ukNode.f) parts.push(ukNode.f + ' MHz');
-        if (ukNode.c) parts.push('CTCSS ' + ukNode.c);
-        if (ukNode.g) parts.push(ukNode.g);
-        if (parts.length) return parts.join(' | ');
-      }
-
-      const now = Date.now();
-      const cached = cls.base ? callCache[cls.base] : null;
-      const validCached = cached && cached.ts && (now - cached.ts) < CONFIG.lookupTtlMs ? cached : null;
-
-      if (validCached && validCached.summary) {
-        return reflectorInfo && !validCached.summary.includes(reflectorInfo)
-          ? validCached.summary + ' | ' + reflectorInfo
-          : validCached.summary;
-      }
-      if (reflectorInfo) return reflectorInfo;
-      if ((cls.useHamDb && pendingLookups.has(cls.base)) || (cls.useRsgb && pendingRsgbLookups.has(cls.base))) {
-        return t().loadingInfo;
-      }
-      if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') return t().etccHint;
-      if (cls.kind === 'pl_rpt') return t().plRptHint;
-      if (cls.kind === 'sys') return t().bridgeHint;
-      return '';
-    }
-
-    async function ensureRsgbLookup(base) {
-      if (!base) return;
-      const now = Date.now();
-      const existing = rsgbCache[base];
-      if (existing && existing.ts && (now - existing.ts) < CONFIG.lookupTtlMs) return;
-      if (pendingRsgbLookups.has(base)) return;
-
-      pendingRsgbLookups.add(base);
+    async function loadSolar() {
+      const badge = document.getElementById('solarBadge');
       try {
-        const url = CONFIG.workerBase + '/api/rsgb/' + encodeURIComponent(base);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (data && data.ok && data.found && data.normalized) {
-          rsgbCache[base] = { ...data.normalized, found: true, ts: Date.now() };
-        } else {
-          rsgbCache[base] = { found: false, ts: Date.now() - (CONFIG.lookupTtlMs - 6 * 60 * 60 * 1000) };
+        const [fRes, kRes] = await Promise.all([
+          fetch('https://services.swpc.noaa.gov/json/f107_cm_flux.json'),
+          fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json')
+        ]);
+        let sfi = null, kp = null;
+        if (fRes.ok) {
+          const arr = await fRes.json();
+          if (Array.isArray(arr) && arr.length) {
+            const last = arr[arr.length - 1];
+            const val = Number(last.flux ?? last.Flux);
+            if (!Number.isNaN(val) && val > 0) sfi = Math.round(val);
+          }
         }
-        rsgbCache = savePrunedCache(CONFIG.rsgbCacheKey, rsgbCache);
-      } catch (_) {
-        rsgbCache[base] = { found: false, ts: Date.now() - (CONFIG.lookupTtlMs - 15 * 60 * 1000) };
-      } finally {
-        pendingRsgbLookups.delete(base);
-        renderGrid();
-        renderMapMarkers(false);
-        if (activeModalCall) renderModalContent(activeModalCall);
-      }
-    }
-
-    async function ensureLiveLookup(rawCall) {
-      const cls = classifyStation(rawCall);
-      if (!cls.base) return;
-
-      if (cls.useRsgb) {
-        ensureRsgbLookup(cls.base);
-        return;
-      }
-
-      if (!cls.useHamDb) return;
-
-      const now = Date.now();
-      const existing = callCache[cls.base];
-      if (existing && existing.ts && (now - existing.ts) < CONFIG.lookupTtlMs) return;
-      if (pendingLookups.has(cls.base)) return;
-
-      pendingLookups.add(cls.base);
-      try {
-        const url = CONFIG.hamDbBase + '/' + encodeURIComponent(cls.base) + '/json/' + encodeURIComponent(CONFIG.hamDbApp);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const status = data && data.hamdb && data.hamdb.messages && data.hamdb.messages.status;
-        const callData = data && data.hamdb && data.hamdb.callsign;
-        const parsed = status === 'OK' ? parseHamDbRecord(callData) : { summary: '', grid: '' };
-
-        callCache[cls.base] = { summary: parsed.summary, grid: parsed.grid, ts: Date.now() };
-        callCache = savePrunedCache(CONFIG.lookupCacheKey, callCache);
-      } catch (_) {
-        callCache[cls.base] = { summary: '', grid: '', ts: Date.now() - (CONFIG.lookupTtlMs - 15 * 60 * 1000) };
-      } finally {
-        pendingLookups.delete(cls.base);
-        renderGrid();
-        renderMapMarkers(false);
-        if (activeModalCall) renderModalContent(activeModalCall);
-      }
-    }
-
-    async function loadUkNodesDb() {
-      try {
-        const res = await fetch(CONFIG.ukNodesUrl, { cache: 'default' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && typeof data === 'object') {
-          ukNodesDb = data;
-          renderGrid();
-          renderMapMarkers(false);
+        if (kRes.ok) {
+          const arr = await kRes.json();
+          if (Array.isArray(arr) && arr.length > 1) {
+            const last = arr[arr.length - 1];
+            const val = Array.isArray(last) ? Number(last[1]) : Number(last.kp ?? last.Kp);
+            if (!Number.isNaN(val)) kp = val;
+          }
         }
+        const cond = kp === null ? '' : (kp < 3.5 ? 'QUIET' : (kp < 5 ? 'UNSETTLED' : 'STORM'));
+        badge.textContent = 'SFI ' + (sfi ?? '--') + ' · Kp ' + (kp !== null ? kp.toFixed(1) : '--') + (cond ? (' ' + cond) : '');
+        badge.className = 'badge ' + (cond === 'STORM' ? 'hot' : (cond === 'UNSETTLED' ? 'warn' : 'ok'));
       } catch (_) {}
     }
 
-    /* Mapa radarowa QSO (Leaflet) */
-    function initMapIfNeeded() {
-      if (leafletMap || typeof L === 'undefined') return;
-      const startLat = HOME_COORDS ? HOME_COORDS.lat : 53.5;
-      const startLon = HOME_COORDS ? HOME_COORDS.lon : -1.4;
-      leafletMap = L.map('qsoMap', {
-        center: [startLat, startLon],
-        zoom: 5,
-        zoomControl: true,
-        attributionControl: false
-      });
-
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 13,
-        minZoom: 2,
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(leafletMap);
-
-      if (HOME_COORDS) {
-        L.circleMarker([HOME_COORDS.lat, HOME_COORDS.lon], {
-          radius: 7,
-          color: '#00e676',
-          fillColor: '#00e676',
-          fillOpacity: 0.9,
-          weight: 2
-        }).bindPopup('<strong>MB7IYW</strong><br>145.33750 MHz · IO93').addTo(leafletMap);
-      }
-
-      mapDynamicLayer = L.layerGroup().addTo(leafletMap);
-    }
-
-    function renderMapMarkers(fitBounds = false) {
-      if ((!mapOpen && !tvMode) || typeof L === 'undefined') return;
-      initMapIfNeeded();
-      if (!leafletMap || !mapDynamicLayer) return;
-
-      mapDynamicLayer.clearLayers();
-      const bounds = [];
-      if (HOME_COORDS) bounds.push([HOME_COORDS.lat, HOME_COORDS.lon]);
-
-      const plotted = new Set([CONFIG.gatewayCallsign]);
-      const trackedIds = CONFIG.talkgroups.map(tg => tg.id);
-      if (appState.dynamicTg) trackedIds.push(appState.dynamicTg);
-
-      for (const tgId of trackedIds) {
-        const talker = appState.nodes.find(n => n.tg === tgId && n.isTalker);
-        if (!talker) continue;
-        const grid = getStationGrid(talker.callsign, talker.grid);
-        const geo = computeGeoFromGrid(grid);
-        if (!geo) continue;
-
-        plotted.add(talker.callsign.toUpperCase());
-        bounds.push([geo.lat, geo.lon]);
-
-        if (HOME_COORDS && !geo.local) {
-          const arcPts = buildGreatCirclePoints(HOME_COORDS, geo, 32);
-          L.polyline(arcPts, {
-            color: '#00e676',
-            weight: 2.5,
-            opacity: 0.9,
-            dashArray: '6, 5'
-          }).addTo(mapDynamicLayer);
-        }
-
-        const info = getCachedSummary(talker.callsign, talker.info);
-        const popupHtml = '<strong>' + escapeHtml(talker.callsign) + ' (TX · TG ' + tgId + ')</strong>' +
-          (info ? '<br>' + escapeHtml(info) : '') +
-          '<br>' + escapeHtml(formatGeoShort(geo));
-
-        L.circleMarker([geo.lat, geo.lon], {
-          radius: 8,
-          color: '#ff3b4e',
-          fillColor: '#ff3b4e',
-          fillOpacity: 0.9,
-          weight: 2
-        }).bindPopup(popupHtml).addTo(mapDynamicLayer);
-      }
-
-      const visibleHist = getVisibleHistory().slice(0, 25);
-      for (const row of visibleHist) {
-        const up = String(row.callsign || '').toUpperCase();
-        if (!up || plotted.has(up)) continue;
-        const grid = getStationGrid(row.callsign, row.refGrid || '');
-        const geo = computeGeoFromGrid(grid);
-        if (!geo) continue;
-
-        plotted.add(up);
-        bounds.push([geo.lat, geo.lon]);
-
-        if (HOME_COORDS && !geo.local) {
-          const arcPts = buildGreatCirclePoints(HOME_COORDS, geo, 24);
-          L.polyline(arcPts, {
-            color: '#2dd4bf',
-            weight: 1.2,
-            opacity: 0.35
-          }).addTo(mapDynamicLayer);
-        }
-
-        const info = getCachedSummary(row.callsign, row.refInfo || '');
-        const popupHtml = '<strong>' + escapeHtml(row.callsign) + ' (TG ' + row.tg + ')</strong>' +
-          (info ? '<br>' + escapeHtml(info) : '') +
-          '<br>' + escapeHtml(formatGeoShort(geo));
-
-        L.circleMarker([geo.lat, geo.lon], {
-          radius: 5,
-          color: '#2dd4bf',
-          fillColor: '#2dd4bf',
-          fillOpacity: 0.75,
-          weight: 1.5
-        }).bindPopup(popupHtml).addTo(mapDynamicLayer);
-      }
-
-      if (fitBounds && bounds.length > 1) {
-        leafletMap.fitBounds(bounds, { padding: [26, 26], maxZoom: 8 });
-      } else if (fitBounds && HOME_COORDS) {
-        leafletMap.setView([HOME_COORDS.lat, HOME_COORDS.lon], 5);
-      }
-    }
-
-    function updateMapVisibility() {
-      const show = mapOpen || tvMode;
-      els.mapPanel.classList.toggle('open', show);
-      els.mapToggleBtn.classList.toggle('btn-active', mapOpen);
-      if (show) {
-        initMapIfNeeded();
-        setTimeout(() => {
-          if (leafletMap) {
-            leafletMap.invalidateSize();
-            renderMapMarkers(false);
-          }
-        }, 120);
-      }
-    }
-
-    /* Karta stacji modalna */
-    function openStationModal(rawCall) {
-      activeModalCall = String(rawCall || '').trim();
-      if (!activeModalCall) return;
-      ensureLiveLookup(activeModalCall);
-      renderModalContent(activeModalCall);
-      els.stationModal.classList.add('open');
-      document.body.classList.add('modal-open');
-    }
-
-    function closeStationModal() {
-      activeModalCall = null;
-      els.stationModal.classList.remove('open');
-      document.body.classList.remove('modal-open');
-    }
-
-    function renderModalContent(rawCall) {
+    function renderUi() {
       const dict = t();
-      const cls = classifyStation(rawCall);
-      const localEntry = CONFIG.localDirectory[cls.base] || null;
-      const ukNode = getUkNodeData(cls.base);
-      const liveNode = appState.nodes.find(n => n.callsign.toUpperCase() === rawCall.toUpperCase()) || null;
-      const grid = getStationGrid(rawCall, liveNode ? liveNode.grid : '');
-      const geo = computeGeoFromGrid(grid);
-      const watched = isCallWatched(rawCall);
+      document.documentElement.lang = lang;
+      document.title = dict.title;
+      document.getElementById('modeBadge').textContent = dict.modeBadge;
+      document.getElementById('mapTitle').textContent = dict.mapTitle;
+      document.getElementById('lookupTitle').textContent = dict.lookupTitle;
+      document.getElementById('lookupInput').placeholder = dict.placeholder;
+      document.getElementById('lookupBtn').textContent = dict.btnCheck;
+      document.getElementById('clearMapBtn').textContent = dict.btnReset;
+      document.getElementById('tgTitle').textContent = dict.tgTitle;
+      document.getElementById('thName').textContent = dict.thName;
+      document.getElementById('thDtmf').textContent = dict.thDtmf;
+      document.getElementById('thRole').textContent = dict.thRole;
+      document.getElementById('footLeft').textContent = dict.footLeft;
+      document.getElementById('langPlBtn').classList.toggle('lang-active', lang === 'pl');
+      document.getElementById('langEnBtn').classList.toggle('lang-active', lang === 'en');
 
-      els.modalCallTitle.innerHTML =
-        '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>' +
-        (watched ? '<span class="type-tag watch">WATCH</span>' : '') +
-        '<span>' + escapeHtml(rawCall) + '</span>';
+      const hintEl = document.getElementById('lookupHint');
+      if (hintEl) hintEl.textContent = dict.hint;
 
-      const rows = [];
-      const addRow = (k, v) => {
-        if (!v) return;
-        rows.push('<div class="modal-row"><span class="modal-key">' + escapeHtml(k) + '</span><span class="modal-val">' + v + '</span></div>');
-      };
+      document.getElementById('tgTableBody').innerHTML = TALKGROUPS.map(tg => `
+        <tr>
+          <td class="tg-code">${tg.id}</td>
+          <td>${esc(tg.name)}</td>
+          <td class="dtmf-cmd">91${tg.id}#</td>
+          <td>${esc(lang === 'en' ? tg.roleEn : tg.rolePl)}</td>
+        </tr>
+      `).join('');
 
-      if (localEntry) {
-        addRow(dict.modalType, escapeHtml(currentLang === 'en' ? localEntry.typeEn : localEntry.typePl));
-        addRow(dict.modalFreq, escapeHtml(localEntry.freq));
-        addRow(dict.modalCtcss, escapeHtml(localEntry.ctcss));
-        addRow(dict.modalOp, '<button type="button" class="station-btn" data-station-call="' + escapeHtml(localEntry.operator) + '">' + escapeHtml(localEntry.operator) + '</button>');
-        addRow(dict.modalRegion, escapeHtml(localEntry.region));
-        addRow(dict.modalNet, escapeHtml(localEntry.network));
-        if (ukNode && ukNode.s) addRow(dict.modalStatus, escapeHtml(ukNode.s));
-      } else {
-        let typeDesc = cls.badge;
-        if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') typeDesc = dict.etccHint;
-        if (cls.kind === 'pl_rpt') typeDesc = dict.plRptHint;
-        if (cls.kind === 'sys') typeDesc = dict.bridgeHint;
-        addRow(dict.modalType, escapeHtml(typeDesc));
-
-        if (cls.useRsgb && pendingRsgbLookups.has(cls.base) && !ukNode) {
-          addRow(dict.modalEtccSrc, escapeHtml(dict.loadingInfo));
-        }
-
-        if (ukNode) {
-          if (ukNode.f) addRow(dict.modalFreq, escapeHtml(ukNode.f + ' MHz'));
-          if (ukNode.r) addRow(dict.modalRxFreq, escapeHtml(ukNode.r + ' MHz'));
-          if (ukNode.c) addRow(dict.modalCtcss, escapeHtml(ukNode.c + ' Hz'));
-          if (ukNode.q) addRow(dict.modalRegion, escapeHtml(ukNode.q));
-          if (ukNode.m) addRow(dict.modalMode, escapeHtml(ukNode.m));
-          if (ukNode.s) addRow(dict.modalStatus, escapeHtml(ukNode.s));
-          if (ukNode.k) {
-            const keeperHtml = /^[A-Z0-9]{3,10}$/.test(ukNode.k)
-              ? '<button type="button" class="station-btn" data-station-call="' + escapeHtml(ukNode.k) + '">' + escapeHtml(ukNode.k) + '</button>'
-              : escapeHtml(ukNode.k);
-            addRow(dict.modalKeeper, keeperHtml);
-          }
-          addRow(dict.modalEtccSrc, escapeHtml(ukNode.isLive ? dict.modalSrcLive : dict.modalSrcCsv));
-        }
-      }
-
-      if (grid) addRow(dict.modalGrid, escapeHtml(grid));
-      if (geo) addRow(dict.modalGeo, escapeHtml(formatGeoShort(geo)));
-
-      if (liveNode) {
-        addRow(dict.modalRefState, escapeHtml(liveNode.isTalker ? dict.modalStateTx : dict.modalStateOnline));
-        addRow(dict.modalRefTg, escapeHtml(liveNode.tg ? ('TG ' + liveNode.tg) : 'STANDBY'));
-        if (liveNode.monitored.length) addRow(dict.modalRefMon, escapeHtml(liveNode.monitored.join(', ')));
-        if (liveNode.info) addRow(dict.modalRefMeta, escapeHtml(liveNode.info));
-      } else {
-        addRow(dict.modalRefState, escapeHtml(dict.modalStateOffline));
-      }
-
-      if (cls.useHamDb) {
-        const cached = callCache[cls.base];
-        if (pendingLookups.has(cls.base)) addRow(dict.modalHamDb, escapeHtml(dict.loadingInfo));
-        else if (cached && cached.summary) addRow(dict.modalHamDb, escapeHtml(cached.summary));
-        else addRow(dict.modalHamDb, escapeHtml(dict.modalNoHamDb));
-      }
-
-      els.modalRows.innerHTML = rows.join('');
-
-      const actions = [];
-      const watchTarget = cls.base || rawCall.toUpperCase();
-      actions.push(
-        '<button type="button" class="modal-link" data-modal-watch="' + escapeHtml(watchTarget) + '">' +
-        escapeHtml(watched ? dict.btnWatchRemove : dict.btnWatchAdd) + '</button>'
-      );
-
-      if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') {
-        const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent('site:ukrepeater.net "' + cls.base + '"');
-        actions.push('<a class="modal-link" href="' + searchUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnFindEtcc) + '</a>');
-        actions.push('<a class="modal-link" href="https://ukrepeater.net/" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnOpenEtcc) + '</a>');
-      } else if (cls.kind === 'pl_rpt') {
-        const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent('site:przemienniki.eu "' + cls.base + '"');
-        actions.push('<a class="modal-link" href="' + searchUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnFindPl) + '</a>');
-        actions.push('<a class="modal-link" href="https://przemienniki.eu/" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnOpenPl) + '</a>');
-      } else if (cls.kind === 'op' || cls.kind === 'link_node') {
-        const qrzUrl = 'https://www.qrz.com/db/' + encodeURIComponent(cls.base);
-        actions.push('<a class="modal-link" href="' + qrzUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnQrz) + '</a>');
-      }
-      els.modalActions.innerHTML = actions.join('');
-    }
-
-    function extractNodes(payload) {
-      const result = [];
-      if (!payload || typeof payload !== 'object') return result;
-      const source = (payload.nodes && typeof payload.nodes === 'object') ? payload.nodes : payload;
-
-      if (Array.isArray(source)) {
-        for (const item of source) {
-          if (!item || typeof item !== 'object') continue;
-          const callsign = String(item.callsign || item.call || item.name || item.node || '').trim();
-          if (callsign) result.push(normalizeNode(callsign, item));
-        }
-      } else {
-        for (const [key, item] of Object.entries(source)) {
-          if (!item || typeof item !== 'object') continue;
-          if (!('tg' in item || 'TG' in item || 'isTalker' in item || 'is_talker' in item || 'monitoredTGs' in item || 'monitored_tgs' in item || 'active_tg' in item)) {
-            continue;
-          }
-          result.push(normalizeNode(key.trim(), item));
-        }
-      }
-      return result;
-    }
-
-    function normalizeNode(callsign, raw) {
-      const tgVal = raw.tg ?? raw.TG ?? raw.active_tg ?? raw.activeTG ?? raw.talkgroup ?? 0;
-      const isTalker = Boolean(raw.isTalker ?? raw.is_talker ?? raw.talker ?? raw.tx ?? raw.talking ?? false);
-      const rawMon = raw.monitoredTGs ?? raw.monitored_tgs ?? raw.monitored_TGs ?? raw.tgs ?? [];
-      const monitored = Array.isArray(rawMon) ? rawMon.map(Number).filter(n => !Number.isNaN(n)) : [];
-
-      const locParts = [];
-      const location = raw.nodeLocation ?? raw.location ?? raw.qth ?? raw.QTH ?? '';
-      const rawLocator = raw.locator ?? raw.grid ?? '';
-      const grid = (typeof rawLocator === 'string' && /^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$/.test(rawLocator.trim()))
-        ? rawLocator.trim().toUpperCase()
-        : '';
-
-      if (typeof location === 'string' && location.trim()) locParts.push(location.trim());
-      if (grid && !String(location).toUpperCase().includes(grid)) locParts.push(grid);
-
-      return { callsign, tg: Number(tgVal) || 0, isTalker, monitored, grid, info: locParts.join(' | ') };
-    }
-
-    function detectDynamicTg(nodes) {
-      const gwNode = nodes.find(n => n.callsign.toUpperCase() === CONFIG.gatewayCallsign);
-      if (gwNode && gwNode.tg > 0 && !TG_MAP.has(gwNode.tg)) return gwNode.tg;
-      return null;
-    }
-
-    function processSessions(nodes, nowMs, allowAlerts) {
-      let historyChanged = false;
-      const trackedIds = CONFIG.talkgroups.map(tg => tg.id);
-      if (appState.dynamicTg) trackedIds.push(appState.dynamicTg);
-      const trackedSet = new Set(trackedIds);
-
-      for (const [sessionTg, existing] of Array.from(activeSessions.entries())) {
-        if (!trackedSet.has(sessionTg)) {
-          pushHistory(existing, nowMs);
-          historyChanged = true;
-          activeSessions.delete(sessionTg);
-        }
-      }
-
-      for (const tgId of trackedIds) {
-        const activeTalker = nodes.find(n => n.tg === tgId && n.isTalker) || null;
-        const existing = activeSessions.get(tgId);
-
-        if (activeTalker) {
-          ensureLiveLookup(activeTalker.callsign);
-          if (!existing) {
-            activeSessions.set(tgId, {
-              callsign: activeTalker.callsign,
-              info: activeTalker.info,
-              grid: activeTalker.grid,
-              tg: tgId,
-              startedAt: nowMs
-            });
-            if (allowAlerts) triggerTxAlert(activeTalker.callsign, tgId, getCachedSummary(activeTalker.callsign, activeTalker.info));
-          } else if (existing.callsign !== activeTalker.callsign) {
-            pushHistory(existing, nowMs);
-            historyChanged = true;
-            activeSessions.set(tgId, {
-              callsign: activeTalker.callsign,
-              info: activeTalker.info,
-              grid: activeTalker.grid,
-              tg: tgId,
-              startedAt: nowMs
-            });
-            if (allowAlerts) triggerTxAlert(activeTalker.callsign, tgId, getCachedSummary(activeTalker.callsign, activeTalker.info));
-          }
-        } else if (existing) {
-          pushHistory(existing, nowMs);
-          historyChanged = true;
-          activeSessions.delete(tgId);
-        }
-      }
-      if (historyChanged) {
-        if (statsOpen) renderStatsPanel();
-        setTimeout(() => syncCloudHistory(), 2200);
-      }
-    }
-
-    function pushHistory(session, endedAtMs) {
-      const durationSec = Math.max(1, Math.round((endedAtMs - session.startedAt) / 1000));
-      const tgInfo = TG_MAP.get(session.tg);
-      const startDate = new Date(session.startedAt);
-      const newEntry = {
-        ts: session.startedAt,
-        date: formatDateIso(startDate),
-        time: formatTime24(startDate),
-        callsign: session.callsign,
-        refInfo: session.info || '',
-        refGrid: session.grid || '',
-        tg: session.tg,
-        name: tgInfo ? tgInfo.name : 'DTMF',
-        duration: formatDuration(durationSec),
-        durationSec
-      };
-      historyLog = mergeHistoryEntries([newEntry], historyLog);
-      saveHistory();
-    }
-
-    function mergeHistoryEntries(primary, secondary) {
-      const combined = [...primary, ...secondary];
-      combined.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
-      const seen = new Set();
-      const deduped = [];
-      for (const item of combined) {
-        const bucket = Math.floor((Number(item.ts) || 0) / 5000);
-        const key = String(item.callsign || '').toUpperCase() + '|' + item.tg + '|' + bucket;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        deduped.push(item);
-        if (deduped.length >= CONFIG.maxHistory) break;
-      }
-      return deduped;
-    }
-
-    function getVisibleHistory() {
-      return hideBeforeTs ? historyLog.filter(r => (Number(r.ts) || 0) >= hideBeforeTs) : historyLog;
-    }
-
-    async function syncCloudHistory() {
-      if (document.hidden) return;
-      try {
-        const res = await fetch(CONFIG.workerBase + '/api/history?limit=' + CONFIG.maxHistory, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        appState.dbConnected = Boolean(data && data.db);
-        if (data && Array.isArray(data.items) && data.items.length > 0) {
-          const normalized = data.items.map(row => {
-            const d = new Date(Number(row.ts));
-            const sec = Math.max(1, Number(row.duration_sec) || 1);
-            const tgNum = Number(row.tg) || 0;
-            const tgInfo = TG_MAP.get(tgNum);
-            return {
-              ts: Number(row.ts),
-              date: formatDateIso(d),
-              time: formatTime24(d),
-              callsign: row.callsign,
-              refInfo: row.ref_info || '',
-              refGrid: row.ref_grid || '',
-              tg: tgNum,
-              name: tgInfo ? tgInfo.name : (row.tg_name || 'DTMF'),
-              duration: formatDuration(sec),
-              durationSec: sec
-            };
-          });
-          historyLog = mergeHistoryEntries(normalized, historyLog);
-          saveHistory();
-        }
-        renderNocStrip();
-        renderHistory();
-        renderMapMarkers(false);
-        if (statsOpen) renderStatsPanel();
-      } catch (_) {}
-    }
-
-    async function pollSolar() {
-      try {
-        const res = await fetch(CONFIG.workerBase + '/api/solar');
-        if (!res.ok) return;
-        appState.solar = await res.json();
-        renderNocStrip();
-      } catch (_) {}
-    }
-
-    async function pollTelemetry() {
-      if (document.hidden) return;
-      try {
-        const res = await fetch(CONFIG.workerBase + '/api/telemetry', { cache: 'no-store' });
-        if (!res.ok) return;
-        appState.telemetry = await res.json();
-        renderNocStrip();
-      } catch (_) {}
-    }
-
-    function renderNocStrip() {
-      const dict = t();
-      if (appState.solar && (appState.solar.sfi !== null || appState.solar.kp !== null)) {
-        const sfi = appState.solar.sfi !== null ? Math.round(appState.solar.sfi) : '--';
-        const kp = appState.solar.kp !== null ? Number(appState.solar.kp).toFixed(1) : '--';
-        const cond = appState.solar.cond || '';
-        els.solarChip.innerHTML = 'SFI <strong>' + escapeHtml(sfi) + '</strong> · Kp <strong>' + escapeHtml(kp) + '</strong> ' + escapeHtml(cond);
-        els.solarChip.className = 'noc-chip ' + (cond === 'STORM' ? 'hot' : (cond === 'UNSETTLED' ? 'warn' : 'ok'));
-      } else {
-        els.solarChip.textContent = 'SFI -- · Kp --';
-        els.solarChip.className = 'noc-chip';
-      }
-
-      const tel = appState.telemetry;
-      if (tel && tel.available) {
-        if (tel.stale) {
-          els.hwChip.textContent = dict.hwStale;
-          els.hwChip.className = 'noc-chip warn';
-        } else {
-          const tempStr = tel.cpu_temp !== null ? (Number(tel.cpu_temp).toFixed(1) + '°C') : '--';
-          const ramStr = tel.ram_pct !== null ? (Math.round(Number(tel.ram_pct)) + '%') : '--';
-          const upStr = tel.uptime_sec !== null ? formatUptimeShort(tel.uptime_sec) : '--';
-          const svxOk = Number(tel.svxlink_active) === 1;
-          els.hwChip.innerHTML = 'CPU <strong>' + escapeHtml(tempStr) + '</strong> · RAM <strong>' + escapeHtml(ramStr) + '</strong> · UP <strong>' + escapeHtml(upStr) + '</strong>';
-          els.hwChip.className = 'noc-chip ' + (!svxOk ? 'hot' : (Number(tel.cpu_temp) > 70 ? 'warn' : 'ok'));
-        }
-        els.rfChip.style.display = 'inline-flex';
-        const rfOpen = !tel.stale && Number(tel.rf_sql) === 1;
-        els.rfChip.textContent = rfOpen ? dict.rfOpen : dict.rfIdle;
-        els.rfChip.className = 'noc-chip ' + (rfOpen ? 'hot' : '');
-      } else {
-        els.hwChip.textContent = dict.hwWait;
-        els.hwChip.className = 'noc-chip';
-        els.rfChip.style.display = 'none';
-      }
-
-      els.dbChip.textContent = appState.dbConnected ? dict.dbCloud(historyLog.length) : dict.dbLocal;
-      els.dbChip.className = 'noc-chip ' + (appState.dbConnected ? 'ok' : '');
-    }
-
-    function renderAlertsPanel() {
-      const dict = t();
-      const armed = alertSettings.sound || alertSettings.notify;
-      els.alertsDot.className = 'dot ' + (armed ? 'warn' : '');
-      els.alertsToggleBtn.classList.toggle('btn-active', alertsOpen);
-      els.alertsToggleBtn.classList.toggle('btn-armed', !alertsOpen && armed);
-      els.alertsPanel.classList.toggle('open', alertsOpen);
-
-      els.alertsBtnLbl.textContent = dict.alertsBtn + (alertSettings.watchlist.length ? (' (' + alertSettings.watchlist.length + ')') : '');
-      els.alertsPanelTitle.textContent = dict.alertsPanelTitle;
-      els.testBeepBtn.textContent = dict.testBeep;
-      els.lblSound.textContent = dict.lblSound;
-      els.soundToggleBtn.textContent = alertSettings.sound ? dict.soundOn : dict.soundOff;
-      els.soundToggleBtn.classList.toggle('btn-armed', alertSettings.sound);
-      els.soundHint.textContent = dict.soundHint;
-
-      els.lblNotify.textContent = dict.lblNotify;
-      els.notifyHint.textContent = dict.notifyHint;
-      const notifSupported = 'Notification' in window;
-      if (!notifSupported) {
-        els.notifyToggleBtn.textContent = dict.notifyUnsupported;
-        els.notifyToggleBtn.classList.remove('btn-armed');
-      } else if (Notification.permission === 'denied') {
-        els.notifyToggleBtn.textContent = dict.notifyBlocked;
-        els.notifyToggleBtn.classList.remove('btn-armed');
-      } else {
-        const activeNotif = alertSettings.notify && Notification.permission === 'granted';
-        els.notifyToggleBtn.textContent = activeNotif ? dict.notifyOn : dict.notifyOff;
-        els.notifyToggleBtn.classList.toggle('btn-armed', activeNotif);
-      }
-
-      els.lblAlertMode.textContent = dict.lblAlertMode;
-      els.modeHint.textContent = dict.modeHint;
-      els.alertModeSelect.options[0].textContent = dict.modeAll;
-      els.alertModeSelect.options[1].textContent = dict.modeSelected;
-      els.alertModeSelect.options[2].textContent = dict.modeWatchlist;
-      els.alertModeSelect.value = alertSettings.mode;
-
-      els.lblWatchlist.textContent = dict.lblWatchlist;
-      els.watchlistInput.placeholder = dict.watchPlaceholder;
-      els.watchlistAddBtn.textContent = dict.watchAdd;
-
-      if (!alertSettings.watchlist.length) {
-        els.watchlistChips.innerHTML = '<span class="hint-text">' + escapeHtml(dict.watchEmpty) + '</span>';
-      } else {
-        els.watchlistChips.innerHTML = alertSettings.watchlist.map(call =>
-          '<span class="watch-chip"><span>' + escapeHtml(call) + '</span>' +
-          '<button type="button" data-remove-watch="' + escapeHtml(call) + '" aria-label="Remove">x</button></span>'
-        ).join('');
-      }
-    }
-
-    function addToWatchlist(rawInput) {
-      const tokens = String(rawInput || '').toUpperCase().split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
-      let changed = false;
-      for (const tok of tokens) {
-        if (/^[A-Z0-9/-]{3,16}$/.test(tok) && !alertSettings.watchlist.includes(tok)) {
-          alertSettings.watchlist.push(tok);
-          changed = true;
-        }
-      }
-      if (changed) {
-        saveAlertSettings();
-        renderAlertsPanel();
-        renderGrid();
-        if (activeModalCall) renderModalContent(activeModalCall);
-      }
-    }
-
-    function removeFromWatchlist(call) {
-      const target = String(call || '').toUpperCase();
-      alertSettings.watchlist = alertSettings.watchlist.filter(c => c !== target);
-      saveAlertSettings();
-      renderAlertsPanel();
-      renderGrid();
-      if (activeModalCall) renderModalContent(activeModalCall);
-    }
-
-    function renderStatsPanel() {
-      const dict = t();
-      els.statsToggleBtn.classList.toggle('btn-active', statsOpen);
-      els.statsPanel.classList.toggle('open', statsOpen);
-      els.statsBtnLbl.textContent = dict.statsBtn;
-      els.statsPanelTitle.textContent = dict.statsPanelTitle;
-      els.statsRefHint.textContent = dict.statsRefHint(CONFIG.gatewayGrid);
-      els.statsHourTitle.textContent = dict.statsHourTitle;
-      els.statsTgTitle.textContent = dict.statsTgTitle;
-      els.statsTopTitle.textContent = dict.statsTopTitle;
-
-      if (!statsOpen) return;
-
-      const sourceRows = getVisibleHistory();
-      const totalTx = sourceRows.length;
-      let totalSec = 0;
-      const hours = new Array(24).fill(0);
-      const tgCounts = new Map(CONFIG.talkgroups.map(tg => [tg.id, { count: 0, sec: 0, name: tg.name }]));
-      const allTgActivity = new Map();
-      const dynBucket = { count: 0, sec: 0 };
-      const stationCounts = new Map();
-
-      for (const row of sourceRows) {
-        const sec = parseDurationToSec(row.durationSec ?? row.duration);
-        totalSec += sec;
-
-        let hr = -1;
-        if (row.ts) hr = new Date(row.ts).getHours();
-        else if (row.time) hr = parseInt(String(row.time).split(':')[0], 10);
-        if (hr >= 0 && hr < 24) hours[hr] += 1;
-
-        const tgIdNum = Number(row.tg);
-        if (tgIdNum > 0) allTgActivity.set(tgIdNum, (allTgActivity.get(tgIdNum) || 0) + 1);
-
-        const tgRec = tgCounts.get(tgIdNum);
-        if (tgRec) {
-          tgRec.count += 1;
-          tgRec.sec += sec;
-        } else if (tgIdNum > 0) {
-          dynBucket.count += 1;
-          dynBucket.sec += sec;
-        }
-
-        const key = String(row.callsign || '').toUpperCase();
-        if (key) {
-          const st = stationCounts.get(key) || { call: row.callsign, count: 0, sec: 0 };
-          st.count += 1;
-          st.sec += sec;
-          stationCounts.set(key, st);
-        }
-      }
-
-      const sortedAllTgs = Array.from(allTgActivity.entries()).sort((a, b) => b[1] - a[1]);
-      const topTg = sortedAllTgs.length ? ('TG ' + sortedAllTgs[0][0]) : '--';
-      const sortedStations = Array.from(stationCounts.values()).sort((a, b) => b.count - a.count || b.sec - a.sec);
-      const topStation = sortedStations.length ? sortedStations[0].call : '--';
-
-      els.statsKpiGrid.innerHTML = [
-        { lbl: dict.kpiTotalTx, val: String(totalTx) },
-        { lbl: dict.kpiAirTime, val: formatDuration(totalSec) },
-        { lbl: dict.kpiTopTg, val: topTg },
-        { lbl: dict.kpiTopCall, val: topStation }
-      ].map(k =>
-        '<div class="kpi-card"><span class="kpi-label">' + escapeHtml(k.lbl) +
-        '</span><span class="kpi-value">' + escapeHtml(k.val) + '</span></div>'
+      document.getElementById('dtmfHelp').innerHTML = dict.dtmfCards.map(([cmd, desc]) =>
+        '<div class="dtmf-card"><strong>' + esc(cmd) + '</strong><span>' + esc(desc) + '</span></div>'
       ).join('');
-
-      const maxHr = Math.max(1, ...hours);
-      els.hourChart.innerHTML = hours.map((cnt, hr) => {
-        const pct = cnt > 0 ? Math.max(8, Math.round((cnt / maxHr) * 100)) : 3;
-        const showLbl = hr % 3 === 0 ? pad2(hr) : '';
-        return '<div class="hour-col" title="' + pad2(hr) + ':00 - ' + cnt + ' TX">' +
-          '<div class="hour-bar-wrap"><div class="hour-bar ' + (cnt ? '' : 'empty') + '" style="height:' + pct + '%;"></div></div>' +
-          '<span class="hour-lbl">' + showLbl + '</span></div>';
-      }).join('');
-
-      const barRows = CONFIG.talkgroups.map(tg => {
-        const rec = tgCounts.get(tg.id);
-        const pct = totalTx ? Math.round((rec.count / totalTx) * 100) : 0;
-        return '<div class="bar-item"><div class="bar-item-head"><span>' + tg.id + ' ' + escapeHtml(tg.name) + '</span>' +
-          '<span>' + rec.count + ' (' + pct + '%) · ' + formatDuration(rec.sec) + '</span></div>' +
-          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
-      });
-
-      if (dynBucket.count > 0) {
-        const dynPct = totalTx ? Math.round((dynBucket.count / totalTx) * 100) : 0;
-        barRows.push(
-          '<div class="bar-item"><div class="bar-item-head"><span>' + escapeHtml(dict.statsDynBucket) + '</span>' +
-          '<span>' + dynBucket.count + ' (' + dynPct + '%) · ' + formatDuration(dynBucket.sec) + '</span></div>' +
-          '<div class="bar-track"><div class="bar-fill dyn-fill" style="width:' + dynPct + '%;"></div></div></div>'
-        );
-      }
-
-      els.tgShareBars.innerHTML = barRows.join('');
-      els.topStationsList.innerHTML = !sortedStations.length
-        ? '<span class="hint-text">' + escapeHtml(dict.statsNoData) + '</span>'
-        : sortedStations.slice(0, 5).map(st =>
-            '<div class="top-row">' + renderStationElement(st.call, true) +
-            '<span class="top-meta">' + st.count + ' TX · ' + formatDuration(st.sec) + '</span></div>'
-          ).join('');
     }
 
-    function escapeCsvCell(value) {
-      let str = String(value ?? '');
-      if (/^[=+\-@]/.test(str)) str = "'" + str;
-      return '"' + str.replace(/"/g, '""') + '"';
+    function updateClock() {
+      const d = new Date();
+      document.getElementById('clockLocal').textContent =
+        d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+        pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
     }
 
-    function exportHistoryCsv() {
-      const baseRows = getVisibleHistory();
-      const rows = selectedTgFilter ? baseRows.filter(item => item.tg === selectedTgFilter) : baseRows;
-      const header = ['Date', 'Time', 'Callsign', 'Details', 'Grid', 'Distance_km', 'Bearing_deg', 'TG', 'TG_Name', 'Duration'];
-      const lines = [header.map(escapeCsvCell).join(',')];
-
-      for (const row of rows) {
-        const grid = getStationGrid(row.callsign, row.refGrid || '');
-        const geo = computeGeoFromGrid(grid);
-        const details = getCachedSummary(row.callsign, row.refInfo || '');
-        lines.push([
-          row.date || '', row.time || '', row.callsign || '', details, grid,
-          geo && !geo.local ? geo.km : '', geo && geo.bearing !== null ? geo.bearing : '',
-          row.tg || '', row.name || '', row.duration || ''
-        ].map(escapeCsvCell).join(','));
-      }
-
-      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'MB7IYW_log_' + (selectedTgFilter ? ('TG' + selectedTgFilter + '_') : '') + formatDateIso(new Date()) + '.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function renderStaticChrome() {
-      const dict = t();
-      document.documentElement.lang = currentLang;
-      document.title = dict.pageTitle;
-      els.tgGrid.setAttribute('aria-label', dict.gridAria);
-      els.verBadge.textContent = CONFIG.version;
-      els.footerVer.textContent = CONFIG.version;
-      els.footUpdLabel.textContent = dict.footUpdLabel;
-      els.footVerLabel.textContent = dict.footVerLabel;
-      els.footSrcLabel.textContent = dict.footSrcLabel;
-      els.modalCloseBtn.setAttribute('aria-label', dict.btnClose);
-
-      els.mapBtnLbl.textContent = dict.mapBtn;
-      els.mapPanelTitle.textContent = dict.mapPanelTitle;
-      els.legTx.textContent = dict.legTx;
-      els.legRecent.textContent = dict.legRecent;
-      els.mapFitBtn.textContent = dict.mapFit;
-      els.audioPlayBtn.textContent = audioPlaying ? dict.audioStop : dict.audioPlay;
-      if (!audioPlaying) els.audioStatusMsg.textContent = dict.audioOff;
-
-      els.langPlBtn.classList.toggle('lang-active', currentLang === 'pl');
-      els.langEnBtn.classList.toggle('lang-active', currentLang === 'en');
-      els.resetFilterBtn.textContent = dict.showAll;
-      els.syncDbBtn.textContent = dict.syncDb;
-      els.exportCsvBtn.textContent = dict.exportCsv;
-      els.clearLogBtn.textContent = dict.clearLog;
-      els.thDateTime.textContent = dict.thDateTime;
-      els.thCall.textContent = dict.thCall;
-      els.thInfo.textContent = dict.thInfo;
-      els.thGroup.textContent = dict.thGroup;
-      els.thDuration.textContent = dict.thDuration;
-
-      renderApiStatus();
-      renderFooterTime();
-      renderNocStrip();
-      renderAlertsPanel();
-      renderStatsPanel();
-    }
-
-    function renderApiStatus() {
-      const dict = t();
-      if (appState.status === 'online') {
-        els.apiDot.className = 'dot online';
-        els.apiStatus.textContent = dict.apiOnline(appState.nodeCount);
-        els.alertBox.classList.remove('visible');
-        els.alertBox.textContent = '';
-      } else if (appState.status === 'error') {
-        els.apiDot.className = 'dot error';
-        els.apiStatus.textContent = dict.apiError;
-        els.alertBox.textContent = dict.errorBanner(appState.errorMessage || 'Error');
-        els.alertBox.classList.add('visible');
-      } else {
-        els.apiDot.className = 'dot';
-        els.apiStatus.textContent = dict.apiConnecting;
-      }
-    }
-
-    function renderFooterTime() {
-      els.lastUpdate.textContent = appState.lastUpdateDate
-        ? (formatDateIso(appState.lastUpdateDate) + ' ' + formatTime24(appState.lastUpdateDate))
-        : '--:--:--';
-    }
-
-    function renderMobileTgBar() {
-      const dict = t();
-      const nodes = appState.nodes;
-      const allBtn = '<button type="button" class="tg-pill-btn ' + (selectedTgFilter === null ? 'selected' : '') + '" data-pill-tg="all">' + escapeHtml(dict.allShort) + '</button>';
-
-      const tgBtns = CONFIG.talkgroups.map(tg => {
-        const isTx = nodes.some(n => n.tg === tg.id && n.isTalker);
-        const isSel = selectedTgFilter === tg.id;
-        return '<button type="button" class="tg-pill-btn ' + (isSel ? 'selected ' : '') + (isTx ? 'is-tx' : '') + '" data-pill-tg="' + tg.id + '">' +
-          (isTx ? '<span class="dot tx"></span>' : '') + '<span>' + tg.id + '</span></button>';
-      });
-
-      if (appState.dynamicTg) {
-        const dynId = appState.dynamicTg;
-        const isTx = nodes.some(n => n.tg === dynId && n.isTalker);
-        const isSel = selectedTgFilter === dynId;
-        tgBtns.push(
-          '<button type="button" class="tg-pill-btn is-dyn ' + (isSel ? 'selected ' : '') + (isTx ? 'is-tx' : '') + '" data-pill-tg="' + dynId + '">' +
-          (isTx ? '<span class="dot tx"></span>' : '<span class="dot cyan"></span>') + '<span>DTMF ' + dynId + '</span></button>'
-        );
-      }
-
-      els.mobileTgBar.innerHTML = allBtn + tgBtns.join('');
-    }
-
-    function renderTgCardHtml(cardConfig, nodes, now, isDynamic) {
-      const dict = t();
-      const tgId = cardConfig.id;
-      const activeTalker = nodes.find(n => n.tg === tgId && n.isTalker) || null;
-      const listeners = nodes.filter(n => n.tg === tgId || n.monitored.includes(tgId));
-      const session = activeSessions.get(tgId);
-      const durationText = session ? formatDuration((now - session.startedAt) / 1000) : '';
-      const isSelected = selectedTgFilter === tgId;
-      const isWatchedHit = activeTalker ? isCallWatched(activeTalker.callsign) : false;
-
-      const shownListeners = listeners.slice(0, 8);
-      const extraCount = Math.max(0, listeners.length - shownListeners.length);
-      const listenersHtml = listeners.length
-        ? shownListeners.map(n => renderStationElement(n.callsign, false)).join('') + (extraCount ? ('<span>+' + extraCount + '</span>') : '')
-        : '<span>' + escapeHtml(dict.noNodes) + '</span>';
-
-      const activeInfo = activeTalker ? getCachedSummary(activeTalker.callsign, activeTalker.info) : '';
-      const activeGrid = activeTalker ? getStationGrid(activeTalker.callsign, activeTalker.grid) : '';
-      const activeGeo = activeGrid ? computeGeoFromGrid(activeGrid) : null;
-      const geoLine = activeGeo ? formatGeoShort(activeGeo) : '';
-
-      const classes = ['tg-card'];
-      if (isDynamic) classes.push('dynamic-active');
-      if (activeTalker) classes.push('transmitting');
-      if (isWatchedHit) classes.push('watched-hit');
-      if (isSelected) classes.push('selected');
-
-      const stateDotClass = activeTalker ? 'tx' : (isDynamic ? 'cyan' : '');
-      const stateLabel = activeTalker ? dict.txActive : (isDynamic ? dict.dynStateActive : dict.idleState);
-      const subLine = isDynamic ? dict.dynActiveSub(tgId) : ('TG ' + tgId + (cardConfig.isDefault ? dict.defaultTag : ''));
-
-      return `
-        <article class="${classes.join(' ')}" data-tg="${tgId}">
-          <div class="tg-top">
-            <div>
-              <div class="tg-name">${escapeHtml(cardConfig.name)}</div>
-              <div class="tg-number">${escapeHtml(subLine)}</div>
-            </div>
-            <div class="tg-state">
-              <span class="dot ${stateDotClass}"></span>
-              <span>${escapeHtml(stateLabel)}</span>
-            </div>
-          </div>
-          <div class="tg-active-box">
-            <div class="talker-wrap">
-              <div class="talker-call ${activeTalker ? '' : 'idle'}">
-                ${activeTalker ? renderStationElement(activeTalker.callsign, true) : escapeHtml(dict.waitingSignal)}
-              </div>
-              ${activeInfo ? '<div class="talker-info">' + escapeHtml(activeInfo) + '</div>' : ''}
-              ${geoLine ? '<div class="talker-geo">' + escapeHtml(geoLine) + '</div>' : ''}
-            </div>
-            <div class="talker-timer" data-timer-tg="${tgId}">${durationText}</div>
-          </div>
-          <div class="tg-meta">
-            <span class="nodes-count">${dict.nodesLabel} ${listeners.length}</span>
-            <span class="nodes-line">${listenersHtml}</span>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderDynamicIdleCardHtml() {
-      const dict = t();
-      const subText = appState.lastDynamicTg ? dict.dynLastUsed(appState.lastDynamicTg) : dict.dynIdleSub;
-      return `
-        <article class="tg-card dynamic-idle">
-          <div class="tg-top">
-            <div>
-              <div class="tg-name">${escapeHtml(dict.dynCardTitle)}</div>
-              <div class="tg-number">${escapeHtml(subText)}</div>
-            </div>
-            <div class="tg-state"><span class="dot"></span><span>${escapeHtml(dict.dynStateIdle)}</span></div>
-          </div>
-          <div class="tg-active-box">
-            <div class="talker-wrap"><div class="talker-call idle">${escapeHtml(dict.dynWaiting)}</div></div>
-          </div>
-          <div class="tg-meta"><span class="hint-text">${escapeHtml(dict.dynHint)}</span></div>
-        </article>
-      `;
-    }
-
-    function renderGrid() {
-      const dict = t();
-      const now = Date.now();
-      const nodes = appState.nodes;
-      const gwNode = nodes.find(n => n.callsign.toUpperCase() === CONFIG.gatewayCallsign);
-
-      if (!appState.hasLoaded) {
-        els.gwBadge.textContent = dict.gwChecking;
-        els.gwBadge.className = 'badge';
-        els.gwTgBadge.textContent = 'TG: --';
-        els.gwTgBadge.className = 'badge';
-      } else if (gwNode) {
-        const isGwOnDyn = Boolean(appState.dynamicTg && gwNode.tg === appState.dynamicTg);
-        els.gwBadge.textContent = gwNode.isTalker ? dict.gwTx : dict.gwOnline;
-        els.gwBadge.className = 'badge ' + (gwNode.isTalker ? 'tx' : 'ok');
-        els.gwTgBadge.textContent = gwNode.tg ? ('TG: ' + gwNode.tg + (isGwOnDyn ? ' DTMF' : '')) : dict.tgStandby;
-        els.gwTgBadge.className = 'badge' + (isGwOnDyn ? ' dyn' : (gwNode.tg ? ' ok' : ''));
-      } else {
-        els.gwBadge.textContent = dict.gwNotListed;
-        els.gwBadge.className = 'badge warn';
-        els.gwTgBadge.textContent = 'TG: --';
-        els.gwTgBadge.className = 'badge';
-      }
-
-      const staticCardsHtml = CONFIG.talkgroups.map(tg => renderTgCardHtml(tg, nodes, now, false));
-      const dynamicCardHtml = appState.dynamicTg
-        ? renderTgCardHtml({ id: appState.dynamicTg, name: dict.dynActiveTitle, isDefault: false }, nodes, now, true)
-        : renderDynamicIdleCardHtml();
-
-      els.tgGrid.innerHTML = staticCardsHtml.join('') + dynamicCardHtml;
-      renderMobileTgBar();
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const dict = t();
-      const baseRows = getVisibleHistory();
-      const filtered = selectedTgFilter ? baseRows.filter(item => item.tg === selectedTgFilter) : baseRows;
-
-      if (selectedTgFilter) {
-        const info = TG_MAP.get(selectedTgFilter);
-        els.logTitle.textContent = dict.logTitleFiltered(selectedTgFilter, info ? info.name : 'DTMF');
-        els.resetFilterBtn.style.display = 'inline-block';
-      } else {
-        els.logTitle.textContent = dict.logTitleAll;
-        els.resetFilterBtn.style.display = 'none';
-      }
-
-      if (!filtered.length) {
-        els.logBody.innerHTML = '<tr class="empty-tr"><td colspan="5" class="empty-row">' + escapeHtml(dict.emptyLog) + '</td></tr>';
-        return;
-      }
-
-      const maxRows = tvMode ? 8 : 60;
-      const visibleRows = filtered.slice(0, maxRows);
-      visibleRows.slice(0, 12).forEach(row => ensureLiveLookup(row.callsign));
-
-      els.logBody.innerHTML = visibleRows.map(row => {
-        const stamp = row.date ? (row.date + ' ' + row.time) : row.time;
-        const details = getCachedSummary(row.callsign, row.refInfo || '');
-        const grid = getStationGrid(row.callsign, row.refGrid || '');
-        const geo = grid ? computeGeoFromGrid(grid) : null;
-        const geoHtml = geo && !geo.local
-          ? '<span class="geo-inline">[' + escapeHtml(geo.km + ' km · ' + geo.bearing + '° ' + geo.compass) + ']</span>'
-          : '';
-        const isDynRow = !TG_MAP.has(Number(row.tg));
-        const tgLabel = row.tg + ' · ' + (row.name || (isDynRow ? 'DTMF' : ''));
-        return `
-          <tr>
-            <td class="col-time">${escapeHtml(stamp)}</td>
-            <td class="col-station">${renderStationElement(row.callsign, true)}</td>
-            <td class="col-info">${escapeHtml(details || '--')}${geoHtml}</td>
-            <td class="col-tg"><span class="tg-chip ${isDynRow ? 'dyn-chip' : ''}">${escapeHtml(tgLabel)}</span></td>
-            <td class="col-dur">${escapeHtml(row.duration)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function updateTimers() {
-      const now = Date.now();
-      for (const [tgId, session] of activeSessions.entries()) {
-        const el = document.querySelector('[data-timer-tg="' + tgId + '"]');
-        if (el) el.textContent = formatDuration((now - session.startedAt) / 1000);
-      }
-    }
-
-    function setLanguage(lang) {
-      if (lang !== 'pl' && lang !== 'en') return;
-      currentLang = lang;
-      saveLanguage(lang);
-      renderStaticChrome();
-      renderGrid();
-      if (activeModalCall) renderModalContent(activeModalCall);
-    }
-
-    function toggleTgFilter(tgId) {
-      selectedTgFilter = (tgId === null || selectedTgFilter === tgId) ? null : tgId;
-      renderGrid();
-    }
-
-    function toggleTvMode() {
-      tvMode = !tvMode;
-      document.body.classList.toggle('tv-mode', tvMode);
-      els.tvToggleBtn.classList.toggle('btn-active', tvMode);
-      if (tvMode) {
-        alertsOpen = false;
-        statsOpen = false;
-        renderAlertsPanel();
-        renderStatsPanel();
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      } else if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-      renderHistory();
-      updateMapVisibility();
-    }
-
-    async function pollReflector() {
-      if (document.hidden) return;
-      const nowMs = Date.now();
-      const wasLoaded = appState.hasLoaded;
-
-      try {
-        const response = await fetch(CONFIG.workerBase, { cache: 'no-store' });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const data = await response.json();
-        const nodes = extractNodes(data);
-        const dynTg = detectDynamicTg(nodes);
-
-        appState.status = 'online';
-        appState.nodes = nodes;
-        appState.nodeCount = nodes.length;
-        appState.dynamicTg = dynTg;
-        if (dynTg) appState.lastDynamicTg = dynTg;
-        appState.hasLoaded = true;
-        appState.errorMessage = null;
-        appState.lastUpdateDate = new Date(nowMs);
-
-        processSessions(nodes, nowMs, wasLoaded);
-        renderApiStatus();
-        renderFooterTime();
-        renderGrid();
-        renderMapMarkers(false);
-        if (activeModalCall) renderModalContent(activeModalCall);
-      } catch (err) {
-        appState.status = 'error';
-        appState.errorMessage = err.message;
-        renderApiStatus();
-      }
-    }
-
-    els.langPlBtn.addEventListener('click', () => setLanguage('pl'));
-    els.langEnBtn.addEventListener('click', () => setLanguage('en'));
-    els.tvToggleBtn.addEventListener('click', toggleTvMode);
-    els.audioPlayBtn.addEventListener('click', toggleLiveAudio);
-
-    els.audioVol.addEventListener('input', (e) => {
-      els.liveAudioEl.volume = Number(e.target.value);
+    document.getElementById('langPlBtn').addEventListener('click', () => { lang = 'pl'; localStorage.setItem('mb7iyw_lang_v1', 'pl'); renderUi(); });
+    document.getElementById('langEnBtn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('mb7iyw_lang_v1', 'en'); renderUi(); });
+    document.getElementById('lookupForm').addEventListener('submit', e => { e.preventDefault(); runLookup(document.getElementById('lookupInput').value); });
+    document.getElementById('clearMapBtn').addEventListener('click', () => {
+      document.getElementById('lookupInput').value = '';
+      if (targetLayer) targetLayer.clearLayers();
+      if (map) map.setView([HOME.lat, HOME.lon], 6);
+      document.getElementById('lookupResult').innerHTML = '<span id="lookupHint" style="color:var(--muted);">' + esc(t().hint) + '</span>';
     });
 
-    els.liveAudioEl.addEventListener('error', () => {
-      if (audioPlaying) stopLiveAudio(t().audioErr);
-    });
-
-    els.mapToggleBtn.addEventListener('click', () => {
-      mapOpen = !mapOpen;
-      updateMapVisibility();
-    });
-
-    els.mapFitBtn.addEventListener('click', () => renderMapMarkers(true));
-
-    els.alertsToggleBtn.addEventListener('click', () => {
-      alertsOpen = !alertsOpen;
-      if (alertsOpen) statsOpen = false;
-      renderAlertsPanel();
-      renderStatsPanel();
-    });
-
-    els.statsToggleBtn.addEventListener('click', () => {
-      statsOpen = !statsOpen;
-      if (statsOpen) alertsOpen = false;
-      renderAlertsPanel();
-      renderStatsPanel();
-    });
-
-    els.soundToggleBtn.addEventListener('click', () => {
-      alertSettings.sound = !alertSettings.sound;
-      saveAlertSettings();
-      if (alertSettings.sound) playTone(false);
-      renderAlertsPanel();
-    });
-
-    els.testBeepBtn.addEventListener('click', () => playTone(true));
-
-    els.notifyToggleBtn.addEventListener('click', async () => {
-      if (!('Notification' in window)) return;
-      if (alertSettings.notify) {
-        alertSettings.notify = false;
-        saveAlertSettings();
-        renderAlertsPanel();
-        return;
-      }
-      if (Notification.permission === 'granted') {
-        alertSettings.notify = true;
-        saveAlertSettings();
-        renderAlertsPanel();
-        return;
-      }
-      if (Notification.permission !== 'denied') {
-        try {
-          const perm = await Notification.requestPermission();
-          alertSettings.notify = perm === 'granted';
-          saveAlertSettings();
-        } catch (_) {}
-        renderAlertsPanel();
-      }
-    });
-
-    els.alertModeSelect.addEventListener('change', (e) => {
-      alertSettings.mode = e.target.value;
-      saveAlertSettings();
-    });
-
-    els.watchlistForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      addToWatchlist(els.watchlistInput.value);
-      els.watchlistInput.value = '';
-    });
-
-    els.watchlistChips.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-remove-watch]');
-      if (btn) removeFromWatchlist(btn.dataset.removeWatch);
-    });
-
-    els.syncDbBtn.addEventListener('click', () => {
-      saveHideBeforeTs(0);
-      syncCloudHistory();
-    });
-
-    els.exportCsvBtn.addEventListener('click', exportHistoryCsv);
-    els.resetFilterBtn.addEventListener('click', () => toggleTgFilter(null));
-
-    els.clearLogBtn.addEventListener('click', () => {
-      saveHideBeforeTs(Date.now());
-      renderHistory();
-      renderMapMarkers(false);
-      if (statsOpen) renderStatsPanel();
-    });
-
-    document.body.addEventListener('click', (event) => {
-      const modalWatchBtn = event.target.closest('[data-modal-watch]');
-      if (modalWatchBtn) {
-        const target = modalWatchBtn.dataset.modalWatch;
-        if (isCallWatched(target)) removeFromWatchlist(target);
-        else addToWatchlist(target);
-        return;
-      }
-
-      const stationBtn = event.target.closest('[data-station-call]');
-      if (stationBtn) {
-        event.stopPropagation();
-        openStationModal(stationBtn.dataset.stationCall);
-        return;
-      }
-
-      const pillBtn = event.target.closest('[data-pill-tg]');
-      if (pillBtn) {
-        const val = pillBtn.dataset.pillTg;
-        if (val === 'all') toggleTgFilter(null);
-        else {
-          const id = Number(val);
-          toggleTgFilter(id);
-          const targetCard = document.querySelector('.tg-card[data-tg="' + id + '"]');
-          if (targetCard && selectedTgFilter === id) targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-        return;
-      }
-
-      const card = event.target.closest('.tg-card[data-tg]');
-      if (card) toggleTgFilter(Number(card.dataset.tg));
-    });
-
-    els.modalCloseBtn.addEventListener('click', closeStationModal);
-    els.stationModal.addEventListener('click', (e) => {
-      if (e.target === els.stationModal) closeStationModal();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (activeModalCall) closeStationModal();
-        else if (tvMode) toggleTvMode();
-      }
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        pollReflector();
-        syncCloudHistory();
-        pollTelemetry();
-      }
-    });
-
-    drawIdleScope();
+    fetch('./uk-nodes.json').then(r => r.ok ? r.json() : {}).then(d => { if (d && typeof d === 'object') ukNodes = d; }).catch(() => {});
+    initMap();
+    renderUi();
     updateClock();
-    renderStaticChrome();
-    renderGrid();
-    updateMapVisibility();
-    loadUkNodesDb();
-    pollReflector();
-    syncCloudHistory();
-    pollTelemetry();
-    pollSolar();
-    setInterval(pollReflector, CONFIG.pollIntervalMs);
-    setInterval(syncCloudHistory, CONFIG.dbSyncIntervalMs);
-    setInterval(pollTelemetry, CONFIG.telemetryIntervalMs);
-    setInterval(pollSolar, CONFIG.solarIntervalMs);
-    setInterval(() => {
-      updateClock();
-      updateTimers();
-    }, 1000);
+    loadSolar();
+    setInterval(updateClock, 1000);
+    setInterval(loadSolar, 600000);
   </script>
 </body>
 </html>
