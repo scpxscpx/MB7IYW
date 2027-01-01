@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <title>MB7IYW | Centrum operatora VHF v9.0</title>
+  <title>MB7IYW | Centrum operatora VHF v10.0</title>
   <style>
     :root {
       --bg: #050a07;
@@ -45,8 +45,8 @@
     body {
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 50% -20%, rgba(0, 230, 118, 0.08), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(0, 230, 118, 0.02) 0px, rgba(0, 230, 118, 0.02) 1px, transparent 1px, transparent 3px);
+        radial-gradient(circle at 50% -20%, rgba(0, 230, 118, 0.07), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(0, 230, 118, 0.018) 0px, rgba(0, 230, 118, 0.018) 1px, transparent 1px, transparent 3px);
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.45;
@@ -55,7 +55,7 @@
     }
 
     .container {
-      max-width: 1300px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -162,11 +162,10 @@
     button.blue-active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
     button.purple-active { background: var(--purple-dim); border-color: var(--purple); color: var(--purple); }
     button.warn-btn:hover { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
-
     button.btn-iss { border-color: rgba(192, 132, 252, 0.55); color: var(--purple); background: var(--purple-dim); font-weight: 700; }
     button.btn-iss:hover { border-color: var(--purple); background: rgba(192, 132, 252, 0.26); color: #f4e6ff; }
 
-    .lang-switch {
+    .seg-switch {
       display: inline-flex;
       border-radius: 6px;
       overflow: hidden;
@@ -174,22 +173,20 @@
       background: var(--surface-alt);
     }
 
-    .lang-switch button {
+    .seg-switch button {
       border: none;
       border-radius: 0;
-      padding: 6px 9px;
+      padding: 6px 10px;
       background: transparent;
       color: var(--muted);
       font-weight: 600;
     }
 
-    .lang-switch button + button { border-left: 1px solid var(--border); }
-    .lang-switch button.lang-active { background: var(--matrix-dim); color: var(--matrix); }
+    .seg-switch button + button { border-left: 1px solid var(--border); }
+    .seg-switch button.seg-active { background: var(--matrix-dim); color: var(--matrix-bright); }
 
     .grid-main { display: grid; grid-template-columns: 1.42fr 1fr; gap: 12px; }
     .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-wx { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: stretch; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
@@ -199,7 +196,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
     }
 
     .panel h2 {
@@ -241,7 +238,7 @@
       text-transform: uppercase;
     }
 
-    input[type="number"] { width: 66px; text-align: center; }
+    input[type="number"] { width: 64px; text-align: center; }
     input:focus, select:focus { border-color: var(--matrix); }
 
     .chips {
@@ -296,6 +293,22 @@
 
     #qsoMap .leaflet-tile-pane .base-tiles {
       filter: grayscale(100%) invert(100%) sepia(100%) hue-rotate(85deg) saturate(165%) brightness(70%) contrast(106%);
+    }
+
+    .windy-view {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .windy-view.active-view { display: flex; }
+
+    .windy-frame {
+      width: 100%;
+      height: 536px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: #040906;
     }
 
     .leaflet-control-attribution {
@@ -427,23 +440,58 @@
       gap: 7px;
       align-items: center;
       font-family: var(--mono);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
     .rf-controls label { display: inline-flex; align-items: center; gap: 4px; }
 
-    .rf-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 14px;
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--text-soft);
+    .smeter-bar {
       margin-top: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-family: var(--mono);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
-    .rf-meta strong { color: var(--matrix-bright); }
+    .smeter-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .smeter-top strong { color: var(--matrix-bright); }
+
+    .smeter-track {
+      height: 10px;
+      width: 100%;
+      border-radius: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .smeter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff3b4e 0%, #f5b041 35%, #00e676 68%, #2dd4bf 100%);
+      transition: width 0.25s ease;
+    }
+
+    .smeter-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
 
     .stat-card {
       background: var(--surface-alt);
@@ -454,39 +502,30 @@
     }
 
     .stat-label { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 3px; }
+    .stat-val { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-top: 3px; }
     .stat-sub { font-size: 0.69rem; color: var(--text-soft); margin-top: 2px; }
 
-    .uv-bar-track {
-      height: 6px;
-      width: 100%;
-      border-radius: 4px;
-      background: linear-gradient(90deg, #00e676 0%, #f5b041 45%, #ff3b4e 75%, #c084fc 100%);
-      margin-top: 6px;
-      position: relative;
+    .band-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 9px;
+      font-family: var(--mono);
+      font-size: 0.71rem;
     }
 
-    .uv-pin {
-      position: absolute;
-      top: -3px;
-      width: 4px;
-      height: 12px;
-      background: #ffffff;
-      border-radius: 2px;
-      left: 0%;
-      transform: translateX(-50%);
-    }
-
-    .compass-box {
-      background: #040906;
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
+    .band-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
+      gap: 2px;
     }
+
+    .band-name { color: var(--muted); font-size: 0.66rem; }
+    .band-cond { font-weight: 700; }
 
     table {
       width: 100%;
@@ -573,14 +612,14 @@
     }
 
     @media (max-width: 1000px) {
-      .grid-main, .grid-equal, .grid-wx { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-main, .grid-equal { grid-template-columns: 1fr; }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #qsoMap { height: 360px; }
+      .band-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #qsoMap, .windy-frame { height: 370px; }
     }
 
     @media (max-width: 540px) {
-      .grid-4, .grid-3, .grid-2, .iss-freqs { grid-template-columns: 1fr; }
+      .grid-3, .grid-2, .iss-freqs { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -592,9 +631,8 @@
           <h1>MB7IYW</h1>
           <span id="modeBadge" class="badge ok">VHF SIMPLEX</span>
           <span id="solarBadge" class="badge">SFI -- · Kp --</span>
-          <span id="mastBadge" class="badge">--</span>
-          <span id="uvHeadBadge" class="badge">UV: --</span>
-          <span class="badge">v9.0.0</span>
+          <span id="dbHeadBadge" class="badge">UK-NODES: --</span>
+          <span class="badge">v10.0.0</span>
         </div>
         <div class="specs">
           <span>145.33750 MHz</span>
@@ -609,7 +647,7 @@
         <a id="lnkGwRef" class="btn-link" href="https://s1.d4a.uk/gateway.html" target="_blank" rel="noopener noreferrer">Mapa FM-261</a>
         <a class="btn-link" href="https://group312chicago.org/mobile.html" target="_blank" rel="noopener noreferrer">Group 312</a>
         <div id="clockLocal" class="clock">--:--:-- UTC</div>
-        <div class="lang-switch" role="group" aria-label="Language">
+        <div class="seg-switch" role="group" aria-label="Language">
           <button id="langPlBtn" type="button">PL</button>
           <button id="langEnBtn" type="button">EN</button>
         </div>
@@ -619,76 +657,91 @@
     <div class="grid-main">
       <section class="panel">
         <div class="panel-head">
-          <h2 id="mapTitle">Mapa UK: bramki, przemienniki, deszcz, chmury i wiatr (-2h / +2h)</h2>
-          <div class="toolbar">
-            <button id="scopeAllBtn" type="button" class="active">Całe UK</button>
-            <button id="scope100Btn" type="button">&lt;= 100 km</button>
-            <select id="bandFilter" aria-label="Band filter">
-              <option value="all" id="optBandAll" selected>Wszystkie pasma</option>
-              <option value="2m" id="optBand2m">Tylko 2m (144-146)</option>
-              <option value="70cm" id="optBand70cm">Tylko 70cm (430-440)</option>
-            </select>
+          <h2 id="mapTitle">Mapa operacyjna UK: węzły, RainViewer i wiatr (IO93)</h2>
+          <div class="seg-switch" role="group" aria-label="Map view">
+            <button id="viewRfBtn" type="button" class="seg-active">Mapa RF + RainViewer</button>
+            <button id="viewWindyBtn" type="button">Wiatr i chmury (Windy)</button>
           </div>
         </div>
 
-        <div class="map-subbar">
-          <div class="toolbar">
-            <button id="toggleGwBtn" type="button" class="active">Bramki MB7</button>
-            <button id="toggleRptBtn" type="button" class="cyan-active">Przemienniki GB3</button>
-            <button id="toggleDigBtn" type="button" class="amber-active">Cyfrowe GB7</button>
-            <button id="toggleRingsBtn" type="button" class="active">Kręgi</button>
-          </div>
-          <div class="toolbar">
-            <button id="toggleRainBtn" type="button" class="blue-active">Deszcz</button>
-            <button id="toggleCloudsBtn" type="button" class="blue-active">Chmury</button>
-            <button id="toggleWindBtn" type="button" class="active">Wiatr</button>
-            <button id="toggleIssBtn" type="button" class="purple-active">ISS</button>
-          </div>
-        </div>
-
-        <div id="qsoMap"></div>
-
-        <div class="legend-row">
-          <span><i class="dot dot-gw"></i><span id="legGw">Bramki MB7</span></span>
-          <span><i class="dot" style="background:#2dd4bf;"></i><span id="legRpt">Przemienniki GB3</span></span>
-          <span><i class="dot" style="background:#f5b041;"></i><span id="legDig">Cyfrowe GB7</span></span>
-          <span><i class="dot" style="background:#38bdf8;"></i><span id="legRain">Deszcz</span></span>
-          <span><i class="dot" style="background:#cbd5e1;"></i><span id="legClouds">Chmury</span></span>
-          <span><i class="dot" style="background:#5effa8;"></i><span id="legWind">Wiatr (strugi)</span></span>
-          <span><i class="dot" style="background:#c084fc;"></i><span id="legIss">ISS</span></span>
-          <span id="nodesStatsLabel" style="margin-left:auto; color:var(--text-soft);">--</span>
-        </div>
-
-        <div class="timeline-bar">
-          <div class="timeline-top">
-            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-              <strong id="timelinePrefix" style="color:var(--blue);">OŚ CZASU POGODY (-2h / +2h):</strong>
-              <span id="timelineClock" style="color:var(--text); font-weight:700;">--:-- UTC</span>
-              <span id="timelineOffsetBadge" class="badge blue">TERAZ</span>
-              <span id="timelineSourceBadge" class="badge">--</span>
+        <div id="rfMapSection">
+          <div class="map-subbar">
+            <div class="toolbar">
+              <button id="scopeAllBtn" type="button" class="active">Całe UK</button>
+              <button id="scope100Btn" type="button">&lt;= 100 km</button>
+              <select id="bandFilter" aria-label="Band filter">
+                <option value="all" id="optBandAll" selected>Wszystkie pasma</option>
+                <option value="2m" id="optBand2m">Tylko 2m (144-146)</option>
+                <option value="70cm" id="optBand70cm">Tylko 70cm (430-440)</option>
+              </select>
+              <button id="toggleGwBtn" type="button" class="active">MB7</button>
+              <button id="toggleRptBtn" type="button" class="cyan-active">GB3</button>
+              <button id="toggleDigBtn" type="button" class="amber-active">GB7</button>
+              <button id="toggleRingsBtn" type="button" class="active">Kręgi</button>
             </div>
             <div class="toolbar">
-              <button id="tlPrevBtn" type="button">&lt;</button>
-              <button id="tlNowBtn" type="button">Teraz</button>
-              <button id="tlPlayBtn" type="button">Animuj</button>
-              <button id="tlNextBtn" type="button">&gt;</button>
+              <button id="toggleRainBtn" type="button" class="blue-active">Radar deszczu</button>
+              <button id="toggleCloudBtn" type="button" class="blue-active">Chmury IR</button>
+              <button id="toggleIssBtn" type="button" class="purple-active">ISS</button>
             </div>
           </div>
-          <div class="timeline-slider-row">
-            <span style="color:var(--muted);">-2h</span>
-            <input id="timelineSlider" type="range" min="0" max="16" step="1" value="8" aria-label="Weather timeline">
-            <span style="color:var(--muted);">+2h</span>
+
+          <div id="qsoMap"></div>
+
+          <div class="legend-row">
+            <span><i class="dot dot-gw"></i><span id="legGw">Bramki MB7</span></span>
+            <span><i class="dot" style="background:#2dd4bf;"></i><span id="legRpt">Przemienniki GB3</span></span>
+            <span><i class="dot" style="background:#f5b041;"></i><span id="legDig">Cyfrowe GB7</span></span>
+            <span><i class="dot" style="background:#38bdf8;"></i><span id="legRain">Deszcz (RainViewer)</span></span>
+            <span><i class="dot" style="background:#cbd5e1;"></i><span id="legCloud">Chmury IR</span></span>
+            <span><i class="dot" style="background:#c084fc;"></i><span id="legIss">ISS</span></span>
+            <span id="nodesStatsLabel" style="margin-left:auto; color:var(--text-soft);">--</span>
           </div>
+
+          <div class="timeline-bar">
+            <div class="timeline-top">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <strong id="rvPrefix" style="color:var(--blue);">RAINVIEWER:</strong>
+                <span id="rvClock" style="color:var(--text); font-weight:700;">--:-- UTC</span>
+                <span id="rvTypeBadge" class="badge blue">--</span>
+                <span id="rvIrBadge" class="badge">--</span>
+              </div>
+              <div class="toolbar">
+                <button id="rvPrevBtn" type="button">&lt;</button>
+                <button id="rvPlayBtn" type="button">Animuj</button>
+                <button id="rvNextBtn" type="button">&gt;</button>
+              </div>
+            </div>
+            <div class="timeline-slider-row">
+              <span id="rvStartLbl" style="color:var(--muted);">-2h</span>
+              <input id="rvSlider" type="range" min="0" max="0" step="1" value="0" aria-label="RainViewer timeline">
+              <span id="rvEndLbl" style="color:var(--muted);">+30m</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="windySection" class="windy-view">
+          <div class="map-subbar">
+            <div class="toolbar">
+              <button type="button" class="active" data-windy="wind" id="wBtnWind">Wiatr (strugi)</button>
+              <button type="button" data-windy="gust" id="wBtnGust">Porywy (maszt)</button>
+              <button type="button" data-windy="clouds" id="wBtnClouds">Zachmurzenie</button>
+              <button type="button" data-windy="rain" id="wBtnRain">Deszcz i burze</button>
+              <button type="button" data-windy="pressure" id="wBtnPress">Ciśnienie (tropo)</button>
+            </div>
+            <span id="windyNote" class="badge cyan">ECMWF · IO93</span>
+          </div>
+          <iframe id="windyFrame" class="windy-frame" src="about:blank" title="Windy ECMWF Map"></iframe>
         </div>
       </section>
 
       <section class="panel">
         <div class="panel-head">
-          <h2 id="lookupTitle">Wyszukiwarka trasy i Fresnela (znak, miasto, lokator)</h2>
+          <h2 id="lookupTitle">Wyszukiwarka trasy i bilansu RF (znak, miasto, lokator)</h2>
         </div>
         <form id="lookupForm" class="search-form">
           <input id="lookupInput" type="text" maxlength="36" placeholder="" autocomplete="off">
-          <button id="lookupBtn" type="submit">Trasa + Fresnel</button>
+          <button id="lookupBtn" type="submit">Trasa + RF</button>
           <button id="clearMapBtn" type="button">Reset</button>
         </form>
         <div class="chips" id="quickChips"></div>
@@ -731,9 +784,7 @@
 
     <section class="panel">
       <div class="panel-head">
-        <div>
-          <h2 id="rfTitle">Profil terenu RF i 1. strefa Fresnela (45 pkt, krzywizna Ziemi k=4/3)</h2>
-        </div>
+        <h2 id="rfTitle">Bilans łącza RF, 1. strefa Fresnela i estymacja S-metra (k=4/3)</h2>
         <div class="rf-controls">
           <label><span id="lblFreq">Pasmo:</span>
             <select id="rfFreqSelect">
@@ -742,95 +793,51 @@
               <option value="51.5000">51.5000 MHz (6m)</option>
             </select>
           </label>
+          <label><span id="lblPwr">Moc TX:</span>
+            <select id="rfPowerSelect">
+              <option value="5">5 W (HT)</option>
+              <option value="10">10 W</option>
+              <option value="25" selected>25 W (UK Found.)</option>
+              <option value="50">50 W</option>
+            </select>
+          </label>
+          <label><span id="lblGain">Antena + kabel:</span>
+            <select id="rfGainSelect">
+              <option value="-2">-2 dBd (HT)</option>
+              <option value="0">0 dBd (Dipol)</option>
+              <option value="3">3 dBd (X50)</option>
+              <option value="5" selected>5 dBd (V2000 - straty)</option>
+            </select>
+          </label>
           <label><span id="lblTxH">IO93 (m):</span> <input id="txHeight" type="number" min="1" max="200" value="10"></label>
           <label><span id="lblRxH">Cel (m):</span> <input id="rxHeight" type="number" min="1" max="200" value="5"></label>
           <span id="rfVerdict" class="badge">--</span>
         </div>
       </div>
+
       <div class="canvas-wrap">
-        <canvas id="rfCanvas" style="height: 240px;"></canvas>
-      </div>
-      <div class="rf-meta">
-        <span><span id="metaTargetLbl">Cel:</span> <strong id="rfTargetName">--</strong></span>
-        <span><span id="metaDistLbl">Dystans:</span> <strong id="rfDist">--</strong></span>
-        <span><span id="metaBearLbl">Azymut:</span> <strong id="rfBearing">--</strong></span>
-        <span><span>FSPL:</span> <strong id="rfFspl">--</strong></span>
-        <span><span id="metaHorizLbl">Horyzont RF:</span> <strong id="rfHorizon">--</strong></span>
-        <span><span id="metaClrLbl">Prześwit min.:</span> <strong id="rfClearance">--</strong></span>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2 id="wxTitle">Stacja meteo QTH (IO93): róża wiatrów, deszcz, UV, AQI, tropo i meteogram 24h</h2>
-        <span id="wxCondBadge" class="badge cyan">--</span>
+        <canvas id="rfCanvas" style="height: 215px;"></canvas>
       </div>
 
-      <div class="grid-wx">
-        <div class="compass-box">
-          <canvas id="windCanvas" style="height: 190px; width: 190px;"></canvas>
-          <div id="windBeaufort" class="hint-small" style="margin-top:4px; text-align:center;">--</div>
+      <div class="smeter-bar">
+        <div class="smeter-top">
+          <span><span id="metaTargetLbl">Cel:</span> <strong id="rfTargetName">--</strong></span>
+          <span><span id="metaDistLbl">Dystans:</span> <strong id="rfDist">--</strong></span>
+          <span><span id="metaHorizLbl">Horyzont RF:</span> <strong id="rfHorizon">--</strong></span>
+          <span><span>EIRP:</span> <strong id="rfEirp">--</strong></span>
+          <span><span>FSPL:</span> <strong id="rfFspl">--</strong></span>
+          <span><span id="metaRxLbl">Szac. RX (LOS):</span> <strong id="rfRxEst">--</strong></span>
         </div>
-
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <div class="grid-4">
-            <div class="stat-card">
-              <div class="stat-label" id="lblWind">Wiatr / porywy</div>
-              <div id="valWind" class="stat-val">--</div>
-              <div id="subWind" class="stat-sub">--</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label" id="lblRain">Deszcz / widoczność</div>
-              <div id="valRain" class="stat-val">--</div>
-              <div id="subRain" class="stat-sub">--</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label" id="lblUv">Indeks UV (teraz / maks.)</div>
-              <div id="valUv" class="stat-val">--</div>
-              <div class="uv-bar-track"><div id="uvPin" class="uv-pin"></div></div>
-              <div id="subUv" class="stat-sub" style="margin-top:4px;">--</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label" id="lblPress">Ciśnienie i tropo</div>
-              <div id="valPressure" class="stat-val">--</div>
-              <div id="subPressure" class="stat-sub">--</div>
-            </div>
-          </div>
-
-          <div class="grid-4">
-            <div class="stat-card">
-              <div class="stat-label" id="lblTemp">Temp. / odczuwalna</div>
-              <div id="valTemp" class="stat-val">--</div>
-              <div id="subTemp" class="stat-sub">--</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label" id="lblAqi">Jakość powietrza (EU AQI)</div>
-              <div id="valAqi" class="stat-val">--</div>
-              <div id="subAqi" class="stat-sub">--</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label" id="lblSun">Greyline (wschód / zachód)</div>
-              <div id="valSun" class="stat-val">--</div>
-              <div id="subSun" class="stat-sub">--</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label" id="lblMoon">Księżyc (faza / EME)</div>
-              <div id="valMoon" class="stat-val">--</div>
-              <div id="subMoon" class="stat-sub">--</div>
-            </div>
-          </div>
+        <div class="smeter-track"><div id="smeterFill" class="smeter-fill"></div></div>
+        <div class="smeter-ticks">
+          <span>S1 (-141 dBm)</span>
+          <span>S3 (-129)</span>
+          <span>S5 (-117)</span>
+          <span>S7 (-105)</span>
+          <span>S9 (-93 dBm · IARU R1 VHF)</span>
+          <span>S9+20</span>
+          <span>S9+40</span>
         </div>
-      </div>
-
-      <div class="legend-row" style="margin-top:10px; margin-bottom:5px;">
-        <span style="color:var(--text-soft);" id="meteoLabel">Meteogram 24h (IO93):</span>
-        <span><i class="dot" style="background:#00e676;"></i><span id="legTemp">Temp. (°C)</span></span>
-        <span><i class="dot" style="background:#38bdf8;"></i><span id="legPrecip">Opady (% i mm)</span></span>
-        <span><i class="dot" style="background:#f5b041;"></i><span id="legGust">Porywy wiatru (km/h)</span></span>
-        <span><i class="dot" style="background:#c084fc;"></i><span id="legUv">Indeks UV</span></span>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="meteoCanvas" style="height: 175px;"></canvas>
       </div>
     </section>
 
@@ -874,7 +881,7 @@
 
       <section class="panel">
         <div class="panel-head">
-          <h2 id="propTitle">Pogoda kosmiczna i zorza VHF (NOAA SWPC)</h2>
+          <h2 id="propTitle">Pogoda kosmiczna i warunki pasm (NOAA SWPC)</h2>
           <span id="auroraBadge" class="badge">--</span>
         </div>
 
@@ -898,8 +905,10 @@
 
         <div class="hint-small" style="margin-top:0; margin-bottom:6px;" id="kpChartLabel">Indeks Kp (ostatnie 24h, czerwona linia = próg zorzy dla Yorkshire: Kp 5)</div>
         <div class="canvas-wrap">
-          <canvas id="kpCanvas" style="height: 155px;"></canvas>
+          <canvas id="kpCanvas" style="height: 138px;"></canvas>
         </div>
+
+        <div id="bandMatrix" class="band-grid"></div>
       </section>
     </div>
 
@@ -915,9 +924,9 @@
     const EARTH_R_KM = 6371.0;
     const EARTH_K_R = 6371000 * (4 / 3);
 
-    const GRID_LATS = [50.0, 52.0, 54.0, 56.0, 58.0];
-    const GRID_LONS = [-7.0, -5.2, -3.4, -1.6, 0.2, 2.0];
-    const TIMELINE_OFFSETS_MIN = [-120, -105, -90, -75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90, 105, 120];
+    const CORE_NODES = [
+      { call: 'MB7IYW', lat: 53.6000, lon: -1.4000, grid: 'IO93', freq: 145.3375, ctcss: '110.9', qth: 'Grimethorpe, South Yorkshire (FM261)', kind: 'gw' }
+    ];
 
     const TALKGROUPS = [
       { id: 26102, name: 'UK NORTH', rolePl: 'Domyślna', roleEn: 'Default' },
@@ -989,51 +998,35 @@
       ['VK', -33.87, 151.21, 'Australia (VK)', 'Australia (VK)'], ['JA', 35.68, 139.69, 'Japonia (JA)', 'Japan (JA)']
     ].sort((a, b) => b[0].length - a[0].length);
 
-    const WMO_PL = {
-      0: 'Bezchmurnie', 1: 'Głównie bezchmurnie', 2: 'Częściowe zachmurzenie', 3: 'Pochmurno',
-      45: 'Mgła', 48: 'Mgła ze szadzią', 51: 'Słaba mżawka', 53: 'Mżawka', 55: 'Gęsta mżawka',
-      61: 'Słaby deszcz', 63: 'Deszcz', 65: 'Silny deszcz', 66: 'Marznący deszcz', 67: 'Silny marznący deszcz',
-      71: 'Słaby śnieg', 73: 'Śnieg', 75: 'Silny śnieg', 77: 'Ziarna śniegu',
-      80: 'Przelotny deszcz', 81: 'Umiarkowane przelotne opady', 82: 'Ulewa',
-      85: 'Przelotny śnieg', 86: 'Silny przelotny śnieg', 95: 'Burza', 96: 'Burza z gradem', 99: 'Silna burza z gradem'
-    };
-
-    const WMO_EN = {
-      0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
-      45: 'Fog', 48: 'Rime fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Dense drizzle',
-      61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Heavy freezing rain',
-      71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains',
-      80: 'Rain showers', 81: 'Moderate showers', 82: 'Violent showers',
-      85: 'Snow showers', 86: 'Heavy snow showers', 95: 'Thunderstorm', 96: 'Storm with hail', 99: 'Severe storm'
-    };
-
     const I18N = {
       pl: {
-        title: 'MB7IYW | Centrum operatora VHF v9.0',
+        title: 'MB7IYW | Centrum operatora VHF v10.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'SIEĆ: FM261',
         lnkGwRef: 'Mapa FM-261',
-        mapTitle: 'Mapa UK: bramki, przemienniki, deszcz, chmury i wiatr (-2h / +2h)',
+        mapTitle: 'Mapa operacyjna UK: węzły, RainViewer i wiatr (IO93)',
+        viewRf: 'Mapa RF + RainViewer',
+        viewWindy: 'Wiatr i chmury (Windy)',
         scopeAll: 'Całe UK', scope100: '<= 100 km',
         optBandAll: 'Wszystkie pasma', optBand2m: 'Tylko 2m (144-146)', optBand70cm: 'Tylko 70cm (430-440)',
-        btnGw: 'Bramki MB7', btnRpt: 'Przemienniki GB3', btnDig: 'Cyfrowe GB7', btnRings: 'Kręgi',
-        btnRain: 'Deszcz', btnClouds: 'Chmury', btnWind: 'Wiatr', btnIss: 'ISS',
+        btnRings: 'Kręgi', btnRain: 'Radar deszczu', btnCloud: 'Chmury IR', btnIss: 'ISS',
         legGw: 'Bramki MB7', legRpt: 'Przemienniki GB3', legDig: 'Cyfrowe GB7',
-        legRain: 'Deszcz', legClouds: 'Chmury', legWind: 'Wiatr (strugi)', legIss: 'ISS',
+        legRain: 'Deszcz (RainViewer)', legCloud: 'Chmury IR', legIss: 'ISS',
+        wBtnWind: 'Wiatr (strugi)', wBtnGust: 'Porywy (maszt)', wBtnClouds: 'Zachmurzenie', wBtnRain: 'Deszcz i burze', wBtnPress: 'Ciśnienie (tropo)',
         typeGw: 'Bramka FM / Simplex', typeRpt: 'Przemiennik analogowy', typeDig: 'Przemiennik cyfrowy', typeOther: 'Węzeł UK',
         shiftSimplex: 'Simplex',
-        timelinePrefix: 'OŚ CZASU POGODY (-2h / +2h):',
-        tlNow: 'TERAZ', tlPlay: 'Animuj', tlPause: 'Pauza',
-        tlSrcRadar: 'RADAR (RainViewer) + SIATKA', tlSrcForecast: 'PROGNOZA (Open-Meteo)',
-        lookupTitle: 'Wyszukiwarka trasy i Fresnela (znak, miasto, lokator)',
+        rvPast: 'RADAR (HISTORIA)', rvNowcast: 'RADAR (PROGNOZA)', rvUnavail: 'BRAK DANYCH API',
+        rvIrOk: 'CHMURY IR: AKTYWNE', rvIrNone: 'CHMURY IR: UŻYJ ZAKŁADKI WINDY',
+        rvPlay: 'Animuj', rvPause: 'Pauza',
+        lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, miasto, lokator)',
         placeholder: 'np. G0MMM, M7OYW, SP6KCN, GB3HF, M7ABC LEEDS',
-        btnCheck: 'Trasa + Fresnel', btnReset: 'Reset',
+        btnCheck: 'Trasa + RF', btnReset: 'Reset',
         chips: [
           ['EMLEY MOOR', 'Emley Moor'], ['G0MMM', 'G0MMM'], ['GB3HF', 'GB3HF'],
           ['MB7IMM', 'MB7IMM'], ['SP6KCN', 'SP6 Dolny Śląsk'], ['W9DX', 'Chicago (W9)'], ['EDINBURGH', 'Edynburg']
         ],
-        hint: 'Wpisz dowolny znak (także z miastem po spacji, np. M7XYZ YORK), bramkę, przemiennik, lokator lub miasto. Trasa i profil Fresnela rysują się automatycznie.',
-        searching: 'Wyznaczanie trasy i pobieranie profilu terenu...',
+        hint: 'Wpisz dowolny znak (także z miastem po spacji, np. M7XYZ YORK), bramkę, przemiennik, lokator lub miasto. Trasa i bilans RF przeliczą się automatycznie.',
+        searching: 'Wyznaczanie trasy i bilansu łącza...',
         notFound: 'Nie rozpoznano celu. Wpisz znak z miastem po spacji (np. M7ABC LEEDS) lub lokator (np. JO81).',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
         issCenter: 'Pokaż na mapie',
@@ -1047,71 +1040,64 @@
           ['Pakiet APRS:', '145.825 MHz FM (1200 bd)'],
           ['Obraz SSTV:', '145.800 MHz FM (PD120)']
         ],
-        rfTitle: 'Profil terenu RF i 1. strefa Fresnela (45 pkt, krzywizna Ziemi k=4/3)',
-        lblFreq: 'Pasmo:', lblTxH: 'IO93 (m):', lblRxH: 'Cel (m):',
-        metaTarget: 'Cel:', metaDist: 'Dystans:', metaBear: 'Azymut:', metaHoriz: 'Horyzont RF:', metaClr: 'Prześwit min.:',
-        rfEmpty: 'Wpisz dowolny znak lub kliknij mapę, aby wyrysować profil Fresnela',
-        verdictReady: 'GOTOWY', verdictLoading: 'LICZENIE TERENU...',
-        verdictClear: 'CZYSTY TOR (FRESNEL >= 60%)', verdictPartial: 'WIDOCZNY (FRESNEL NARUSZONY)',
-        verdictBlocked: 'ZASŁONIĘTY TERENEM', verdictDx: 'TRASA DX / POZA HORYZONTEM VHF', verdictFallback: 'KRZYWIZNA ZIEMI (BRAK DEM)',
-        wxTitle: 'Stacja meteo QTH (IO93): róża wiatrów, deszcz, UV, AQI, tropo i meteogram 24h',
-        lblWind: 'Wiatr / porywy', lblRain: 'Deszcz / widoczność', lblUv: 'Indeks UV (teraz / maks.)', lblPress: 'Ciśnienie i tropo',
-        lblTemp: 'Temp. / odczuwalna', lblAqi: 'Jakość powietrza (EU AQI)', lblSun: 'Greyline (wschód / zachód)', lblMoon: 'Księżyc (faza / EME)',
-        sunSub: 'Czas lokalny UK',
-        meteoLabel: 'Meteogram 24h (IO93):', legTemp: 'Temp. (°C)', legPrecip: 'Opady (% i mm)', legGust: 'Porywy wiatru (km/h)', legUv: 'Indeks UV',
-        popLbl: 'Szansa 6h:', visLbl: 'Wid.:',
-        uvLevels: ['Niski', 'Umiarkowany', 'Wysoki', 'Bardzo wysoki'],
-        aqiLevels: ['Bardzo dobra', 'Dobra', 'Umiarkowana', 'Słaba', 'Bardzo słaba'],
-        tropoHigh: 'Wysoki (ducting)', tropoMed: 'Umiarkowany', tropoLow: 'Standardowy',
-        mastOk: 'MASZT: OK', mastWarn: 'MASZT: SILNY WIATR', mastAlert: 'MASZT: PORYWY ALERT',
+        rfTitle: 'Bilans łącza RF, 1. strefa Fresnela i estymacja S-metra (k=4/3)',
+        lblFreq: 'Pasmo:', lblPwr: 'Moc TX:', lblGain: 'Antena + kabel:', lblTxH: 'IO93 (m):', lblRxH: 'Cel (m):',
+        metaTarget: 'Cel:', metaDist: 'Dystans:', metaHoriz: 'Horyzont RF:', metaRx: 'Szac. RX (LOS):',
+        rfEmpty: 'Wybierz węzeł na mapie albo wpisz dowolny znak, aby obliczyć bilans łącza i strefę Fresnela',
+        verdictReady: 'GOTOWY', verdictLos: 'W ZASIĘGU HORYZONTU RF', verdictNear: 'GRANICA HORYZONTU (TROPO)', verdictDx: 'POZA HORYZONTEM VHF (DX)',
         dtmfTitle: 'Konsola i generator tonów DTMF (ITU-T Q.23)',
         optDtmf120: '120 ms (SVXLink)', optDtmf85: '85 ms (Szybki)', optDtmf180: '180 ms (Wolny)',
         thName: 'Nazwa grupy', thAction: 'Akcja', playTone: 'Nadaj',
         dynPlaceholder: 'Dynamiczna TG (np. 260)', dynBtn: 'Nadaj 91<TG>#', discBtn: '910# Rozłącz', statBtn: '*# Status',
         dtmfReady: 'GOTOWY · przyłóż mikrofon radia do głośnika', dtmfSending: 'NADAWANIE SEKWENCJI: ',
-        propTitle: 'Pogoda kosmiczna i zorza VHF (NOAA SWPC)',
+        propTitle: 'Pogoda kosmiczna i warunki pasm (NOAA SWPC)',
         lblSwind: 'Wiatr słoneczny / Bz', lblScales: 'Skale NOAA (R / S / G)', scalesSub: 'Aktywność geomagnetyczna',
         kpChartLabel: 'Indeks Kp (ostatnie 24h, czerwona linia = próg zorzy dla Yorkshire: Kp 5)',
         condQuiet: 'SPOKÓJ', condUnsettled: 'NIESPOKOJNE', condStorm: 'BURZA',
         auroraYes: 'AURORA: MOŻLIWA (N)', auroraWatch: 'AURORA: PODWYŻSZONE Kp', auroraNo: 'AURORA: SPOKÓJ',
+        bands: ['2m Zorza', '6m / 4m', '10m - 15m', '20m - 40m'],
+        bandOpen: 'OTWARTE', bandGood: 'DOBRE', bandFair: 'ŚREDNIE', bandPoor: 'SŁABE', bandClosed: 'ZAMKNIĘTE',
         lblCall: 'Cel / stacja', lblSource: 'Źródło', lblDetails: 'Dane / QTH', lblGrid: 'Lokator', lblGeo: 'Dystans i azymut od IO93',
         localGrid: 'Lokalnie (punkt IO93)',
         srcMap: 'Punkt na mapie', srcRef: 'Punkt referencyjny Yorkshire', srcGrid: 'Lokator Maidenhead',
         srcUkDb: 'Baza uk-nodes.json (UK)', srcCallGrid: 'Znak + lokator', srcCallGeo: 'Znak + geokodowanie',
-        srcHamDb: 'Baza HamDB', srcCallook: 'Baza Callook (USA FCC)', srcItu: 'Prefiks ITU (okręg)', srcGeo: 'Geokodowanie',
+        srcHamDb: 'Baza HamDB', srcCallook: 'Baza Callook (USA FCC)', srcItu: 'Prefiks ITU (okręg)', srcGeo: 'OpenStreetMap Nominatim',
         ituHint: ' (dopisz miasto po spacji dla dokładnego QTH)',
-        approx: ' (przybl.)', elevUnit: ' m n.p.m.',
+        approx: ' (przybl.)',
         emleyDesc: 'Maszt 330 m, West Yorkshire',
-        footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero zapytań w tle do s1.d4a.uk',
-        footRight: 'Źródła: OpenStreetMap, RainViewer, uk-nodes.json, HamDB, Callook, Open-Meteo, NOAA SWPC, WhereTheISS.at'
+        dbMissing: 'UK-NODES: 404 (TYLKO MB7IYW)', dbLoaded: 'UK-NODES: ',
+        footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero zapytań do s1.d4a.uk',
+        footRight: 'Źródła: OpenStreetMap, RainViewer, Windy, uk-nodes.json, HamDB, Callook, NOAA SWPC, WhereTheISS.at'
       },
       en: {
-        title: 'MB7IYW | VHF Operator Hub v9.0',
+        title: 'MB7IYW | VHF Operator Hub v10.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'NET: FM261',
         lnkGwRef: 'FM-261 Map',
-        mapTitle: 'UK Map: Gateways, Repeaters, Rain, Clouds & Wind (-2h / +2h)',
+        mapTitle: 'UK Operations Map: Nodes, RainViewer & Wind (IO93)',
+        viewRf: 'RF Map + RainViewer',
+        viewWindy: 'Wind & Clouds (Windy)',
         scopeAll: 'All UK', scope100: '<= 100 km',
         optBandAll: 'All bands', optBand2m: '2m only (144-146)', optBand70cm: '70cm only (430-440)',
-        btnGw: 'MB7 Gateways', btnRpt: 'GB3 Repeaters', btnDig: 'GB7 Digital', btnRings: 'Rings',
-        btnRain: 'Rain', btnClouds: 'Clouds', btnWind: 'Wind', btnIss: 'ISS',
+        btnRings: 'Rings', btnRain: 'Rain radar', btnCloud: 'IR Clouds', btnIss: 'ISS',
         legGw: 'MB7 Gateways', legRpt: 'GB3 Repeaters', legDig: 'GB7 Digital',
-        legRain: 'Rain', legClouds: 'Clouds', legWind: 'Wind flow', legIss: 'ISS',
+        legRain: 'Rain (RainViewer)', legCloud: 'IR Clouds', legIss: 'ISS',
+        wBtnWind: 'Wind (flow)', wBtnGust: 'Wind gusts', wBtnClouds: 'Cloud cover', wBtnRain: 'Rain & storms', wBtnPress: 'Pressure (tropo)',
         typeGw: 'FM / Simplex Gateway', typeRpt: 'Analogue Repeater', typeDig: 'Digital Repeater', typeOther: 'UK Node',
         shiftSimplex: 'Simplex',
-        timelinePrefix: 'WEATHER TIMELINE (-2h / +2h):',
-        tlNow: 'NOW', tlPlay: 'Play', tlPause: 'Pause',
-        tlSrcRadar: 'RADAR (RainViewer) + GRID', tlSrcForecast: 'FORECAST (Open-Meteo)',
-        lookupTitle: 'Route & Fresnel Finder (callsign, town, grid)',
+        rvPast: 'RADAR (PAST)', rvNowcast: 'RADAR (NOWCAST)', rvUnavail: 'API UNAVAILABLE',
+        rvIrOk: 'IR CLOUDS: ACTIVE', rvIrNone: 'IR CLOUDS: USE WINDY TAB',
+        rvPlay: 'Play', rvPause: 'Pause',
+        lookupTitle: 'Route & RF Link Finder (callsign, town, grid)',
         placeholder: 'e.g. G0MMM, M7OYW, SP6KCN, GB3HF, M7ABC LEEDS',
-        btnCheck: 'Route + Fresnel', btnReset: 'Reset',
+        btnCheck: 'Route + RF', btnReset: 'Reset',
         chips: [
           ['EMLEY MOOR', 'Emley Moor'], ['G0MMM', 'G0MMM'], ['GB3HF', 'GB3HF'],
           ['MB7IMM', 'MB7IMM'], ['SP6KCN', 'SP6 Lower Silesia'], ['W9DX', 'Chicago (W9)'], ['EDINBURGH', 'Edinburgh']
         ],
-        hint: 'Enter any callsign (or callsign + town, e.g. M7XYZ YORK), gateway, repeater, locator or town. Map path and Fresnel profile compute automatically.',
-        searching: 'Computing path and fetching terrain elevation...',
-        notFound: 'Target not recognized. Try callsign + town (e.g. M7ABC LEEDS) or grid locator (e.g. JO81).',
+        hint: 'Enter any callsign (or callsign + town, e.g. M7XYZ YORK), gateway, repeater, grid or town. Map path and RF link budget compute automatically.',
+        searching: 'Computing path and RF link budget...',
+        notFound: 'Target not recognized. Try callsign + town (e.g. M7ABC LEEDS) or grid square (e.g. JO81).',
         issPanelTitle: 'International Space Station (ARISS Live)',
         issCenter: 'Center map',
         issAbove: 'ABOVE HORIZON', issBelow: 'BELOW HORIZON',
@@ -1124,64 +1110,59 @@
           ['APRS Packet:', '145.825 MHz FM (1200 bd)'],
           ['SSTV Events:', '145.800 MHz FM (PD120)']
         ],
-        rfTitle: 'RF Terrain Profile & 1st Fresnel Zone (45 pts, earth curvature k=4/3)',
-        lblFreq: 'Band:', lblTxH: 'IO93 (m):', lblRxH: 'Target (m):',
-        metaTarget: 'Target:', metaDist: 'Distance:', metaBear: 'Bearing:', metaHoriz: 'RF horizon:', metaClr: 'Min. clearance:',
-        rfEmpty: 'Enter any callsign or click the map to plot Fresnel profile',
-        verdictReady: 'READY', verdictLoading: 'COMPUTING TERRAIN...',
-        verdictClear: 'CLEAR LOS (FRESNEL >= 60%)', verdictPartial: 'LOS OK (FRESNEL INTRUDED)',
-        verdictBlocked: 'TERRAIN OBSTRUCTED', verdictDx: 'DX PATH / BEYOND VHF HORIZON', verdictFallback: 'EARTH CURVATURE ONLY (NO DEM)',
-        wxTitle: 'QTH Weather Station (IO93): Wind Rose, Rain, UV, AQI, Tropo & 24h Meteogram',
-        lblWind: 'Wind / gusts', lblRain: 'Rain / visibility', lblUv: 'UV Index (now / max)', lblPress: 'Pressure & tropo',
-        lblTemp: 'Temp / feels like', lblAqi: 'Air quality (EU AQI)', lblSun: 'Greyline (sunrise / sunset)', lblMoon: 'Moon (phase / EME)',
-        sunSub: 'UK local time',
-        meteoLabel: '24h Meteogram (IO93):', legTemp: 'Temp (°C)', legPrecip: 'Precip (% & mm)', legGust: 'Wind gusts (km/h)', legUv: 'UV Index',
-        popLbl: 'Pop 6h:', visLbl: 'Vis:',
-        uvLevels: ['Low', 'Moderate', 'High', 'Very high'],
-        aqiLevels: ['Very good', 'Good', 'Moderate', 'Poor', 'Very poor'],
-        tropoHigh: 'High (ducting)', tropoMed: 'Moderate', tropoLow: 'Standard',
-        mastOk: 'MAST: OK', mastWarn: 'MAST: GUSTY', mastAlert: 'MAST: WIND ALERT',
+        rfTitle: 'RF Link Budget, 1st Fresnel Zone & S-Meter Estimate (k=4/3)',
+        lblFreq: 'Band:', lblPwr: 'TX Power:', lblGain: 'Antenna + coax:', lblTxH: 'IO93 (m):', lblRxH: 'Target (m):',
+        metaTarget: 'Target:', metaDist: 'Distance:', metaHoriz: 'RF horizon:', metaRx: 'Est. RX (LOS):',
+        rfEmpty: 'Click any node on the map or search any callsign to compute link budget and Fresnel zone',
+        verdictReady: 'READY', verdictLos: 'WITHIN RF HORIZON', verdictNear: 'HORIZON EDGE (TROPO)', verdictDx: 'BEYOND VHF HORIZON (DX)',
         dtmfTitle: 'DTMF Console & Tone Generator (ITU-T Q.23)',
         optDtmf120: '120 ms (SVXLink)', optDtmf85: '85 ms (Fast)', optDtmf180: '180 ms (Slow)',
         thName: 'Talkgroup', thAction: 'Action', playTone: 'Play',
         dynPlaceholder: 'Dynamic TG (e.g. 260)', dynBtn: 'Send 91<TG>#', discBtn: '910# Disc', statBtn: '*# Status',
         dtmfReady: 'READY · hold radio mic near speaker', dtmfSending: 'SENDING SEQUENCE: ',
-        propTitle: 'Space Weather & VHF Aurora (NOAA SWPC)',
+        propTitle: 'Space Weather & Band Conditions (NOAA SWPC)',
         lblSwind: 'Solar wind / Bz', lblScales: 'NOAA Scales (R / S / G)', scalesSub: 'Geomagnetic activity',
         kpChartLabel: 'Kp Index (last 24h, red line = Yorkshire aurora threshold: Kp 5)',
         condQuiet: 'QUIET', condUnsettled: 'UNSETTLED', condStorm: 'STORM',
         auroraYes: 'AURORA: POSSIBLE (N)', auroraWatch: 'AURORA: UNSETTLED Kp', auroraNo: 'AURORA: QUIET',
+        bands: ['2m Aurora', '6m / 4m', '10m - 15m', '20m - 40m'],
+        bandOpen: 'OPEN', bandGood: 'GOOD', bandFair: 'FAIR', bandPoor: 'POOR', bandClosed: 'CLOSED',
         lblCall: 'Target / station', lblSource: 'Source', lblDetails: 'Details / QTH', lblGrid: 'Locator', lblGeo: 'Distance & bearing from IO93',
         localGrid: 'Local (IO93 point)',
         srcMap: 'Map click', srcRef: 'Yorkshire reference point', srcGrid: 'Maidenhead grid',
         srcUkDb: 'Local uk-nodes.json (UK)', srcCallGrid: 'Callsign + grid', srcCallGeo: 'Callsign + geocode',
-        srcHamDb: 'HamDB database', srcCallook: 'Callook (US FCC)', srcItu: 'ITU prefix (call area)', srcGeo: 'Geocoding',
+        srcHamDb: 'HamDB database', srcCallook: 'Callook (US FCC)', srcItu: 'ITU prefix (call area)', srcGeo: 'OpenStreetMap Nominatim',
         ituHint: ' (add town after space for exact QTH)',
-        approx: ' (approx.)', elevUnit: ' m ASL',
+        approx: ' (approx.)',
         emleyDesc: '330 m mast, West Yorkshire',
-        footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero background polling to s1.d4a.uk',
-        footRight: 'Sources: OpenStreetMap, RainViewer, uk-nodes.json, HamDB, Callook, Open-Meteo, NOAA SWPC, WhereTheISS.at'
+        dbMissing: 'UK-NODES: 404 (MB7IYW ONLY)', dbLoaded: 'UK-NODES: ',
+        footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero requests to s1.d4a.uk',
+        footRight: 'Sources: OpenStreetMap, RainViewer, Windy, uk-nodes.json, HamDB, Callook, NOAA SWPC, WhereTheISS.at'
       }
     };
 
     let lang = (localStorage.getItem('mb7iyw_lang_v1') === 'en') ? 'en' : 'pl';
-    let ukNodes = {};
+    let allNodes = [...CORE_NODES];
+    let nodesByCall = { MB7IYW: CORE_NODES[0] };
+    let dbStatus = { ok: false, count: 0 };
+
     let map = null;
-    let canvasRenderer = null;
     let ringsLayer = null;
     let nodesLayer = null;
     let targetLayer = null;
     let issLayer = null;
     let rainLayer = null;
-    let wxFieldCanvas = null;
-    let windFlowCanvas = null;
+    let cloudLayer = null;
 
-    let rainFrames = [];
-    let rainHost = '';
-    let wxGrid = null;
-    let timelineIdx = 8;
-    let timelineTimer = null;
-    let timelineBaseMs = Math.floor(Date.now() / 900000) * 900000;
+    let rvHost = '';
+    let rvRadarFrames = [];
+    let rvCloudFrames = [];
+    let rvIdx = 0;
+    let rvTimer = null;
+
+    let activeMapView = 'rf';
+    let windyOverlay = 'wind';
+    let windyLoaded = false;
 
     let scopeMode = 'all';
     let bandMode = 'all';
@@ -1190,24 +1171,16 @@
     let showDig = true;
     let ringsVisible = true;
     let rainVisible = true;
-    let cloudsVisible = true;
-    let windVisible = true;
+    let cloudVisible = true;
     let issVisible = true;
 
-    let windParticles = [];
-    let windAnimId = null;
-
-    let lastRfState = null;
+    let lastRfTarget = null;
     let lastKpSeries = [];
-    let lastMeteo = null;
-    let lastWeatherCache = null;
-    let lastAqiCache = null;
     let lastSpaceCache = null;
     let lastIssCache = null;
     let lastLookupState = null;
     let audioCtx = null;
     let dtmfPlaying = false;
-    let rfReqSeq = 0;
 
     function t() { return I18N[lang] || I18N.pl; }
     function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1218,18 +1191,25 @@
     }
 
     function gridToLatLon(raw) {
-      const g = String(raw || '').trim().toUpperCase();
-      if (!/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(g)) return null;
+      const g = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!/^[A-R]{2}[0-9]{2}([A-X]{2}([0-9]{2})?)?$/.test(g)) return null;
       let lon = (g.charCodeAt(0) - 65) * 20 - 180 + Number(g[2]) * 2;
       let lat = (g.charCodeAt(1) - 65) * 10 - 90 + Number(g[3]);
-      if (g.length === 6) {
-        lon += (g.charCodeAt(4) - 65) * (2 / 24) + (1 / 24);
-        lat += (g.charCodeAt(5) - 65) * (1 / 24) + (0.5 / 24);
+      if (g.length >= 6) {
+        lon += (g.charCodeAt(4) - 65) * (2 / 24);
+        lat += (g.charCodeAt(5) - 65) * (1 / 24);
+        if (g.length === 8) {
+          lon += Number(g[6]) * (2 / 240) + (1 / 240);
+          lat += Number(g[7]) * (1 / 240) + (0.5 / 240);
+        } else {
+          lon += 1 / 24;
+          lat += 0.5 / 24;
+        }
       } else {
         lon += 1.0;
         lat += 0.5;
       }
-      return { lat, lon, grid: g };
+      return { lat, lon, grid: g.slice(0, 6) };
     }
 
     function latLonToGrid(lat, lon) {
@@ -1247,8 +1227,7 @@
     }
 
     function computeGeoLatLon(lat, lon, gridOverride) {
-      const rad = d => d * Math.PI / 180;
-      const deg = r => r * 180 / Math.PI;
+      const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
       const lat1 = rad(HOME.lat), lat2 = rad(lat);
       const dLat = rad(lat - HOME.lat), dLon = rad(lon - HOME.lon);
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
@@ -1276,9 +1255,8 @@
       const pts = [];
       for (let i = 0; i <= segs; i++) {
         const f = i / segs;
-        if (omega < 0.0005) {
-          pts.push([from.lat + f * (to.lat - from.lat), from.lon + f * (to.lon - from.lon)]);
-        } else {
+        if (omega < 0.0005) pts.push([from.lat + f * (to.lat - from.lat), from.lon + f * (to.lon - from.lon)]);
+        else {
           const A = Math.sin((1 - f) * omega) / Math.sin(omega);
           const B = Math.sin(f * omega) / Math.sin(omega);
           const x = A * x1 + B * x2, y = A * y1 + B * y2, z = A * z1 + B * z2;
@@ -1288,23 +1266,23 @@
       return pts;
     }
 
-    function setupCanvas(canvas, cssHeight, fixedWidth) {
+    function setupCanvas(canvas, cssHeight) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      const w = fixedWidth || Math.max(280, Math.floor(rect.width || 620));
-      const h = cssHeight;
+      const w = Math.max(280, Math.floor(rect.width || 620));
       canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
+      canvas.height = Math.floor(cssHeight * dpr);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { ctx, w, h };
+      return { ctx, w, h: cssHeight };
     }
 
-    function classifyUkNode(call) {
+    function classifyUkNode(call, rawType) {
       const c = String(call || '').toUpperCase();
-      if (c.startsWith('MB7')) return 'gw';
-      if (c.startsWith('GB3')) return 'rpt';
-      if (c.startsWith('GB7')) return 'dig';
+      const rt = String(rawType || '').toLowerCase();
+      if (c.startsWith('MB7') || rt.includes('gate') || rt.includes('simplex')) return 'gw';
+      if (c.startsWith('GB7') || rt.includes('dmr') || rt.includes('dstar') || rt.includes('dig')) return 'dig';
+      if (c.startsWith('GB3') || rt.includes('repeater') || rt.includes('rpt')) return 'rpt';
       return 'other';
     }
 
@@ -1318,416 +1296,165 @@
       return '';
     }
 
+    function parseNodesPayload(raw) {
+      let source = raw;
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        for (const k of ['nodes', 'repeaters', 'gateways', 'items', 'data']) {
+          if (raw[k] && typeof raw[k] === 'object') { source = raw[k]; break; }
+        }
+      }
+
+      const list = [];
+      const addEntry = (fallbackCall, item) => {
+        if (!item || typeof item !== 'object') return;
+        const call = String(item.callsign || item.call || item.name || item.id || fallbackCall || '').trim().toUpperCase();
+        if (!call) return;
+
+        let lat = Number(item.lat ?? item.latitude);
+        let lon = Number(item.lon ?? item.lng ?? item.longitude);
+        const rawGrid = item.g || item.grid || item.locator || item.qra || item.maidenhead || '';
+        let grid = String(rawGrid).trim().toUpperCase();
+
+        if (!(Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat !== 0 || lon !== 0))) {
+          const pt = gridToLatLon(grid);
+          if (!pt) return;
+          lat = pt.lat;
+          lon = pt.lon;
+          grid = pt.grid;
+        } else if (!grid) {
+          grid = latLonToGrid(lat, lon);
+        }
+
+        const rawFreq = item.f ?? item.freq ?? item.frequency ?? item.output ?? item.rx ?? '';
+        const freqParsed = parseFloat(String(rawFreq).replace(',', '.'));
+        const freq = Number.isFinite(freqParsed) ? freqParsed : null;
+        const ctcss = String(item.c ?? item.ctcss ?? item.tone ?? item.subtone ?? '').trim();
+        const qth = String(item.q || item.qth || item.location || item.town || item.city || item.place || '').trim();
+        const kind = classifyUkNode(call, item.type || item.kind || item.mode);
+
+        list.push({ call, lat, lon, grid, freq, ctcss, qth, kind });
+      };
+
+      if (Array.isArray(source)) {
+        for (const item of source) addEntry('', item);
+      } else if (source && typeof source === 'object') {
+        for (const [key, val] of Object.entries(source)) addEntry(key, val);
+      }
+      return list;
+    }
+
+    async function loadUkNodes() {
+      const merged = new Map();
+      for (const n of CORE_NODES) merged.set(n.call, n);
+
+      try {
+        const res = await fetch('./uk-nodes.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.json();
+        const parsed = parseNodesPayload(raw);
+        for (const n of parsed) {
+          if (n.call === 'MB7IYW') continue;
+          merged.set(n.call, n);
+        }
+        dbStatus = { ok: parsed.length > 0, count: merged.size };
+      } catch (_) {
+        dbStatus = { ok: false, count: merged.size };
+      }
+
+      allNodes = Array.from(merged.values());
+      nodesByCall = {};
+      for (const n of allNodes) nodesByCall[n.call] = n;
+      updateDbBadge();
+      plotUkNodesOnMap();
+    }
+
+    function updateDbBadge() {
+      const b = document.getElementById('dbHeadBadge');
+      if (dbStatus.ok) {
+        b.textContent = t().dbLoaded + dbStatus.count;
+        b.className = 'badge ok';
+      } else {
+        b.textContent = t().dbMissing;
+        b.className = 'badge warn';
+      }
+    }
+
     function setRfFrequencyForNode(freqMhz) {
       const sel = document.getElementById('rfFreqSelect');
       const f = Number(freqMhz);
-      if (Number.isNaN(f) || f <= 0) return;
+      if (!Number.isFinite(f) || f <= 0) return;
       if (f >= 420 && f <= 450) sel.value = '433.5000';
       else if (f >= 50 && f <= 54) sel.value = '51.5000';
       else sel.value = '145.3375';
     }
 
-    function getActiveTargetMs() {
-      return timelineBaseMs + TIMELINE_OFFSETS_MIN[timelineIdx] * 60000;
-    }
-
-    function sampleWxGrid(lat, lon, targetMs) {
-      if (!wxGrid || !wxGrid.times.length) return null;
-      const minLat = GRID_LATS[0], maxLat = GRID_LATS[GRID_LATS.length - 1];
-      const minLon = GRID_LONS[0], maxLon = GRID_LONS[GRID_LONS.length - 1];
-      if (lat < minLat || lat > maxLat || lon < minLon || lon > maxLon) return null;
-
-      const rows = GRID_LATS.length, cols = GRID_LONS.length;
-      const rF = (lat - minLat) / (GRID_LATS[1] - GRID_LATS[0]);
-      const cF = (lon - minLon) / (GRID_LONS[1] - GRID_LONS[0]);
-      const r0 = Math.min(rows - 2, Math.max(0, Math.floor(rF)));
-      const c0 = Math.min(cols - 2, Math.max(0, Math.floor(cF)));
-      const wr = rF - r0;
-      const wc = cF - c0;
-
-      const times = wxGrid.times;
-      let t0 = 0, t1 = 0, wt = 0;
-      if (targetMs <= times[0]) { t0 = 0; t1 = 0; wt = 0; }
-      else if (targetMs >= times[times.length - 1]) { t0 = times.length - 1; t1 = t0; wt = 0; }
-      else {
-        for (let i = 0; i < times.length - 1; i++) {
-          if (targetMs >= times[i] && targetMs <= times[i + 1]) {
-            t0 = i; t1 = i + 1;
-            wt = (targetMs - times[i]) / Math.max(1, times[i + 1] - times[i]);
-            break;
-          }
-        }
-      }
-
-      const sampleCell = (r, c) => {
-        const cell = wxGrid.cells[r * cols + c];
-        const lerp = arr => arr[t0] + (arr[t1] - arr[t0]) * wt;
-        return {
-          rain: lerp(cell.rain),
-          cloud: lerp(cell.cloud),
-          u: lerp(cell.u),
-          v: lerp(cell.v)
-        };
-      };
-
-      const v00 = sampleCell(r0, c0);
-      const v01 = sampleCell(r0, c0 + 1);
-      const v10 = sampleCell(r0 + 1, c0);
-      const v11 = sampleCell(r0 + 1, c0 + 1);
-
-      const bilerp = k =>
-        (v00[k] * (1 - wc) + v01[k] * wc) * (1 - wr) +
-        (v10[k] * (1 - wc) + v11[k] * wc) * wr;
-
-      const u = bilerp('u');
-      const v = bilerp('v');
-      return {
-        rain: bilerp('rain'),
-        cloud: bilerp('cloud'),
-        u,
-        v,
-        speed: Math.sqrt(u * u + v * v)
-      };
-    }
-
-    function syncWxCanvases() {
-      if (!map || !wxFieldCanvas || !windFlowCanvas) return;
-      const size = map.getSize();
-      const topLeft = map.containerPointToLayerPoint([0, 0]);
-      [wxFieldCanvas, windFlowCanvas].forEach(cv => {
-        L.DomUtil.setPosition(cv, topLeft);
-        if (cv.width !== size.x || cv.height !== size.y) {
-          cv.width = size.x;
-          cv.height = size.y;
-        }
-      });
-    }
-
-    function findRainViewerFrame(targetMs) {
-      if (!rainFrames.length) return null;
-      const targetSec = targetMs / 1000;
-      let best = null, bestDiff = Infinity;
-      for (const f of rainFrames) {
-        const diff = Math.abs(f.time - targetSec);
-        if (diff < bestDiff) { bestDiff = diff; best = f; }
-      }
-      return bestDiff <= 960 ? best : null;
-    }
-
-    function drawWxOverlayForCurrentFrame() {
-      if (!map || !wxFieldCanvas) return;
-      syncWxCanvases();
-      const ctx = wxFieldCanvas.getContext('2d');
-      const w = wxFieldCanvas.width, h = wxFieldCanvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const targetMs = getActiveTargetMs();
-      const rvFrame = rainVisible ? findRainViewerFrame(targetMs) : null;
-
-      if (rainLayer) { map.removeLayer(rainLayer); rainLayer = null; }
-      if (rainVisible && rvFrame) {
-        rainLayer = L.tileLayer(rainHost + rvFrame.path + '/256/{z}/{x}/{y}/2/1_1.png', {
-          opacity: 0.56, maxNativeZoom: 7, maxZoom: 14, zIndex: 250, attribution: 'RainViewer'
-        }).addTo(map);
-      }
-
-      const drawGridRain = rainVisible && !rvFrame;
-      if (wxGrid && (cloudsVisible || drawGridRain)) {
-        const ow = 110, oh = Math.max(55, Math.round((h / Math.max(1, w)) * 110));
-        const off = document.createElement('canvas');
-        off.width = ow; off.height = oh;
-        const octx = off.getContext('2d');
-        const img = octx.createImageData(ow, oh);
-        const data = img.data;
-
-        for (let py = 0; py < oh; py++) {
-          const cy = ((py + 0.5) / oh) * h;
-          for (let px = 0; px < ow; px++) {
-            const cx = ((px + 0.5) / ow) * w;
-            const ll = map.containerPointToLatLng([cx, cy]);
-            const s = sampleWxGrid(ll.lat, ll.lng, targetMs);
-            if (!s) continue;
-
-            let r = 0, g = 0, b = 0, a = 0;
-            if (cloudsVisible && s.cloud > 15) {
-              const ca = Math.min(0.42, ((s.cloud - 15) / 85) * 0.42);
-              r = 212; g = 232; b = 244; a = ca;
-            }
-            if (drawGridRain && s.rain > 0.08) {
-              let rr = 56, rg = 189, rb = 248, ra = 0.38;
-              if (s.rain >= 4.0) { rr = 255; rg = 59; rb = 78; ra = 0.72; }
-              else if (s.rain >= 1.5) { rr = 245; rg = 176; rb = 65; ra = 0.64; }
-              else if (s.rain >= 0.5) { rr = 14; rg = 165; rb = 233; ra = 0.54; }
-              const outA = ra + a * (1 - ra);
-              if (outA > 0) {
-                r = (rr * ra + r * a * (1 - ra)) / outA;
-                g = (rg * ra + g * a * (1 - ra)) / outA;
-                b = (rb * ra + b * a * (1 - ra)) / outA;
-                a = outA;
-              }
-            }
-            if (a > 0.01) {
-              const idx = (py * ow + px) * 4;
-              data[idx] = Math.round(r);
-              data[idx + 1] = Math.round(g);
-              data[idx + 2] = Math.round(b);
-              data[idx + 3] = Math.round(a * 255);
-            }
-          }
-        }
-        octx.putImageData(img, 0, 0);
-        ctx.save();
-        ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(off, 0, 0, w, h);
-        ctx.restore();
-      }
-
-      if (wxGrid && windVisible) {
-        for (let r = 0; r < GRID_LATS.length; r++) {
-          for (let c = 0; c < GRID_LONS.length; c++) {
-            const lat = GRID_LATS[r], lon = GRID_LONS[c];
-            const pt = map.latLngToContainerPoint([lat, lon]);
-            if (pt.x < -15 || pt.x > w + 15 || pt.y < -15 || pt.y > h + 15) continue;
-            const s = sampleWxGrid(lat, lon, targetMs);
-            if (!s || s.speed < 0.5) continue;
-
-            const angle = Math.atan2(-s.v, s.u);
-            const len = Math.min(24, Math.max(9, s.speed * 0.42));
-            const color = s.speed >= 55 ? '#ff3b4e' : (s.speed >= 35 ? '#f5b041' : (s.speed >= 20 ? '#2dd4bf' : '#5effa8'));
-
-            ctx.save();
-            ctx.translate(pt.x, pt.y);
-            ctx.rotate(angle);
-            ctx.strokeStyle = color;
-            ctx.fillStyle = color;
-            ctx.globalAlpha = 0.72;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(-len * 0.5, 0);
-            ctx.lineTo(len * 0.5, 0);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(len * 0.5 + 3, 0);
-            ctx.lineTo(len * 0.5 - 4, -3.5);
-            ctx.lineTo(len * 0.5 - 4, 3.5);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          }
-        }
-      }
-
-      const d = new Date(targetMs);
-      const offMin = TIMELINE_OFFSETS_MIN[timelineIdx];
-      const dict = t();
-      document.getElementById('timelineClock').textContent = pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ' UTC';
-      const offBadge = document.getElementById('timelineOffsetBadge');
-      if (offMin === 0) {
-        offBadge.textContent = dict.tlNow;
-        offBadge.className = 'badge ok';
-      } else {
-        const sign = offMin > 0 ? '+' : '-';
-        const absM = Math.abs(offMin);
-        const hh = Math.floor(absM / 60), mm = absM % 60;
-        offBadge.textContent = sign + (hh ? hh + 'h' : '') + (mm ? pad2(mm) + 'm' : '');
-        offBadge.className = 'badge ' + (offMin > 0 ? 'warn' : 'blue');
-      }
-      const srcBadge = document.getElementById('timelineSourceBadge');
-      srcBadge.textContent = rvFrame ? dict.tlSrcRadar : dict.tlSrcForecast;
-      srcBadge.className = 'badge ' + (rvFrame ? 'cyan' : 'warn');
-    }
-
-    function resetWindParticles() {
-      windParticles = [];
-      const minLat = GRID_LATS[0], maxLat = GRID_LATS[GRID_LATS.length - 1];
-      const minLon = GRID_LONS[0], maxLon = GRID_LONS[GRID_LONS.length - 1];
-      for (let i = 0; i < 150; i++) {
-        windParticles.push({
-          lat: minLat + Math.random() * (maxLat - minLat),
-          lon: minLon + Math.random() * (maxLon - minLon),
-          age: Math.floor(Math.random() * 55),
-          maxAge: 42 + Math.floor(Math.random() * 42)
-        });
-      }
-    }
-
-    function stepWindAnimation() {
-      windAnimId = null;
-      if (!windVisible || document.hidden || !map || !windFlowCanvas || !wxGrid) return;
-
-      const ctx = windFlowCanvas.getContext('2d');
-      const w = windFlowCanvas.width, h = windFlowCanvas.height;
-      const targetMs = getActiveTargetMs();
-      const minLat = GRID_LATS[0], maxLat = GRID_LATS[GRID_LATS.length - 1];
-      const minLon = GRID_LONS[0], maxLon = GRID_LONS[GRID_LONS.length - 1];
-
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
-      ctx.fillRect(0, 0, w, h);
-      ctx.restore();
-
-      const scale = 0.0014;
-      ctx.lineWidth = 1.35;
-
-      for (const p of windParticles) {
-        const s = sampleWxGrid(p.lat, p.lon, targetMs);
-        if (!s || p.age >= p.maxAge) {
-          p.lat = minLat + Math.random() * (maxLat - minLat);
-          p.lon = minLon + Math.random() * (maxLon - minLon);
-          p.age = 0;
-          continue;
-        }
-        const cosLat = Math.max(0.35, Math.cos(p.lat * Math.PI / 180));
-        const nextLat = p.lat + s.v * scale;
-        const nextLon = p.lon + (s.u * scale) / cosLat;
-
-        const pt0 = map.latLngToContainerPoint([p.lat, p.lon]);
-        const pt1 = map.latLngToContainerPoint([nextLat, nextLon]);
-
-        if (pt0.x >= 0 && pt0.x <= w && pt0.y >= 0 && pt0.y <= h) {
-          ctx.strokeStyle = s.speed >= 55 ? 'rgba(255,59,78,0.85)' : (s.speed >= 35 ? 'rgba(245,176,65,0.82)' : (s.speed >= 20 ? 'rgba(45,212,191,0.78)' : 'rgba(94,255,168,0.72)'));
-          ctx.beginPath();
-          ctx.moveTo(pt0.x, pt0.y);
-          ctx.lineTo(pt1.x, pt1.y);
-          ctx.stroke();
-        }
-
-        p.lat = nextLat;
-        p.lon = nextLon;
-        p.age += 1;
-        if (p.lat < minLat || p.lat > maxLat || p.lon < minLon || p.lon > maxLon) p.age = p.maxAge;
-      }
-
-      windAnimId = requestAnimationFrame(stepWindAnimation);
-    }
-
-    function ensureWindAnimation() {
-      if (windAnimId) { cancelAnimationFrame(windAnimId); windAnimId = null; }
-      if (windFlowCanvas) {
-        const ctx = windFlowCanvas.getContext('2d');
-        ctx.clearRect(0, 0, windFlowCanvas.width, windFlowCanvas.height);
-      }
-      if (windVisible && !document.hidden && wxGrid) {
-        if (!windParticles.length) resetWindParticles();
-        windAnimId = requestAnimationFrame(stepWindAnimation);
-      }
-    }
-
-    async function loadWxGrid() {
-      const lats = [];
-      const lons = [];
-      for (let r = 0; r < GRID_LATS.length; r++) {
-        for (let c = 0; c < GRID_LONS.length; c++) {
-          lats.push(GRID_LATS[r].toFixed(1));
-          lons.push(GRID_LONS[c].toFixed(1));
-        }
-      }
-      try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats.join(',') + '&longitude=' + lons.join(',') +
-          '&hourly=precipitation,cloud_cover,wind_speed_10m,wind_direction_10m&past_hours=2&forecast_hours=4&timezone=GMT';
-        const res = await fetch(url);
-        if (!res.ok) return;
-        const arr = await res.json();
-        if (!Array.isArray(arr) || arr.length !== GRID_LATS.length * GRID_LONS.length) return;
-        const times = (arr[0].hourly?.time || []).map(s => Date.parse(s + 'Z'));
-        const cells = arr.map(item => {
-          const h = item.hourly || {};
-          const spd = (h.wind_speed_10m || []).map(v => Number(v) || 0);
-          const dir = (h.wind_direction_10m || []).map(v => Number(v) || 0);
-          const u = spd.map((s, i) => -s * Math.sin((dir[i] * Math.PI) / 180));
-          const v = spd.map((s, i) => -s * Math.cos((dir[i] * Math.PI) / 180));
-          return {
-            rain: (h.precipitation || []).map(x => Number(x) || 0),
-            cloud: (h.cloud_cover || []).map(x => Number(x) || 0),
-            u, v
-          };
-        });
-        wxGrid = { times, cells };
-        timelineBaseMs = Math.floor(Date.now() / 900000) * 900000;
-        drawWxOverlayForCurrentFrame();
-        ensureWindAnimation();
-      } catch (_) {}
-    }
-
-    async function loadRainViewer() {
-      try {
-        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
-        if (!res.ok) return;
-        const data = await res.json();
-        rainHost = data.host || 'https://tilecache.rainviewer.com';
-        const past = Array.isArray(data.radar?.past) ? data.radar.past : [];
-        const nowcast = Array.isArray(data.radar?.nowcast) ? data.radar.nowcast : [];
-        rainFrames = [...past, ...nowcast];
-        drawWxOverlayForCurrentFrame();
-      } catch (_) {}
-    }
-
-    function drawRfProfile(state) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 240);
+    function drawRfLinkAndFresnel(target) {
+      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 215);
       ctx.fillStyle = '#040906';
       ctx.fillRect(0, 0, w, h);
 
-      if (!state || !state.elevations || state.elevations.length < 2) {
+      if (!target || !target.geo) {
         ctx.fillStyle = '#76a988';
         ctx.font = '12px ui-monospace, monospace';
         ctx.textAlign = 'center';
         ctx.fillText(t().rfEmpty, w / 2, h / 2);
         document.getElementById('rfVerdict').textContent = t().verdictReady;
         document.getElementById('rfVerdict').className = 'badge';
+        document.getElementById('smeterFill').style.width = '0%';
         return;
       }
 
       const freqMhz = Number(document.getElementById('rfFreqSelect').value) || 145.3375;
-      const wavelength = 299.792458 / freqMhz;
+      const txW = Number(document.getElementById('rfPowerSelect').value) || 25;
+      const txGainDbd = Number(document.getElementById('rfGainSelect').value) || 0;
       const txH = Math.max(1, Number(document.getElementById('txHeight').value) || 10);
       const rxH = Math.max(1, Number(document.getElementById('rxHeight').value) || 5);
-      const elev = state.elevations.map(v => { const num = Number(v); return Number.isFinite(num) ? num : 0; });
-      const n = elev.length;
-      const totalM = Math.max(200, state.geo.kmExact * 1000);
 
-      const effTerrain = [], fresnelLow = [], fresnelHigh = [], fresnel60Low = [];
-      const h0 = elev[0] + txH, h1 = elev[n - 1] + rxH;
+      const km = Math.max(0.2, target.geo.kmExact);
+      const totalM = km * 1000;
+      const wavelength = 299.792458 / freqMhz;
 
-      let minClearance = Infinity, minFresnelRatio = Infinity, worstIdx = 0;
+      const n = 45;
+      const bulgeArr = [];
+      const losArr = [];
+      const fLow = [];
+      const fHigh = [];
+      const f60Low = [];
+
+      let minClr = Infinity;
+      let maxR1 = 0;
 
       for (let i = 0; i < n; i++) {
         const f = i / (n - 1);
-        const d1 = totalM * f, d2 = totalM * (1 - f);
+        const d1 = totalM * f;
+        const d2 = totalM * (1 - f);
         const bulge = (d1 * d2) / (2 * EARTH_K_R);
-        const terr = elev[i] + bulge;
-        const los = h0 + f * (h1 - h0);
+        const los = txH + f * (rxH - txH);
         const r1 = Math.sqrt((wavelength * d1 * d2) / totalM);
-
-        effTerrain.push(terr);
-        fresnelLow.push(los - r1);
-        fresnelHigh.push(los + r1);
-        fresnel60Low.push(los - 0.6 * r1);
-
+        if (r1 > maxR1) maxR1 = r1;
+        bulgeArr.push(bulge);
+        losArr.push(los);
+        fLow.push(los - r1);
+        fHigh.push(los + r1);
+        f60Low.push(los - 0.6 * r1);
         if (i > 0 && i < n - 1) {
-          const clr = los - terr;
-          if (clr < minClearance) { minClearance = clr; worstIdx = i; }
-          if (r1 > 0.1) {
-            const ratio = clr / r1;
-            if (ratio < minFresnelRatio) minFresnelRatio = ratio;
-          }
+          const clr = los - bulge;
+          if (clr < minClr) minClr = clr;
         }
       }
 
-      if (!Number.isFinite(minClearance)) minClearance = 0;
-      if (!Number.isFinite(minFresnelRatio)) minFresnelRatio = 1;
-
-      const allVals = [...effTerrain, ...fresnelLow, ...fresnelHigh, h0, h1].filter(Number.isFinite);
-      let minY = Math.min(...allVals), maxY = Math.max(...allVals);
+      const allVals = [...bulgeArr, ...fLow, ...fHigh, txH, rxH];
+      let minY = Math.min(...allVals);
+      let maxY = Math.max(...allVals);
       const span = Math.max(30, maxY - minY);
       minY = Math.floor(minY - span * 0.08);
-      maxY = Math.ceil(maxY + span * 0.12);
+      maxY = Math.ceil(maxY + span * 0.14);
       const useKmAxis = (maxY - minY) > 4000;
 
-      const padL = 56, padR = 18, padT = 18, padB = 28;
+      const padL = 56, padR = 18, padT = 16, padB = 26;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const xOf = i => padL + (i / (n - 1)) * plotW;
-      const yOf = val => padT + (1 - (val - minY) / Math.max(1, maxY - minY)) * plotH;
+      const yOf = v => padT + (1 - (v - minY) / Math.max(1, maxY - minY)) * plotH;
 
       ctx.strokeStyle = 'rgba(26, 61, 39, 0.72)';
       ctx.lineWidth = 1;
@@ -1744,130 +1471,108 @@
 
       ctx.textAlign = 'center';
       for (let g = 0; g <= 4; g++) {
-        const kmMark = (state.geo.kmExact * g) / 4;
-        ctx.fillText(kmMark.toFixed(kmMark < 10 ? 1 : 0) + ' km', padL + (g / 4) * plotW, h - 9);
+        const kmMark = (km * g) / 4;
+        ctx.fillText(kmMark.toFixed(kmMark < 10 ? 1 : 0) + ' km', padL + (g / 4) * plotW, h - 8);
       }
 
       ctx.beginPath();
-      ctx.moveTo(xOf(0), yOf(fresnelHigh[0]));
-      for (let i = 1; i < n; i++) ctx.lineTo(xOf(i), yOf(fresnelHigh[i]));
-      for (let i = n - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(fresnelLow[i]));
+      ctx.moveTo(xOf(0), yOf(fHigh[0]));
+      for (let i = 1; i < n; i++) ctx.lineTo(xOf(i), yOf(fHigh[i]));
+      for (let i = n - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(fLow[i]));
       ctx.closePath();
       ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
       ctx.fill();
 
       ctx.beginPath();
       for (let i = 0; i < n; i++) {
-        if (i === 0) ctx.moveTo(xOf(i), yOf(fresnel60Low[i]));
-        else ctx.lineTo(xOf(i), yOf(fresnel60Low[i]));
+        if (i === 0) ctx.moveTo(xOf(i), yOf(f60Low[i])); else ctx.lineTo(xOf(i), yOf(f60Low[i]));
       }
-      ctx.strokeStyle = 'rgba(45, 212, 191, 0.6)';
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.65)';
       ctx.setLineDash([3, 3]);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.beginPath();
       ctx.moveTo(xOf(0), h - padB);
-      for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(effTerrain[i]));
+      for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(bulgeArr[i]));
       ctx.lineTo(xOf(n - 1), h - padB);
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
-      grad.addColorStop(0, 'rgba(0, 230, 118, 0.45)');
+      grad.addColorStop(0, 'rgba(0, 230, 118, 0.36)');
       grad.addColorStop(1, 'rgba(10, 30, 18, 0.94)');
       ctx.fillStyle = grad;
       ctx.fill();
 
       ctx.beginPath();
       for (let i = 0; i < n; i++) {
-        if (i === 0) ctx.moveTo(xOf(i), yOf(effTerrain[i]));
-        else ctx.lineTo(xOf(i), yOf(effTerrain[i]));
+        if (i === 0) ctx.moveTo(xOf(i), yOf(bulgeArr[i])); else ctx.lineTo(xOf(i), yOf(bulgeArr[i]));
       }
       ctx.strokeStyle = '#00e676';
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
+      const rfHorizKm = 4.124 * (Math.sqrt(txH) + Math.sqrt(rxH));
       ctx.beginPath();
-      ctx.moveTo(xOf(0), yOf(h0));
-      ctx.lineTo(xOf(n - 1), yOf(h1));
-      ctx.strokeStyle = minClearance < 0 ? '#ff3b4e' : (minFresnelRatio < 0.6 ? '#f5b041' : '#5effa8');
-      ctx.lineWidth = 1.7;
+      ctx.moveTo(xOf(0), yOf(txH));
+      ctx.lineTo(xOf(n - 1), yOf(rxH));
+      ctx.strokeStyle = km > rfHorizKm * 1.4 ? '#c084fc' : (minClr < 0 ? '#f5b041' : '#5effa8');
+      ctx.lineWidth = 1.8;
       ctx.setLineDash([6, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      if (worstIdx > 0 && worstIdx < n - 1 && minFresnelRatio < 0.6) {
-        ctx.beginPath();
-        ctx.arc(xOf(worstIdx), yOf(effTerrain[worstIdx]), 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = minClearance < 0 ? '#ff3b4e' : '#f5b041';
-        ctx.fill();
+      ctx.fillStyle = '#b2d8bf';
+      ctx.textAlign = 'left';
+      ctx.fillText('R1 max: ' + Math.round(maxR1) + ' m · k=4/3', padL + 8, padT + 12);
+
+      const txDbm = 10 * Math.log10(txW * 1000);
+      const eirpDbm = txDbm + txGainDbd + 2.15;
+      const eirpW = Math.pow(10, (eirpDbm - 30) / 10);
+      const fsplDb = 32.44 + 20 * Math.log10(freqMhz) + 20 * Math.log10(km);
+      const extraDiffractionDb = km > rfHorizKm ? Math.min(45, (km - rfHorizKm) * 0.45) : 0;
+      const rxDbm = eirpDbm - fsplDb - extraDiffractionDb;
+
+      let sText = '';
+      if (rxDbm >= -93) {
+        sText = 'S9+' + Math.round(rxDbm + 93) + ' dB';
+      } else {
+        const sVal = Math.max(0, Math.min(9, Math.round(9 + (rxDbm + 93) / 6)));
+        sText = sVal === 0 ? '< S1' : ('S' + sVal);
       }
 
-      const fspl = (32.44 + 20 * Math.log10(freqMhz) + 20 * Math.log10(Math.max(0.05, state.geo.kmExact))).toFixed(1);
-      const rfHoriz = (4.124 * (Math.sqrt(Math.max(1, h0)) + Math.sqrt(Math.max(1, h1)))).toFixed(0);
-      document.getElementById('rfTargetName').textContent = state.label + ' (' + state.geo.grid + ')';
-      document.getElementById('rfDist').textContent = state.geo.km + ' km / ' + state.geo.mi + ' mi';
-      document.getElementById('rfBearing').textContent = state.geo.bearing + '° ' + state.geo.compass;
-      document.getElementById('rfFspl').textContent = fspl + ' dB @ ' + freqMhz.toFixed(1) + ' MHz';
-      document.getElementById('rfHorizon').textContent = rfHoriz + ' km';
-      document.getElementById('rfClearance').textContent = Math.abs(minClearance) >= 2000
-        ? ((minClearance >= 0 ? '+' : '') + (minClearance / 1000).toFixed(1) + ' km')
-        : ((minClearance >= 0 ? '+' : '') + Math.round(minClearance) + ' m');
+      const pct = Math.max(2, Math.min(100, ((rxDbm + 141) / (93 + 40 - 48 + 48)) * 100));
+      const meterPct = Math.max(3, Math.min(100, ((rxDbm + 141) / 88) * 100));
+      document.getElementById('smeterFill').style.width = meterPct.toFixed(1) + '%';
+
+      document.getElementById('rfTargetName').textContent = target.label + ' (' + target.geo.grid + ')';
+      document.getElementById('rfDist').textContent = target.geo.km + ' km / ' + target.geo.mi + ' mi · ' + target.geo.bearing + '° ' + target.geo.compass;
+      document.getElementById('rfHorizon').textContent = Math.round(rfHorizKm) + ' km';
+      document.getElementById('rfEirp').textContent = Math.round(eirpW) + ' W (' + eirpDbm.toFixed(1) + ' dBm)';
+      document.getElementById('rfFspl').textContent = fsplDb.toFixed(1) + ' dB';
+      document.getElementById('rfRxEst').textContent = sText + ' (' + Math.round(rxDbm) + ' dBm)';
 
       const verdict = document.getElementById('rfVerdict');
       const dict = t();
-      if (state.fallback) { verdict.textContent = dict.verdictFallback; verdict.className = 'badge warn'; }
-      else if (state.geo.kmExact > 400) { verdict.textContent = dict.verdictDx; verdict.className = 'badge purple'; }
-      else if (minClearance < 0) { verdict.textContent = dict.verdictBlocked; verdict.className = 'badge hot'; }
-      else if (minFresnelRatio < 0.6) { verdict.textContent = dict.verdictPartial; verdict.className = 'badge warn'; }
-      else { verdict.textContent = dict.verdictClear; verdict.className = 'badge ok'; }
-    }
-
-    async function fetchRfProfile(label, geo) {
-      const reqId = ++rfReqSeq;
-      const verdict = document.getElementById('rfVerdict');
-      verdict.textContent = t().verdictLoading;
-      verdict.className = 'badge cyan';
-
-      const pts = buildArc(HOME, geo, 44);
-      const lats = pts.map(p => p[0].toFixed(4)).join(',');
-      const lons = pts.map(p => p[1].toFixed(4)).join(',');
-
-      try {
-        const res = await fetch('https://api.open-meteo.com/v1/elevation?latitude=' + lats + '&longitude=' + lons);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (reqId !== rfReqSeq) return;
-        if (!Array.isArray(data.elevation) || data.elevation.length < 2) throw new Error('No DEM');
-        const cleanElev = data.elevation.map(v => { const num = Number(v); return Number.isFinite(num) ? num : 0; });
-        lastRfState = { label, geo, elevations: cleanElev, fallback: false };
-        drawRfProfile(lastRfState);
-      } catch (_) {
-        if (reqId !== rfReqSeq) return;
-        lastRfState = { label, geo, elevations: new Array(45).fill(60), fallback: true };
-        drawRfProfile(lastRfState);
-      }
+      if (km <= rfHorizKm) { verdict.textContent = dict.verdictLos; verdict.className = 'badge ok'; }
+      else if (km <= rfHorizKm * 1.6) { verdict.textContent = dict.verdictNear; verdict.className = 'badge warn'; }
+      else { verdict.textContent = dict.verdictDx; verdict.className = 'badge purple'; }
     }
 
     function initMap() {
-      canvasRenderer = L.canvas({ padding: 0.5 });
-      map = L.map('qsoMap', { center: [54.1, -2.0], zoom: 6, preferCanvas: true });
+      map = L.map('qsoMap', { center: [54.1, -2.0], zoom: 6 });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 14, minZoom: 2, attribution: '&copy; OpenStreetMap', className: 'base-tiles'
       }).addTo(map);
 
       const wxPane = map.createPane('wxPane');
-      wxPane.style.zIndex = 360;
+      wxPane.style.zIndex = 320;
       wxPane.style.pointerEvents = 'none';
 
-      wxFieldCanvas = document.createElement('canvas');
-      wxFieldCanvas.style.position = 'absolute';
-      wxFieldCanvas.style.pointerEvents = 'none';
-      wxPane.appendChild(wxFieldCanvas);
+      const nodesPane = map.createPane('nodesPane');
+      nodesPane.style.zIndex = 460;
 
-      windFlowCanvas = document.createElement('canvas');
-      windFlowCanvas.style.position = 'absolute';
-      windFlowCanvas.style.pointerEvents = 'none';
-      wxPane.appendChild(windFlowCanvas);
+      const targetPane = map.createPane('targetPane');
+      targetPane.style.zIndex = 500;
 
       ringsLayer = L.layerGroup().addTo(map);
       [10000, 25000, 50000, 100000].forEach(r => {
@@ -1880,18 +1585,6 @@
       targetLayer = L.layerGroup().addTo(map);
       issLayer = L.layerGroup().addTo(map);
 
-      L.circleMarker([HOME.lat, HOME.lon], {
-        radius: 8, color: '#ffffff', fillColor: '#00e676', fillOpacity: 0.98, weight: 2.2
-      }).bindPopup('<strong>MB7IYW</strong><br>145.33750 MHz · CTCSS 110.9 Hz<br>Simplex Gateway · IO93 · FM261').addTo(map);
-
-      map.on('moveend zoomend resize', () => {
-        drawWxOverlayForCurrentFrame();
-        if (windFlowCanvas) {
-          const ctx = windFlowCanvas.getContext('2d');
-          ctx.clearRect(0, 0, windFlowCanvas.width, windFlowCanvas.height);
-        }
-      });
-
       map.on('click', ev => {
         const lat = ev.latlng.lat, lon = ev.latlng.lng;
         const geo = computeGeoLatLon(lat, lon);
@@ -1903,77 +1596,161 @@
         };
         renderLookupState();
         plotTarget(geo.grid, lat.toFixed(4) + ', ' + lon.toFixed(4), geo, false);
-        fetchRfProfile(geo.grid, geo);
+        lastRfTarget = { label: geo.grid, geo };
+        drawRfLinkAndFresnel(lastRfTarget);
       });
+    }
+
+    function applyRainViewerFrame(idx) {
+      if (!map) return;
+      const dict = t();
+      if (rainLayer) { map.removeLayer(rainLayer); rainLayer = null; }
+      if (cloudLayer) { map.removeLayer(cloudLayer); cloudLayer = null; }
+
+      if (!rvRadarFrames.length) {
+        document.getElementById('rvClock').textContent = '--:-- UTC';
+        document.getElementById('rvTypeBadge').textContent = dict.rvUnavail;
+        document.getElementById('rvTypeBadge').className = 'badge warn';
+        return;
+      }
+
+      rvIdx = ((idx % rvRadarFrames.length) + rvRadarFrames.length) % rvRadarFrames.length;
+      document.getElementById('rvSlider').value = String(rvIdx);
+      const frame = rvRadarFrames[rvIdx];
+
+      if (rainVisible) {
+        rainLayer = L.tileLayer(rvHost + frame.path + '/256/{z}/{x}/{y}/2/1_1.png', {
+          pane: 'wxPane', opacity: 0.62, maxNativeZoom: 7, maxZoom: 14, attribution: 'RainViewer'
+        }).addTo(map);
+      }
+
+      const irBadge = document.getElementById('rvIrBadge');
+      if (rvCloudFrames.length) {
+        let bestIr = rvCloudFrames[rvCloudFrames.length - 1];
+        let bestDiff = Infinity;
+        for (const cf of rvCloudFrames) {
+          const diff = Math.abs(cf.time - frame.time);
+          if (diff < bestDiff) { bestDiff = diff; bestIr = cf; }
+        }
+        if (cloudVisible && bestIr) {
+          cloudLayer = L.tileLayer(rvHost + bestIr.path + '/256/{z}/{x}/{y}/0/0_0.png', {
+            pane: 'wxPane', opacity: 0.44, maxNativeZoom: 6, maxZoom: 14
+          }).addTo(map);
+        }
+        irBadge.textContent = dict.rvIrOk;
+        irBadge.className = 'badge cyan';
+      } else {
+        irBadge.textContent = dict.rvIrNone;
+        irBadge.className = 'badge warn';
+      }
+
+      const d = new Date(frame.time * 1000);
+      document.getElementById('rvClock').textContent =
+        pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ' UTC (' + (rvIdx + 1) + '/' + rvRadarFrames.length + ')';
+
+      const typeBadge = document.getElementById('rvTypeBadge');
+      typeBadge.textContent = frame.isNowcast ? dict.rvNowcast : dict.rvPast;
+      typeBadge.className = 'badge ' + (frame.isNowcast ? 'warn' : 'blue');
+    }
+
+    async function loadRainViewer() {
+      try {
+        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        rvHost = data.host || 'https://tilecache.rainviewer.com';
+        const past = (Array.isArray(data.radar?.past) ? data.radar.past : []).map(f => ({ ...f, isNowcast: false }));
+        const nowcast = (Array.isArray(data.radar?.nowcast) ? data.radar.nowcast : []).map(f => ({ ...f, isNowcast: true }));
+        rvRadarFrames = [...past, ...nowcast];
+        rvCloudFrames = Array.isArray(data.satellite?.infrared) ? data.satellite.infrared : [];
+
+        const slider = document.getElementById('rvSlider');
+        slider.max = String(Math.max(0, rvRadarFrames.length - 1));
+        if (rvRadarFrames.length) {
+          const d0 = new Date(rvRadarFrames[0].time * 1000);
+          const d1 = new Date(rvRadarFrames[rvRadarFrames.length - 1].time * 1000);
+          document.getElementById('rvStartLbl').textContent = pad2(d0.getUTCHours()) + ':' + pad2(d0.getUTCMinutes());
+          document.getElementById('rvEndLbl').textContent = pad2(d1.getUTCHours()) + ':' + pad2(d1.getUTCMinutes());
+          applyRainViewerFrame(Math.max(0, past.length - 1));
+        } else {
+          applyRainViewerFrame(0);
+        }
+      } catch (_) {
+        rvRadarFrames = [];
+        rvCloudFrames = [];
+        applyRainViewerFrame(0);
+      }
+    }
+
+    function updateWindyIframe() {
+      const url = 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=6&overlay=' +
+        encodeURIComponent(windyOverlay) + '&product=ecmwf&level=surface&lat=53.600&lon=-1.400&detailLat=53.600&detailLon=-1.400&marker=true&pressure=true';
+      document.getElementById('windyFrame').src = url;
+      windyLoaded = true;
     }
 
     function plotUkNodesOnMap() {
       if (!nodesLayer) return;
       nodesLayer.clearLayers();
       const dict = t();
-      const entries = Object.entries(ukNodes);
       let cntGw = 0, cntRpt = 0, cntDig = 0;
 
-      for (const [call, n] of entries) {
-        if (!n || !n.g) continue;
-        const pt = gridToLatLon(n.g);
-        if (!pt) continue;
-        const geo = computeGeoLatLon(pt.lat, pt.lon, n.g);
-        if (scopeMode === '100' && geo.kmExact > 105) continue;
+      for (const n of allNodes) {
+        const geo = computeGeoLatLon(n.lat, n.lon, n.grid);
+        if (scopeMode === '100' && geo.kmExact > 105 && n.call !== 'MB7IYW') continue;
 
-        const freqNum = Number(n.f);
-        const is2m = freqNum >= 144 && freqNum <= 146;
-        const is70cm = freqNum >= 430 && freqNum <= 440;
-        if (bandMode === '2m' && !is2m) continue;
-        if (bandMode === '70cm' && !is70cm) continue;
-
-        const kind = classifyUkNode(call);
-        if (kind === 'gw' && !showGw) continue;
-        if (kind === 'rpt' && !showRpt) continue;
-        if (kind === 'dig' && !showDig) continue;
-        if (kind === 'other' && !showGw && !showRpt) continue;
-
-        let fill = '#38bdf8', stroke = '#082f49', rad = 4.2, typeLabel = dict.typeOther;
-        if (kind === 'gw') {
-          cntGw += 1;
-          fill = '#00e676'; stroke = '#ffffff'; rad = scopeMode === 'all' ? 5.0 : 6.0; typeLabel = dict.typeGw;
-        } else if (kind === 'rpt') {
-          cntRpt += 1;
-          fill = '#2dd4bf'; stroke = '#042f2e'; rad = scopeMode === 'all' ? 4.2 : 5.2; typeLabel = dict.typeRpt;
-        } else if (kind === 'dig') {
-          cntDig += 1;
-          fill = '#f5b041'; stroke = '#451a03'; rad = scopeMode === 'all' ? 4.2 : 5.2; typeLabel = dict.typeDig;
+        const is2m = n.freq !== null && n.freq >= 144 && n.freq <= 146;
+        const is70cm = n.freq !== null && n.freq >= 430 && n.freq <= 440;
+        if (n.call !== 'MB7IYW') {
+          if (bandMode === '2m' && !is2m) continue;
+          if (bandMode === '70cm' && !is70cm) continue;
+          if (n.kind === 'gw' && !showGw) continue;
+          if (n.kind === 'rpt' && !showRpt) continue;
+          if (n.kind === 'dig' && !showDig) continue;
+          if (n.kind === 'other' && !showGw && !showRpt) continue;
         }
 
-        const marker = L.circleMarker([pt.lat, pt.lon], {
-          renderer: canvasRenderer,
-          radius: rad, color: stroke, fillColor: fill, fillOpacity: 0.86, weight: kind === 'gw' ? 1.6 : 1.2
+        let fill = '#38bdf8', stroke = '#082f49', rad = 4.6, typeLabel = dict.typeOther;
+        if (n.call === 'MB7IYW') {
+          cntGw += 1; fill = '#00e676'; stroke = '#ffffff'; rad = 8.0; typeLabel = dict.typeGw;
+        } else if (n.kind === 'gw') {
+          cntGw += 1; fill = '#00e676'; stroke = '#ffffff'; rad = scopeMode === 'all' ? 5.2 : 6.2; typeLabel = dict.typeGw;
+        } else if (n.kind === 'rpt') {
+          cntRpt += 1; fill = '#2dd4bf'; stroke = '#042f2e'; rad = scopeMode === 'all' ? 4.4 : 5.4; typeLabel = dict.typeRpt;
+        } else if (n.kind === 'dig') {
+          cntDig += 1; fill = '#f5b041'; stroke = '#451a03'; rad = scopeMode === 'all' ? 4.4 : 5.4; typeLabel = dict.typeDig;
+        }
+
+        const marker = L.circleMarker([n.lat, n.lon], {
+          pane: 'nodesPane',
+          radius: rad, color: stroke, fillColor: fill, fillOpacity: 0.9, weight: (n.kind === 'gw' || n.call === 'MB7IYW') ? 1.8 : 1.2
         });
 
-        const shift = inferNodeShift(call, freqNum);
-        const details = [n.q, n.f && (n.f + ' MHz' + (shift ? ' (' + shift + ')' : '')), n.c && 'CTCSS ' + n.c + ' Hz'].filter(Boolean).join(' | ');
+        const shift = n.freq ? inferNodeShift(n.call, n.freq) : '';
+        const details = [n.qth, n.freq && (n.freq + ' MHz' + (shift ? ' (' + shift + ')' : '')), n.ctcss && ('CTCSS ' + n.ctcss + ' Hz')].filter(Boolean).join(' | ');
         marker.bindPopup(
-          '<strong>' + esc(call) + '</strong> · ' + esc(typeLabel) + '<br>' +
+          '<strong>' + esc(n.call) + '</strong> · ' + esc(typeLabel) + '<br>' +
           esc(details) + '<br>' +
-          esc(n.g) + ' · ' + geo.km + ' km · ' + geo.bearing + '° ' + geo.compass
+          esc(n.grid) + ' · ' + geo.km + ' km · ' + geo.bearing + '° ' + geo.compass
         );
+
         marker.on('click', () => {
           lastLookupState = {
-            kind: 'result', call, srcKey: 'srcUkDb',
-            detailsPl: typeLabel + ' | ' + (details || '--'),
-            detailsEn: typeLabel + ' | ' + (details || '--'),
-            grid: n.g, geo
+            kind: 'result', call: n.call, srcKey: 'srcUkDb',
+            detailsPl: typeLabel + (details ? ' | ' + details : ''),
+            detailsEn: typeLabel + (details ? ' | ' + details : ''),
+            grid: n.grid, geo
           };
           renderLookupState();
-          if (n.f) setRfFrequencyForNode(n.f);
-          plotTarget(call, details, geo, false);
-          fetchRfProfile(call, geo);
+          if (n.freq) setRfFrequencyForNode(n.freq);
+          plotTarget(n.call, details, geo, false);
+          lastRfTarget = { label: n.call, geo };
+          drawRfLinkAndFresnel(lastRfTarget);
         });
         marker.addTo(nodesLayer);
       }
 
-      document.getElementById('nodesStatsLabel').textContent =
-        'MB7: ' + cntGw + ' · GB3: ' + cntRpt + ' · GB7: ' + cntDig;
+      document.getElementById('nodesStatsLabel').textContent = 'MB7: ' + cntGw + ' · GB3: ' + cntRpt + ' · GB7: ' + cntDig;
     }
 
     function plotTarget(label, details, geo, fit = true) {
@@ -1981,10 +1758,11 @@
       targetLayer.clearLayers();
       const arc = buildArc(HOME, geo, 60);
       if (geo.kmExact >= 0.1) {
-        L.polyline(arc, { color: '#00e676', weight: 6, opacity: 0.24, interactive: false }).addTo(targetLayer);
-        L.polyline(arc, { color: '#5effa8', weight: 2.4, dashArray: '7, 5', interactive: false }).addTo(targetLayer);
+        L.polyline(arc, { pane: 'targetPane', color: '#00e676', weight: 6, opacity: 0.24, interactive: false }).addTo(targetLayer);
+        L.polyline(arc, { pane: 'targetPane', color: '#5effa8', weight: 2.4, dashArray: '7, 5', interactive: false }).addTo(targetLayer);
         const mid = arc[Math.floor(arc.length / 2)];
         L.marker(mid, {
+          pane: 'targetPane',
           interactive: false,
           icon: L.divIcon({
             className: '',
@@ -1994,7 +1772,7 @@
         }).addTo(targetLayer);
       }
       L.circleMarker([geo.lat, geo.lon], {
-        radius: 7.5, color: '#ffffff', fillColor: '#2dd4bf', fillOpacity: 0.96, weight: 2
+        pane: 'targetPane', radius: 7.5, color: '#ffffff', fillColor: '#2dd4bf', fillOpacity: 0.96, weight: 2
       }).bindPopup('<strong>' + esc(label) + '</strong>' + (details ? '<br>' + esc(details) : '')).addTo(targetLayer).openPopup();
       if (fit) {
         if (geo.kmExact < 1) map.setView([geo.lat, geo.lon], 10);
@@ -2039,19 +1817,17 @@
       return null;
     }
 
-    async function geocodePlace(name, countryHint) {
+    async function geocodeNominatim(name, countryHint) {
       const q = String(name || '').trim();
       if (!q) return null;
-      const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=5&language=en&format=json');
+      const query = countryHint ? (q + ', ' + countryHint) : q;
+      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=3&q=' + encodeURIComponent(query);
+      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
       if (!res.ok) return null;
-      const data = await res.json();
-      if (!Array.isArray(data.results) || !data.results.length) return null;
-      if (countryHint) {
-        const ch = countryHint.toLowerCase();
-        const exact = data.results.find(r => (r.country || '').toLowerCase().includes(ch) || ((ch.includes('united kingdom') || ch.includes('england')) && r.country_code === 'GB'));
-        if (exact) return exact;
-      }
-      return data.results.find(r => r.country_code === 'GB') || data.results[0];
+      const arr = await res.json();
+      if (!Array.isArray(arr) || !arr.length) return null;
+      const first = arr[0];
+      return { lat: Number(first.lat), lon: Number(first.lon), label: first.display_name || q };
     }
 
     async function runLookup(rawInput) {
@@ -2070,30 +1846,33 @@
         lastLookupState = { kind: 'result', call: 'EMLEY MOOR', srcKey: 'srcRef', detailsPl: I18N.pl.emleyDesc, detailsEn: I18N.en.emleyDesc, grid: 'IO93do', geo };
         renderLookupState();
         plotTarget('EMLEY MOOR', 'West Yorkshire · IO93do', geo, true);
-        fetchRfProfile('EMLEY MOOR', geo);
+        lastRfTarget = { label: 'EMLEY MOOR', geo };
+        drawRfLinkAndFresnel(lastRfTarget);
         return;
       }
 
-      if (tokens.length === 1 && /^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(baseCall)) {
+      if (tokens.length === 1 && gridToLatLon(baseCall)) {
         const pt = gridToLatLon(baseCall);
-        const geo = computeGeoLatLon(pt.lat, pt.lon, baseCall);
-        lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcGrid', detailsPl: '', detailsEn: '', grid: baseCall, geo };
+        const geo = computeGeoLatLon(pt.lat, pt.lon, pt.grid);
+        lastLookupState = { kind: 'result', call: pt.grid, srcKey: 'srcGrid', detailsPl: '', detailsEn: '', grid: pt.grid, geo };
         renderLookupState();
-        plotTarget(baseCall, geo.km + ' km · ' + geo.bearing + '° ' + geo.compass, geo, true);
-        fetchRfProfile(baseCall, geo);
+        plotTarget(pt.grid, geo.km + ' km · ' + geo.bearing + '° ' + geo.compass, geo, true);
+        lastRfTarget = { label: pt.grid, geo };
+        drawRfLinkAndFresnel(lastRfTarget);
         return;
       }
 
-      const ukEntry = ukNodes[firstRaw] || ukNodes[baseCall];
+      const ukEntry = nodesByCall[firstRaw] || nodesByCall[baseCall];
       if (tokens.length === 1 && ukEntry) {
-        const shift = inferNodeShift(baseCall, Number(ukEntry.f));
-        const details = [ukEntry.q, ukEntry.f && (ukEntry.f + ' MHz' + (shift ? ' (' + shift + ')' : '')), ukEntry.c && 'CTCSS ' + ukEntry.c + ' Hz'].filter(Boolean).join(' | ');
-        const pt = ukEntry.g ? gridToLatLon(ukEntry.g) : null;
-        const geo = pt ? computeGeoLatLon(pt.lat, pt.lon, ukEntry.g) : null;
-        if (ukEntry.f) setRfFrequencyForNode(ukEntry.f);
-        lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcUkDb', detailsPl: details || '--', detailsEn: details || '--', grid: ukEntry.g || '', geo };
+        const geo = computeGeoLatLon(ukEntry.lat, ukEntry.lon, ukEntry.grid);
+        const shift = ukEntry.freq ? inferNodeShift(ukEntry.call, ukEntry.freq) : '';
+        const details = [ukEntry.qth, ukEntry.freq && (ukEntry.freq + ' MHz' + (shift ? ' (' + shift + ')' : '')), ukEntry.ctcss && ('CTCSS ' + ukEntry.ctcss + ' Hz')].filter(Boolean).join(' | ');
+        if (ukEntry.freq) setRfFrequencyForNode(ukEntry.freq);
+        lastLookupState = { kind: 'result', call: ukEntry.call, srcKey: 'srcUkDb', detailsPl: details || '--', detailsEn: details || '--', grid: ukEntry.grid, geo };
         renderLookupState();
-        if (geo) { plotTarget(baseCall, details, geo, true); fetchRfProfile(baseCall, geo); }
+        plotTarget(ukEntry.call, details, geo, true);
+        lastRfTarget = { label: ukEntry.call, geo };
+        drawRfLinkAndFresnel(lastRfTarget);
         return;
       }
 
@@ -2106,18 +1885,20 @@
           lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcCallGrid', detailsPl: '', detailsEn: '', grid: gPt.grid, geo };
           renderLookupState();
           plotTarget(baseCall, gPt.grid, geo, true);
-          fetchRfProfile(baseCall, geo);
+          lastRfTarget = { label: baseCall, geo };
+          drawRfLinkAndFresnel(lastRfTarget);
           return;
         }
         try {
-          const gc = await geocodePlace(extraLocation, '');
-          if (gc) {
-            const geo = computeGeoLatLon(gc.latitude, gc.longitude);
-            const details = [gc.name, gc.admin1, gc.country].filter(Boolean).join(', ');
-            lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcCallGeo', detailsPl: details, detailsEn: details, grid: geo.grid, geo };
+          const gc = await geocodeNominatim(extraLocation, '');
+          if (gc && Number.isFinite(gc.lat)) {
+            const geo = computeGeoLatLon(gc.lat, gc.lon);
+            const shortDet = gc.label.split(',').slice(0, 3).join(',');
+            lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcCallGeo', detailsPl: shortDet, detailsEn: shortDet, grid: geo.grid, geo };
             renderLookupState();
-            plotTarget(baseCall, details, geo, true);
-            fetchRfProfile(baseCall, geo);
+            plotTarget(baseCall, shortDet, geo, true);
+            lastRfTarget = { label: baseCall, geo };
+            drawRfLinkAndFresnel(lastRfTarget);
             return;
           }
         } catch (_) {}
@@ -2125,7 +1906,7 @@
 
       if (looksLikeCallsign && !extraLocation) {
         try {
-          const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v9');
+          const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v10');
           const data = await res.json();
           if (data?.hamdb?.messages?.status === 'OK' && data.hamdb.callsign) {
             const c = data.hamdb.callsign;
@@ -2140,12 +1921,12 @@
             const latNum = Number(c.lat), lonNum = Number(c.lon);
             if (grid && gridToLatLon(grid)) {
               const pt = gridToLatLon(grid);
-              geo = computeGeoLatLon(pt.lat, pt.lon, grid);
+              geo = computeGeoLatLon(pt.lat, pt.lon, pt.grid);
             } else if (Number.isFinite(latNum) && Number.isFinite(lonNum) && (latNum !== 0 || lonNum !== 0)) {
               geo = computeGeoLatLon(latNum, lonNum); grid = geo.grid;
             } else if (city) {
-              const gc = await geocodePlace(city, country);
-              if (gc) { geo = computeGeoLatLon(gc.latitude, gc.longitude); grid = geo.grid; }
+              const gc = await geocodeNominatim(city, country);
+              if (gc && Number.isFinite(gc.lat)) { geo = computeGeoLatLon(gc.lat, gc.lon); grid = geo.grid; }
             }
             if (!geo) {
               const itu = matchItuPrefix(baseCall);
@@ -2155,7 +1936,11 @@
             const details = [name, qth].filter(Boolean).join(' | ');
             lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcHamDb', detailsPl: details || '--', detailsEn: details || '--', grid, approx, geo };
             renderLookupState();
-            if (geo) { plotTarget(baseCall, details, geo, true); fetchRfProfile(baseCall, geo); }
+            if (geo) {
+              plotTarget(baseCall, details, geo, true);
+              lastRfTarget = { label: baseCall, geo };
+              drawRfLinkAndFresnel(lastRfTarget);
+            }
             return;
           }
         } catch (_) {}
@@ -2172,7 +1957,8 @@
               lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcCallook', detailsPl: details, detailsEn: details, grid, geo };
               renderLookupState();
               plotTarget(baseCall, details, geo, true);
-              fetchRfProfile(baseCall, geo);
+              lastRfTarget = { label: baseCall, geo };
+              drawRfLinkAndFresnel(lastRfTarget);
               return;
             }
           } catch (_) {}
@@ -2189,22 +1975,23 @@
           };
           renderLookupState();
           plotTarget(baseCall, lang === 'en' ? itu.descEn : itu.descPl, geo, true);
-          fetchRfProfile(baseCall, geo);
+          lastRfTarget = { label: baseCall, geo };
+          drawRfLinkAndFresnel(lastRfTarget);
           return;
         }
       }
 
       try {
-        const place = await geocodePlace(fullQuery, '');
-        if (place) {
-          const geo = computeGeoLatLon(place.latitude, place.longitude);
-          const baseDet = [place.admin1, place.country].filter(Boolean).join(', ');
-          const elevPl = place.elevation ? (', ' + Math.round(place.elevation) + I18N.pl.elevUnit) : '';
-          const elevEn = place.elevation ? (', ' + Math.round(place.elevation) + I18N.en.elevUnit) : '';
-          lastLookupState = { kind: 'result', call: place.name, srcKey: 'srcGeo', detailsPl: baseDet + elevPl, detailsEn: baseDet + elevEn, grid: geo.grid, geo };
+        const place = await geocodeNominatim(fullQuery, '');
+        if (place && Number.isFinite(place.lat)) {
+          const geo = computeGeoLatLon(place.lat, place.lon);
+          const shortDet = place.label.split(',').slice(0, 3).join(',');
+          const title = place.label.split(',')[0].trim();
+          lastLookupState = { kind: 'result', call: title, srcKey: 'srcGeo', detailsPl: shortDet, detailsEn: shortDet, grid: geo.grid, geo };
           renderLookupState();
-          plotTarget(place.name, baseDet, geo, true);
-          fetchRfProfile(place.name, geo);
+          plotTarget(title, shortDet, geo, true);
+          lastRfTarget = { label: title, geo };
+          drawRfLinkAndFresnel(lastRfTarget);
           return;
         }
       } catch (_) {}
@@ -2254,10 +2041,10 @@
       if (issLayer) {
         issLayer.clearLayers();
         L.circle([d.latitude, d.longitude], {
-          radius: look.footRadiusKm * 1000, color: '#c084fc', weight: 1.2, dashArray: '5, 5', fillColor: '#c084fc', fillOpacity: 0.06, interactive: false
+          pane: 'targetPane', radius: look.footRadiusKm * 1000, color: '#c084fc', weight: 1.2, dashArray: '5, 5', fillColor: '#c084fc', fillOpacity: 0.06, interactive: false
         }).addTo(issLayer);
         L.circleMarker([d.latitude, d.longitude], {
-          radius: 6, color: '#e9d5ff', fillColor: '#c084fc', fillOpacity: 0.95, weight: 2
+          pane: 'targetPane', radius: 6, color: '#e9d5ff', fillColor: '#c084fc', fillOpacity: 0.95, weight: 2
         }).bindPopup('<strong>ISS (ARISS)</strong><br>145.800 MHz FM · 437.800 MHz RPT<br>Az ' + look.az + '° · El ' + look.el.toFixed(1) + '°').addTo(issLayer);
       }
     }
@@ -2272,247 +2059,12 @@
       } catch (_) {}
     }
 
-    function drawWindCompass(speedKmh, gustKmh, dirDeg) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('windCanvas'), 190, 190);
-      const cx = w / 2, cy = h / 2, r = 68;
-      ctx.fillStyle = '#040906';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = '#1a3d27';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2); ctx.stroke();
-
-      for (let a = 0; a < 360; a += 30) {
-        const rad = (a - 90) * Math.PI / 180;
-        const inner = a % 90 === 0 ? r - 9 : r - 5;
-        ctx.strokeStyle = a % 90 === 0 ? '#28613d' : '#1a3d27';
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(rad) * inner, cy + Math.sin(rad) * inner);
-        ctx.lineTo(cx + Math.cos(rad) * r, cy + Math.sin(rad) * r);
-        ctx.stroke();
-      }
-
-      ctx.font = 'bold 11px ui-monospace, monospace';
-      ctx.fillStyle = '#76a988';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('N', cx, cy - r - 12);
-      ctx.fillText('S', cx, cy + r + 12);
-      ctx.fillText('E', cx + r + 12, cy);
-      ctx.fillText('W', cx - r - 12, cy);
-
-      const fromRad = (dirDeg - 90) * Math.PI / 180;
-      const toRad = (dirDeg + 90) * Math.PI / 180;
-      const arrowColor = gustKmh >= 60 ? '#ff3b4e' : (gustKmh >= 40 ? '#f5b041' : '#00e676');
-
-      ctx.strokeStyle = arrowColor;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(fromRad) * (r - 8), cy + Math.sin(fromRad) * (r - 8));
-      ctx.lineTo(cx + Math.cos(toRad) * (r - 14), cy + Math.sin(toRad) * (r - 14));
-      ctx.stroke();
-
-      const tipX = cx + Math.cos(toRad) * (r - 10), tipY = cy + Math.sin(toRad) * (r - 10);
-      ctx.fillStyle = arrowColor;
-      ctx.beginPath();
-      ctx.moveTo(tipX, tipY);
-      ctx.lineTo(tipX - Math.cos(toRad - 0.45) * 12, tipY - Math.sin(toRad - 0.45) * 12);
-      ctx.lineTo(tipX - Math.cos(toRad + 0.45) * 12, tipY - Math.sin(toRad + 0.45) * 12);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#0a140e';
-      ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = arrowColor;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      ctx.fillStyle = '#e2fae9';
-      ctx.font = 'bold 12px ui-monospace, monospace';
-      ctx.fillText(Math.round(speedKmh) + '', cx, cy - 5);
-      ctx.fillStyle = '#76a988';
-      ctx.font = '9px ui-monospace, monospace';
-      ctx.fillText('km/h', cx, cy + 9);
-    }
-
-    function drawMeteogram(meteo) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('meteoCanvas'), 175);
-      ctx.fillStyle = '#040906';
-      ctx.fillRect(0, 0, w, h);
-      if (!meteo || !meteo.times || meteo.times.length < 2) return;
-
-      const padL = 36, padR = 36, padT = 18, padB = 26;
-      const plotW = w - padL - padR, plotH = h - padT - padB;
-      const n = meteo.times.length;
-
-      const temps = meteo.temp;
-      const minT = Math.floor(Math.min(...temps) - 2);
-      const maxT = Math.ceil(Math.max(...temps) + 2);
-      const maxGust = Math.max(40, Math.ceil(Math.max(...meteo.gust) / 10) * 10);
-
-      const xOf = i => padL + (i / (n - 1)) * plotW;
-      const yTemp = v => padT + (1 - (v - minT) / Math.max(1, maxT - minT)) * plotH;
-      const yGust = v => padT + (1 - Math.min(maxGust, Math.max(0, v)) / maxGust) * plotH;
-      const yUv = v => padT + (1 - Math.min(11, Math.max(0, v)) / 11) * plotH;
-
-      ctx.strokeStyle = 'rgba(26, 61, 39, 0.7)';
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillStyle = '#76a988';
-      for (let g = 0; g <= 4; g++) {
-        const y = padT + (g / 4) * plotH;
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-        ctx.textAlign = 'right';
-        ctx.fillText(Math.round(maxT - (g / 4) * (maxT - minT)) + '°', padL - 5, y + 3);
-        ctx.textAlign = 'left';
-        ctx.fillText(Math.round(maxGust - (g / 4) * maxGust) + '', w - padR + 5, y + 3);
-      }
-
-      const barW = Math.max(4, (plotW / n) * 0.55);
-      for (let i = 0; i < n; i++) {
-        const pop = meteo.pop[i] || 0, mm = meteo.rain[i] || 0;
-        if (pop > 0) {
-          const bh = (pop / 100) * plotH;
-          ctx.fillStyle = mm > 0.1 ? 'rgba(56, 189, 248, 0.42)' : 'rgba(56, 189, 248, 0.16)';
-          ctx.fillRect(xOf(i) - barW / 2, padT + plotH - bh, barW, bh);
-        }
-      }
-
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) { if (i === 0) ctx.moveTo(xOf(i), yUv(meteo.uv[i] || 0)); else ctx.lineTo(xOf(i), yUv(meteo.uv[i] || 0)); }
-      ctx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
-      ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
-
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) { if (i === 0) ctx.moveTo(xOf(i), yGust(meteo.gust[i] || 0)); else ctx.lineTo(xOf(i), yGust(meteo.gust[i] || 0)); }
-      ctx.strokeStyle = '#f5b041'; ctx.lineWidth = 1.6; ctx.stroke();
-
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) { if (i === 0) ctx.moveTo(xOf(i), yTemp(temps[i])); else ctx.lineTo(xOf(i), yTemp(temps[i])); }
-      ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2.2; ctx.stroke();
-
-      ctx.fillStyle = '#76a988'; ctx.textAlign = 'center';
-      for (let i = 0; i < n; i += 3) ctx.fillText(meteo.times[i], xOf(i), h - 8);
-    }
-
-    function updateMoonCard() {
-      const ref = Date.UTC(2000, 0, 6, 18, 14, 0), synodic = 29.53058867;
-      const days = ((Date.now() - ref) / 86400000) % synodic;
-      const frac = ((days + synodic) % synodic) / synodic;
-      const illum = Math.round(((1 - Math.cos(2 * Math.PI * frac)) / 2) * 100);
-      let phasePl = 'Kwadra', phaseEn = 'Quarter';
-      if (frac < 0.04 || frac > 0.96) { phasePl = 'Nów'; phaseEn = 'New Moon'; }
-      else if (frac < 0.22) { phasePl = 'Przybywający sierp'; phaseEn = 'Waxing Crescent'; }
-      else if (frac < 0.28) { phasePl = 'Pierwsza kwadra'; phaseEn = 'First Quarter'; }
-      else if (frac < 0.46) { phasePl = 'Przybywający garb'; phaseEn = 'Waxing Gibbous'; }
-      else if (frac < 0.54) { phasePl = 'Pełnia'; phaseEn = 'Full Moon'; }
-      else if (frac < 0.72) { phasePl = 'Ubywający garb'; phaseEn = 'Waning Gibbous'; }
-      else if (frac < 0.78) { phasePl = 'Ostatnia kwadra'; phaseEn = 'Last Quarter'; }
-      else { phasePl = 'Ubywający sierp'; phaseEn = 'Waning Crescent'; }
-      document.getElementById('valMoon').textContent = illum + '%';
-      document.getElementById('subMoon').textContent = lang === 'en' ? phaseEn : phasePl;
-    }
-
-    function beaufortFromKmh(kmh) {
-      const limits = [1, 5, 11, 19, 28, 38, 49, 61, 74, 88, 102, 117];
-      let b = limits.findIndex(v => kmh <= v);
-      if (b === -1) b = 12;
-      const pl = ['Cisza', 'Powiew', 'Słaby wiatr', 'Łagodny wiatr', 'Umiarkowany', 'Dość silny', 'Silny wiatr', 'Bardzo silny', 'Sztorm', 'Silny sztorm', 'Bardzo silny sztorm', 'Gwałtowny sztorm', 'Huragan'];
-      const en = ['Calm', 'Light air', 'Light breeze', 'Gentle breeze', 'Moderate', 'Fresh breeze', 'Strong breeze', 'Near gale', 'Gale', 'Strong gale', 'Storm', 'Violent storm', 'Hurricane'];
-      return 'Bft ' + b + ' · ' + (lang === 'en' ? en[b] : pl[b]);
-    }
-
-    function renderWeatherData() {
-      const dict = t();
-      updateMoonCard();
-      if (lastWeatherCache) {
-        const w = lastWeatherCache, cur = w.current || {};
-        const windKmh = Number(cur.wind_speed_10m) || 0, gustKmh = Number(cur.wind_gusts_10m) || 0, windDir = Number(cur.wind_direction_10m) || 0;
-        const rainMm = Number(cur.precipitation) || 0;
-        const visKm = Number.isFinite(Number(cur.visibility)) ? (Number(cur.visibility) / 1000).toFixed(1) : '--';
-        const press = Number(cur.surface_pressure) || 1013;
-        const temp = Number(cur.temperature_2m) || 0, feels = Number(cur.apparent_temperature) || temp, dew = Number(cur.dew_point_2m) || 0;
-        const hum = Number(cur.relative_humidity_2m) || 0, uvNow = Number(cur.uv_index) || 0;
-        const uvMax = Number(w.daily?.uv_index_max?.[0]) || uvNow, code = Number(cur.weather_code) || 0;
-
-        drawWindCompass(windKmh, gustKmh, windDir);
-        document.getElementById('windBeaufort').textContent = beaufortFromKmh(windKmh) + ' · ' + Math.round(windDir) + '° ' + degToCompass(windDir);
-
-        const hPress = w.hourly?.surface_pressure || [];
-        const pDiff = hPress.length >= 7 ? (Number(hPress[6]) - Number(hPress[0])) : 0;
-        const hTimes = (w.hourly?.time || []).slice(6, 30).map(s => String(s).slice(11, 16));
-        const hPop24 = (w.hourly?.precipitation_probability || []).slice(6, 30).map(v => Number(v) || 0);
-        const hRain24 = (w.hourly?.precipitation || []).slice(6, 30).map(v => Number(v) || 0);
-        const hTemp24 = (w.hourly?.temperature_2m || []).slice(6, 30).map(v => Number(v) || 0);
-        const hGust24 = (w.hourly?.wind_gusts_10m || []).slice(6, 30).map(v => Number(v) || 0);
-        const hUv24 = (w.hourly?.uv_index || []).slice(6, 30).map(v => Number(v) || 0);
-        const maxPop6 = Math.max(0, ...hPop24.slice(0, 6));
-
-        lastMeteo = { times: hTimes, temp: hTemp24, pop: hPop24, rain: hRain24, gust: hGust24, uv: hUv24 };
-        drawMeteogram(lastMeteo);
-
-        const sunrise = (w.daily?.sunrise?.[0] || '').slice(11, 16) || '--:--';
-        const sunset = (w.daily?.sunset?.[0] || '').slice(11, 16) || '--:--';
-        document.getElementById('wxCondBadge').textContent = (lang === 'en' ? WMO_EN[code] : WMO_PL[code]) || ('WMO ' + code);
-        document.getElementById('valWind').textContent = Math.round(windKmh) + ' / ' + Math.round(gustKmh) + ' km/h';
-        document.getElementById('subWind').textContent = Math.round(windKmh * 0.621371) + '/' + Math.round(gustKmh * 0.621371) + ' mph · ' + degToCompass(windDir);
-
-        const mastBadge = document.getElementById('mastBadge');
-        if (gustKmh >= 60) { mastBadge.textContent = dict.mastAlert + ' (' + Math.round(gustKmh) + ')'; mastBadge.className = 'badge hot'; }
-        else if (gustKmh >= 40) { mastBadge.textContent = dict.mastWarn + ' (' + Math.round(gustKmh) + ')'; mastBadge.className = 'badge warn'; }
-        else { mastBadge.textContent = dict.mastOk + ' (' + Math.round(gustKmh) + ' km/h)'; mastBadge.className = 'badge ok'; }
-
-        document.getElementById('valRain').textContent = rainMm.toFixed(1) + ' mm';
-        document.getElementById('subRain').textContent = dict.popLbl + ' ' + maxPop6 + '% · ' + dict.visLbl + ' ' + visKm + ' km';
-
-        const uvIdx = uvNow < 3 ? 0 : (uvNow < 6 ? 1 : (uvNow < 8 ? 2 : 3));
-        document.getElementById('valUv').textContent = uvNow.toFixed(1) + ' / ' + uvMax.toFixed(1);
-        document.getElementById('subUv').textContent = 'WHO: ' + dict.uvLevels[uvIdx];
-        document.getElementById('uvPin').style.left = Math.min(100, Math.max(0, (uvNow / 11) * 100)) + '%';
-        const uvHead = document.getElementById('uvHeadBadge');
-        uvHead.textContent = 'UV: ' + uvNow.toFixed(1);
-        uvHead.className = 'badge ' + (uvNow >= 6 ? 'hot' : (uvNow >= 3 ? 'warn' : 'ok'));
-
-        let tropo = dict.tropoLow;
-        if (press >= 1025 || (press >= 1020 && pDiff >= 1.5)) tropo = dict.tropoHigh;
-        else if (press >= 1018) tropo = dict.tropoMed;
-        document.getElementById('valPressure').textContent = press.toFixed(1) + ' hPa';
-        document.getElementById('subPressure').textContent = '6h: ' + (pDiff >= 0 ? '+' : '') + pDiff.toFixed(1) + ' · ' + tropo;
-
-        document.getElementById('valTemp').textContent = temp.toFixed(1) + '°C / ' + feels.toFixed(1) + '°C';
-        document.getElementById('subTemp').textContent = 'DP ' + dew.toFixed(1) + '°C · RH ' + Math.round(hum) + '%';
-        document.getElementById('valSun').textContent = sunrise + ' / ' + sunset;
-        document.getElementById('subSun').textContent = dict.sunSub;
-      }
-
-      if (lastAqiCache) {
-        const c = lastAqiCache.current || {};
-        const aqi = Number(c.european_aqi), pm25 = Number(c.pm2_5), pm10 = Number(c.pm10);
-        const aqiIdx = aqi <= 20 ? 0 : (aqi <= 40 ? 1 : (aqi <= 60 ? 2 : (aqi <= 80 ? 3 : 4)));
-        document.getElementById('valAqi').textContent = (Number.isFinite(aqi) ? Math.round(aqi) : '--') + ' · ' + dict.aqiLevels[aqiIdx];
-        document.getElementById('subAqi').textContent = 'PM2.5: ' + (Number.isFinite(pm25) ? pm25.toFixed(1) : '--') + ' · PM10: ' + (Number.isFinite(pm10) ? pm10.toFixed(1) : '--');
-      }
-    }
-
-    async function loadWeather() {
-      try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=53.6&longitude=-1.4&current=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,rain,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,visibility&hourly=temperature_2m,precipitation,precipitation_probability,wind_gusts_10m,uv_index,surface_pressure&daily=sunrise,sunset,uv_index_max&past_hours=6&forecast_hours=24&timezone=Europe%2FLondon';
-        const res = await fetch(url);
-        if (res.ok) lastWeatherCache = await res.json();
-      } catch (_) {}
-      try {
-        const aqRes = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=53.6&longitude=-1.4&current=european_aqi,pm2_5,pm10');
-        if (aqRes.ok) lastAqiCache = await aqRes.json();
-      } catch (_) {}
-      renderWeatherData();
-    }
-
     function drawKpChart(series) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('kpCanvas'), 155);
+      const { ctx, w, h } = setupCanvas(document.getElementById('kpCanvas'), 138);
       ctx.fillStyle = '#040906';
       ctx.fillRect(0, 0, w, h);
 
-      const padL = 30, padR = 12, padT = 16, padB = 24;
+      const padL = 28, padR = 12, padT = 14, padB = 22;
       const plotW = w - padL - padR, plotH = h - padT - padB;
 
       ctx.strokeStyle = 'rgba(26, 61, 39, 0.72)';
@@ -2542,9 +2094,9 @@
         ctx.fillStyle = pt.kp >= 5 ? '#ff3b4e' : (pt.kp >= 3.5 ? '#f5b041' : '#00e676');
         ctx.fillRect(x, y, barW, barH);
         ctx.fillStyle = '#e2fae9'; ctx.textAlign = 'center';
-        ctx.fillText(pt.kp.toFixed(1), x + barW / 2, Math.max(11, y - 4));
+        ctx.fillText(pt.kp.toFixed(1), x + barW / 2, Math.max(10, y - 3));
         ctx.fillStyle = '#76a988';
-        ctx.fillText(pt.label, x + barW / 2, h - 7);
+        ctx.fillText(pt.label, x + barW / 2, h - 6);
       });
     }
 
@@ -2572,6 +2124,17 @@
       document.getElementById('valSwind').textContent = swSpeed ? (swSpeed + ' km/s') : '--';
       document.getElementById('subSwind').textContent = 'IMF Bz: ' + (bzVal !== null ? (bzVal >= 0 ? '+' : '') + bzVal.toFixed(1) + ' nT' : '--');
       if (lastKpSeries.length) drawKpChart(lastKpSeries);
+
+      const sfiVal = sfi || 120;
+      const kpVal = kp ?? 2;
+      const b2m = kpVal >= 5 ? [dict.bandOpen, '#ff3b4e'] : (kpVal >= 4 ? [dict.bandFair, '#f5b041'] : [dict.bandClosed, '#76a988']);
+      const b6m = sfiVal >= 160 && kpVal < 4 ? [dict.bandGood, '#00e676'] : (kpVal >= 5 ? [dict.bandOpen, '#2dd4bf'] : [dict.bandFair, '#f5b041']);
+      const bHigh = sfiVal >= 140 && kpVal < 4 ? [dict.bandGood, '#00e676'] : (kpVal >= 5 ? [dict.bandPoor, '#ff3b4e'] : [dict.bandFair, '#f5b041']);
+      const bLow = kpVal < 3 ? [dict.bandGood, '#00e676'] : (kpVal < 5 ? [dict.bandFair, '#f5b041'] : [dict.bandPoor, '#ff3b4e']);
+      const rows = [b2m, b6m, bHigh, bLow];
+      document.getElementById('bandMatrix').innerHTML = dict.bands.map((name, i) =>
+        '<div class="band-cell"><span class="band-name">' + esc(name) + '</span><span class="band-cond" style="color:' + rows[i][1] + ';">' + esc(rows[i][0]) + '</span></div>'
+      ).join('');
     }
 
     async function loadSpaceWeather() {
@@ -2666,10 +2229,18 @@
       dtmfPlaying = false;
     }
 
-    function setTimelineIndex(idx) {
-      timelineIdx = ((idx % TIMELINE_OFFSETS_MIN.length) + TIMELINE_OFFSETS_MIN.length) % TIMELINE_OFFSETS_MIN.length;
-      document.getElementById('timelineSlider').value = String(timelineIdx);
-      drawWxOverlayForCurrentFrame();
+    function setMapView(mode) {
+      activeMapView = mode;
+      const isRf = mode === 'rf';
+      document.getElementById('viewRfBtn').classList.toggle('seg-active', isRf);
+      document.getElementById('viewWindyBtn').classList.toggle('seg-active', !isRf);
+      document.getElementById('rfMapSection').style.display = isRf ? 'block' : 'none';
+      document.getElementById('windySection').classList.toggle('active-view', !isRf);
+      if (isRf) {
+        setTimeout(() => map && map.invalidateSize(), 60);
+      } else if (!windyLoaded) {
+        updateWindyIframe();
+      }
     }
 
     function renderUi() {
@@ -2681,30 +2252,30 @@
       document.getElementById('lnkGwRef').textContent = dict.lnkGwRef;
 
       document.getElementById('mapTitle').textContent = dict.mapTitle;
+      document.getElementById('viewRfBtn').textContent = dict.viewRf;
+      document.getElementById('viewWindyBtn').textContent = dict.viewWindy;
       document.getElementById('scopeAllBtn').textContent = dict.scopeAll;
       document.getElementById('scope100Btn').textContent = dict.scope100;
       document.getElementById('optBandAll').textContent = dict.optBandAll;
       document.getElementById('optBand2m').textContent = dict.optBand2m;
       document.getElementById('optBand70cm').textContent = dict.optBand70cm;
-      document.getElementById('toggleGwBtn').textContent = dict.btnGw;
-      document.getElementById('toggleRptBtn').textContent = dict.btnRpt;
-      document.getElementById('toggleDigBtn').textContent = dict.btnDig;
       document.getElementById('toggleRingsBtn').textContent = dict.btnRings;
       document.getElementById('toggleRainBtn').textContent = dict.btnRain;
-      document.getElementById('toggleCloudsBtn').textContent = dict.btnClouds;
-      document.getElementById('toggleWindBtn').textContent = dict.btnWind;
+      document.getElementById('toggleCloudBtn').textContent = dict.btnCloud;
       document.getElementById('toggleIssBtn').textContent = dict.btnIss;
       document.getElementById('legGw').textContent = dict.legGw;
       document.getElementById('legRpt').textContent = dict.legRpt;
       document.getElementById('legDig').textContent = dict.legDig;
       document.getElementById('legRain').textContent = dict.legRain;
-      document.getElementById('legClouds').textContent = dict.legClouds;
-      document.getElementById('legWind').textContent = dict.legWind;
+      document.getElementById('legCloud').textContent = dict.legCloud;
       document.getElementById('legIss').textContent = dict.legIss;
 
-      document.getElementById('timelinePrefix').textContent = dict.timelinePrefix;
-      document.getElementById('tlNowBtn').textContent = dict.tlNow;
-      document.getElementById('tlPlayBtn').textContent = timelineTimer ? dict.tlPause : dict.tlPlay;
+      document.getElementById('wBtnWind').textContent = dict.wBtnWind;
+      document.getElementById('wBtnGust').textContent = dict.wBtnGust;
+      document.getElementById('wBtnClouds').textContent = dict.wBtnClouds;
+      document.getElementById('wBtnRain').textContent = dict.wBtnRain;
+      document.getElementById('wBtnPress').textContent = dict.wBtnPress;
+      document.getElementById('rvPlayBtn').textContent = rvTimer ? dict.rvPause : dict.rvPlay;
 
       document.getElementById('lookupTitle').textContent = dict.lookupTitle;
       document.getElementById('lookupInput').placeholder = dict.placeholder;
@@ -2734,28 +2305,14 @@
 
       document.getElementById('rfTitle').textContent = dict.rfTitle;
       document.getElementById('lblFreq').textContent = dict.lblFreq;
+      document.getElementById('lblPwr').textContent = dict.lblPwr;
+      document.getElementById('lblGain').textContent = dict.lblGain;
       document.getElementById('lblTxH').textContent = dict.lblTxH;
       document.getElementById('lblRxH').textContent = dict.lblRxH;
       document.getElementById('metaTargetLbl').textContent = dict.metaTarget;
       document.getElementById('metaDistLbl').textContent = dict.metaDist;
-      document.getElementById('metaBearLbl').textContent = dict.metaBear;
       document.getElementById('metaHorizLbl').textContent = dict.metaHoriz;
-      document.getElementById('metaClrLbl').textContent = dict.metaClr;
-
-      document.getElementById('wxTitle').textContent = dict.wxTitle;
-      document.getElementById('lblWind').textContent = dict.lblWind;
-      document.getElementById('lblRain').textContent = dict.lblRain;
-      document.getElementById('lblUv').textContent = dict.lblUv;
-      document.getElementById('lblPress').textContent = dict.lblPress;
-      document.getElementById('lblTemp').textContent = dict.lblTemp;
-      document.getElementById('lblAqi').textContent = dict.lblAqi;
-      document.getElementById('lblSun').textContent = dict.lblSun;
-      document.getElementById('lblMoon').textContent = dict.lblMoon;
-      document.getElementById('meteoLabel').textContent = dict.meteoLabel;
-      document.getElementById('legTemp').textContent = dict.legTemp;
-      document.getElementById('legPrecip').textContent = dict.legPrecip;
-      document.getElementById('legGust').textContent = dict.legGust;
-      document.getElementById('legUv').textContent = dict.legUv;
+      document.getElementById('metaRxLbl').textContent = dict.metaRx;
 
       document.getElementById('dtmfTitle').textContent = dict.dtmfTitle;
       document.getElementById('optDtmf120').textContent = dict.optDtmf120;
@@ -2788,16 +2345,16 @@
 
       document.getElementById('footLeft').textContent = dict.footLeft;
       document.getElementById('footRight').textContent = dict.footRight;
-      document.getElementById('langPlBtn').classList.toggle('lang-active', lang === 'pl');
-      document.getElementById('langEnBtn').classList.toggle('lang-active', lang === 'en');
+      document.getElementById('langPlBtn').classList.toggle('seg-active', lang === 'pl');
+      document.getElementById('langEnBtn').classList.toggle('seg-active', lang === 'en');
 
+      updateDbBadge();
       renderLookupState();
       renderIssData();
-      renderWeatherData();
       renderSpaceData();
-      drawRfProfile(lastRfState);
-      drawWxOverlayForCurrentFrame();
-      if (Object.keys(ukNodes).length) plotUkNodesOnMap();
+      drawRfLinkAndFresnel(lastRfTarget);
+      if (rvRadarFrames.length) applyRainViewerFrame(rvIdx);
+      plotUkNodesOnMap();
     }
 
     function updateClock() {
@@ -2808,6 +2365,18 @@
 
     document.getElementById('langPlBtn').addEventListener('click', () => { lang = 'pl'; localStorage.setItem('mb7iyw_lang_v1', 'pl'); renderUi(); });
     document.getElementById('langEnBtn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('mb7iyw_lang_v1', 'en'); renderUi(); });
+
+    document.getElementById('viewRfBtn').addEventListener('click', () => setMapView('rf'));
+    document.getElementById('viewWindyBtn').addEventListener('click', () => setMapView('windy'));
+
+    document.querySelectorAll('button[data-windy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        windyOverlay = btn.getAttribute('data-windy');
+        document.querySelectorAll('button[data-windy]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateWindyIframe();
+      });
+    });
 
     document.getElementById('scopeAllBtn').addEventListener('click', () => {
       scopeMode = 'all';
@@ -2826,7 +2395,6 @@
     });
 
     document.getElementById('bandFilter').addEventListener('change', e => { bandMode = e.target.value; plotUkNodesOnMap(); });
-
     document.getElementById('toggleGwBtn').addEventListener('click', e => { showGw = !showGw; e.target.classList.toggle('active', showGw); plotUkNodesOnMap(); });
     document.getElementById('toggleRptBtn').addEventListener('click', e => { showRpt = !showRpt; e.target.classList.toggle('cyan-active', showRpt); plotUkNodesOnMap(); });
     document.getElementById('toggleDigBtn').addEventListener('click', e => { showDig = !showDig; e.target.classList.toggle('amber-active', showDig); plotUkNodesOnMap(); });
@@ -2840,20 +2408,13 @@
     document.getElementById('toggleRainBtn').addEventListener('click', e => {
       rainVisible = !rainVisible;
       e.target.classList.toggle('blue-active', rainVisible);
-      drawWxOverlayForCurrentFrame();
+      applyRainViewerFrame(rvIdx);
     });
 
-    document.getElementById('toggleCloudsBtn').addEventListener('click', e => {
-      cloudsVisible = !cloudsVisible;
-      e.target.classList.toggle('blue-active', cloudsVisible);
-      drawWxOverlayForCurrentFrame();
-    });
-
-    document.getElementById('toggleWindBtn').addEventListener('click', e => {
-      windVisible = !windVisible;
-      e.target.classList.toggle('active', windVisible);
-      drawWxOverlayForCurrentFrame();
-      ensureWindAnimation();
+    document.getElementById('toggleCloudBtn').addEventListener('click', e => {
+      cloudVisible = !cloudVisible;
+      e.target.classList.toggle('blue-active', cloudVisible);
+      applyRainViewerFrame(rvIdx);
     });
 
     document.getElementById('toggleIssBtn').addEventListener('click', e => {
@@ -2862,25 +2423,25 @@
       if (issVisible) { issLayer.addTo(map); loadIss(); } else map.removeLayer(issLayer);
     });
 
-    document.getElementById('timelineSlider').addEventListener('input', e => setTimelineIndex(Number(e.target.value)));
-    document.getElementById('tlPrevBtn').addEventListener('click', () => setTimelineIndex(timelineIdx - 1));
-    document.getElementById('tlNextBtn').addEventListener('click', () => setTimelineIndex(timelineIdx + 1));
-    document.getElementById('tlNowBtn').addEventListener('click', () => setTimelineIndex(8));
-    document.getElementById('tlPlayBtn').addEventListener('click', e => {
-      if (timelineTimer) {
-        clearInterval(timelineTimer);
-        timelineTimer = null;
-        e.target.textContent = t().tlPlay;
+    document.getElementById('rvSlider').addEventListener('input', e => applyRainViewerFrame(Number(e.target.value)));
+    document.getElementById('rvPrevBtn').addEventListener('click', () => applyRainViewerFrame(rvIdx - 1));
+    document.getElementById('rvNextBtn').addEventListener('click', () => applyRainViewerFrame(rvIdx + 1));
+    document.getElementById('rvPlayBtn').addEventListener('click', e => {
+      if (rvTimer) {
+        clearInterval(rvTimer);
+        rvTimer = null;
+        e.target.textContent = t().rvPlay;
         e.target.classList.remove('blue-active');
-      } else {
-        e.target.textContent = t().tlPause;
+      } else if (rvRadarFrames.length) {
+        e.target.textContent = t().rvPause;
         e.target.classList.add('blue-active');
-        timelineTimer = setInterval(() => setTimelineIndex(timelineIdx + 1), 650);
+        rvTimer = setInterval(() => applyRainViewerFrame(rvIdx + 1), 650);
       }
     });
 
     document.getElementById('issCenterBtn').addEventListener('click', () => {
       if (!lastIssCache) return;
+      if (activeMapView !== 'rf') setMapView('rf');
       if (!issVisible) {
         issVisible = true;
         document.getElementById('toggleIssBtn').classList.add('purple-active');
@@ -2895,16 +2456,17 @@
       document.getElementById('lookupInput').value = '';
       if (targetLayer) targetLayer.clearLayers();
       if (map) map.setView([54.1, -2.0], 6);
-      lastRfState = null;
+      lastRfTarget = null;
       lastLookupState = { kind: 'hint' };
       renderLookupState();
-      drawRfProfile(null);
-      ['rfTargetName', 'rfDist', 'rfBearing', 'rfFspl', 'rfHorizon', 'rfClearance'].forEach(id => { document.getElementById(id).textContent = '--'; });
+      drawRfLinkAndFresnel(null);
+      ['rfTargetName', 'rfDist', 'rfHorizon', 'rfEirp', 'rfFspl', 'rfRxEst'].forEach(id => { document.getElementById(id).textContent = '--'; });
     });
 
-    document.getElementById('rfFreqSelect').addEventListener('change', () => drawRfProfile(lastRfState));
-    document.getElementById('txHeight').addEventListener('input', () => drawRfProfile(lastRfState));
-    document.getElementById('rxHeight').addEventListener('input', () => drawRfProfile(lastRfState));
+    ['rfFreqSelect', 'rfPowerSelect', 'rfGainSelect', 'txHeight', 'rxHeight'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => drawRfLinkAndFresnel(lastRfTarget));
+      document.getElementById(id).addEventListener('change', () => drawRfLinkAndFresnel(lastRfTarget));
+    });
 
     document.getElementById('dynTgForm').addEventListener('submit', e => {
       e.preventDefault();
@@ -2915,43 +2477,25 @@
     document.getElementById('dtmfStatBtn').addEventListener('click', () => playDtmfSequence('*#'));
 
     window.addEventListener('resize', () => {
-      drawRfProfile(lastRfState);
-      if (lastMeteo) drawMeteogram(lastMeteo);
+      drawRfLinkAndFresnel(lastRfTarget);
       if (lastKpSeries.length) drawKpChart(lastKpSeries);
-      drawWxOverlayForCurrentFrame();
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && issVisible) loadIss();
-      ensureWindAnimation();
-    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && issVisible) loadIss(); });
 
     initMap();
     renderUi();
     updateClock();
-    loadWeather();
-    loadSpaceWeather();
+    loadUkNodes();
     loadRainViewer();
-    loadWxGrid();
+    loadSpaceWeather();
     loadIss();
     runLookup('EMLEY MOOR');
 
     setInterval(updateClock, 1000);
     setInterval(loadIss, 10000);
-    setInterval(loadWeather, 600000);
-    setInterval(loadSpaceWeather, 600000);
     setInterval(loadRainViewer, 600000);
-    setInterval(loadWxGrid, 900000);
-
-    fetch('./uk-nodes.json')
-      .then(r => r.ok ? r.json() : {})
-      .then(d => {
-        if (d && typeof d === 'object') {
-          ukNodes = d;
-          plotUkNodesOnMap();
-        }
-      })
-      .catch(() => {});
+    setInterval(loadSpaceWeather, 600000);
   </script>
 </body>
 </html>
