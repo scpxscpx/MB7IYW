@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <title>MB7IYW | Centrum operatora VHF v13.0</title>
+  <title>MB7IYW | Centrum operatora VHF v14.0</title>
   <style>
     :root {
       --bg: #050a07;
@@ -165,6 +165,12 @@
     button.btn-iss { border-color: rgba(192, 132, 252, 0.55); color: var(--purple); background: var(--purple-dim); font-weight: 700; }
     button.btn-iss:hover { border-color: var(--purple); background: rgba(192, 132, 252, 0.26); color: #f4e6ff; }
 
+    .mini-btn {
+      padding: 2px 6px;
+      font-size: 0.67rem;
+      border-radius: 4px;
+    }
+
     .seg-switch {
       display: inline-flex;
       border-radius: 6px;
@@ -185,8 +191,8 @@
     .seg-switch button + button { border-left: 1px solid var(--border); }
     .seg-switch button.seg-active { background: var(--matrix-dim); color: var(--matrix-bright); }
 
-    .grid-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: stretch; }
-    .grid-rf-viz { display: grid; grid-template-columns: 2.55fr 1fr; gap: 12px; align-items: stretch; }
+    .grid-top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: stretch; }
+    .grid-rf-viz { display: grid; grid-template-columns: 1.85fr 1fr; gap: 12px; align-items: stretch; }
     .grid-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
     .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -232,7 +238,7 @@
     }
 
     input[type="text"] {
-      flex: 1 1 190px;
+      flex: 1 1 200px;
       text-transform: uppercase;
     }
 
@@ -261,12 +267,12 @@
       border-radius: 7px;
       padding: 10px 12px;
       font-family: var(--mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       display: flex;
       flex-direction: column;
       gap: 5px;
       flex: 1;
-      min-height: 112px;
+      min-height: 155px;
     }
 
     .result-row {
@@ -278,9 +284,35 @@
     }
 
     .result-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .res-key { color: var(--muted); }
-    .res-val { color: var(--text); font-weight: 600; text-align: right; }
+    .res-key { color: var(--muted); white-space: nowrap; }
+    .res-val { color: var(--text); font-weight: 600; text-align: right; word-break: break-word; }
     .res-geo { color: var(--cyan); font-weight: 700; }
+    .res-pc { color: var(--matrix-bright); font-weight: 700; }
+
+    .res-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(26, 61, 39, 0.7);
+    }
+
+    .res-links a {
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .res-links a:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      color: #e2fffb;
+    }
 
     .iss-panel { border-color: rgba(192, 132, 252, 0.42); }
     .iss-panel h2 { color: var(--purple); }
@@ -356,6 +388,8 @@
       border-radius: 7px;
       overflow: hidden;
       position: relative;
+      display: flex;
+      flex-direction: column;
     }
 
     .canvas-subhead {
@@ -369,17 +403,17 @@
       font-family: var(--mono);
       font-size: 0.69rem;
       color: var(--text-soft);
-      white-space: nowrap;
-      overflow: hidden;
+      flex-wrap: wrap;
     }
 
-    .canvas-subhead span:first-child {
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .radar-scale-group {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
     }
 
     canvas { display: block; width: 100%; }
-    #rfCanvas { cursor: crosshair; }
+    #rfCanvas, #polarCanvas { cursor: crosshair; }
 
     .rf-metrics-grid {
       display: grid;
@@ -665,7 +699,7 @@
           <h1>MB7IYW</h1>
           <span id="modeBadge" class="badge ok">VHF SIMPLEX</span>
           <span id="solarBadge" class="badge">SFI -- · Kp --</span>
-          <span class="badge">v13.0.0</span>
+          <span class="badge">v14.0.0</span>
         </div>
         <div class="specs">
           <span>145.33750 MHz</span>
@@ -690,10 +724,10 @@
     <div class="grid-top">
       <section class="panel">
         <div class="panel-head">
-          <h2 id="lookupTitle">Wyszukiwarka trasy i bilansu RF (znak, miasto, lokator)</h2>
+          <h2 id="lookupTitle">Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy UK, miasto, lokator)</h2>
         </div>
         <form id="lookupForm" class="search-form">
-          <input id="lookupInput" type="text" maxlength="36" placeholder="" autocomplete="off">
+          <input id="lookupInput" type="text" maxlength="40" placeholder="" autocomplete="off">
           <button id="lookupBtn" type="submit">Trasa + Fresnel</button>
           <button id="clearMapBtn" type="button">Reset</button>
         </form>
@@ -744,7 +778,7 @@
     <section class="panel">
       <div class="panel-head">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h2 id="rfTitle">Profil terenu RF (Hata + Deygout P.526), strefa Fresnela i radar 360°</h2>
+          <h2 id="rfTitle">Profil terenu RF (Hata + Deygout P.526), strefa Fresnela i skalowalny radar 360°</h2>
           <span id="demSourceBadge" class="badge cyan">DEM: AWS TERRARIUM</span>
         </div>
         <div class="toolbar">
@@ -817,15 +851,21 @@
             <span id="fresnelSubLbl">Przekrój terenu i 1. strefa Fresnela (najedź myszą, aby wskazać punkt na mapie)</span>
             <span id="fresnelHoverHud" style="color:var(--amber);">--</span>
           </div>
-          <canvas id="rfCanvas" style="height: 270px;"></canvas>
+          <canvas id="rfCanvas" style="height: 295px;"></canvas>
         </div>
 
         <div class="canvas-wrap">
           <div class="canvas-subhead">
-            <span id="polarSubLbl">Radar 360° IO93 (54 km)</span>
+            <span id="polarSubLbl">Radar 360° IO93</span>
+            <div class="radar-scale-group">
+              <button type="button" class="mini-btn active" data-rscale="auto" id="rScaleAuto">Auto</button>
+              <button type="button" class="mini-btn" data-rscale="15">15km</button>
+              <button type="button" class="mini-btn" data-rscale="30">30km</button>
+              <button type="button" class="mini-btn" data-rscale="54">54km</button>
+            </div>
             <span id="polarStatBadge" style="color:var(--cyan);">--</span>
           </div>
-          <canvas id="polarCanvas" style="height: 270px;"></canvas>
+          <canvas id="polarCanvas" style="height: 295px;"></canvas>
         </div>
       </div>
 
@@ -1049,32 +1089,32 @@
 
     const LOCAL_STATIONS = {
       MB7IYW: {
-        call: 'MB7IYW', lat: 53.6000, lon: -1.4000, grid: 'IO93', freq: 145.3375,
+        call: 'MB7IYW', lat: 53.6000, lon: -1.4000, grid: 'IO93', freq: 145.3375, cq: 14, itu: 27, isCall: true,
         pl: 'Bramka FM261 (M7OYW) · Grimethorpe, South Yorkshire · 145.3375 MHz · CTCSS 110.9 Hz',
         en: 'FM261 Gateway (M7OYW) · Grimethorpe, South Yorkshire · 145.3375 MHz · CTCSS 110.9 Hz'
       },
       M7OYW: {
-        call: 'M7OYW', lat: 53.6000, lon: -1.4000, grid: 'IO93', freq: 145.3375,
-        pl: 'Piotr (operator MB7IYW) · Grimethorpe, South Yorkshire',
-        en: 'Pete (MB7IYW operator) · Grimethorpe, South Yorkshire'
+        call: 'M7OYW', lat: 53.6000, lon: -1.4000, grid: 'IO93', freq: 145.3375, cq: 14, itu: 27, isCall: true,
+        pl: 'Piotr (operator MB7IYW, Foundation UK) · Grimethorpe, South Yorkshire',
+        en: 'Pete (MB7IYW operator, UK Foundation) · Grimethorpe, South Yorkshire'
       },
       G0MMM: {
-        call: 'G0MMM', lat: 53.5625, lon: -1.1250, grid: 'IO93kn', freq: 145.3375,
-        pl: 'Marian · Doncaster, South Yorkshire',
-        en: 'Marian · Doncaster, South Yorkshire'
+        call: 'G0MMM', lat: 53.5625, lon: -1.1250, grid: 'IO93kn', freq: 145.3375, cq: 14, itu: 27, isCall: true,
+        pl: 'Marian (Full UK) · Doncaster, South Yorkshire',
+        en: 'Marian (UK Full) · Doncaster, South Yorkshire'
       },
       MB7IMM: {
-        call: 'MB7IMM', lat: 53.5625, lon: -1.1250, grid: 'IO93kn', freq: 145.3375,
+        call: 'MB7IMM', lat: 53.5625, lon: -1.1250, grid: 'IO93kn', freq: 145.3375, cq: 14, itu: 27, isCall: true,
         pl: 'Bramka Mariana (G0MMM) · Doncaster, South Yorkshire',
         en: 'Marian (G0MMM) Gateway · Doncaster, South Yorkshire'
       },
       GB3HF: {
-        call: 'GB3HF', lat: 53.5228, lon: -1.1285, grid: 'IO93km', freq: 145.7000,
+        call: 'GB3HF', lat: 53.5228, lon: -1.1285, grid: 'IO93km', freq: 145.7000, cq: 14, itu: 27, isCall: true,
         pl: 'Przemiennik Doncaster (G0MMM) · South Yorkshire',
         en: 'Doncaster Repeater (G0MMM) · South Yorkshire'
       },
       'EMLEY MOOR': {
-        call: 'EMLEY MOOR', lat: 53.6122, lon: -1.6644, grid: 'IO93do', freq: 145.3375,
+        call: 'EMLEY MOOR', lat: 53.6122, lon: -1.6644, grid: 'IO93do', freq: 145.3375, cq: 14, itu: 27, isCall: false,
         pl: 'Maszt 330 m · West Yorkshire (punkt referencyjny)',
         en: '330 m mast · West Yorkshire (reference point)'
       }
@@ -1095,77 +1135,82 @@
       '*': [941, 1209], '0': [941, 1336], '#': [941, 1477], 'D': [941, 1633]
     };
 
+    // [prefix, lat, lon, descPl, descEn, cqZone, ituZone]
     const ITU_PREFIXES = [
-      ['SP1', 53.43, 14.55, 'Polska (SP1 Zachodniopomorskie)', 'Poland (SP1 West Pomerania)'],
-      ['SQ1', 53.43, 14.55, 'Polska (SQ1 Zachodniopomorskie)', 'Poland (SQ1 West Pomerania)'],
-      ['SP2', 54.35, 18.65, 'Polska (SP2 Pomorze / Kujawy)', 'Poland (SP2 Pomerania / Kuyavia)'],
-      ['SQ2', 54.35, 18.65, 'Polska (SQ2 Pomorze / Kujawy)', 'Poland (SQ2 Pomerania / Kuyavia)'],
-      ['SP3', 52.41, 16.93, 'Polska (SP3 Wielkopolska)', 'Poland (SP3 Greater Poland)'],
-      ['SQ3', 52.41, 16.93, 'Polska (SQ3 Wielkopolska)', 'Poland (SQ3 Greater Poland)'],
-      ['SP4', 53.78, 20.48, 'Polska (SP4 Warmia / Podlasie)', 'Poland (SP4 Warmia / Podlaskie)'],
-      ['SQ4', 53.78, 20.48, 'Polska (SQ4 Warmia / Podlasie)', 'Poland (SQ4 Warmia / Podlaskie)'],
-      ['SP5', 52.23, 21.01, 'Polska (SP5 Mazowsze)', 'Poland (SP5 Masovia)'],
-      ['SQ5', 52.23, 21.01, 'Polska (SQ5 Mazowsze)', 'Poland (SQ5 Masovia)'],
-      ['SP6', 51.11, 17.03, 'Polska (SP6 Dolny Śląsk)', 'Poland (SP6 Lower Silesia)'],
-      ['SQ6', 51.11, 17.03, 'Polska (SQ6 Dolny Śląsk)', 'Poland (SQ6 Lower Silesia)'],
-      ['SP7', 51.76, 19.46, 'Polska (SP7 Łódzkie)', 'Poland (SP7 Central Poland)'],
-      ['SQ7', 51.76, 19.46, 'Polska (SQ7 Łódzkie)', 'Poland (SQ7 Central Poland)'],
-      ['SP8', 51.25, 22.57, 'Polska (SP8 Lubelskie / Podkarpacie)', 'Poland (SP8 South-East)'],
-      ['SQ8', 51.25, 22.57, 'Polska (SQ8 Lubelskie / Podkarpacie)', 'Poland (SQ8 South-East)'],
-      ['SP9', 50.06, 19.94, 'Polska (SP9 Małopolska / Śląsk)', 'Poland (SP9 Lesser Poland / Silesia)'],
-      ['SQ9', 50.06, 19.94, 'Polska (SQ9 Małopolska / Śląsk)', 'Poland (SQ9 Lesser Poland / Silesia)'],
-      ['SP', 52.10, 19.40, 'Polska (SP)', 'Poland (SP)'], ['SQ', 52.10, 19.40, 'Polska (SQ)', 'Poland (SQ)'],
-      ['SO', 52.10, 19.40, 'Polska (SO)', 'Poland (SO)'], ['SN', 52.10, 19.40, 'Polska (SN)', 'Poland (SN)'],
-      ['HF', 52.10, 19.40, 'Polska (HF)', 'Poland (HF)'], ['3Z', 52.10, 19.40, 'Polska (3Z)', 'Poland (3Z)'],
-      ['MB7', 52.95, -1.50, 'Wielka Brytania (Bramka MB7)', 'United Kingdom (MB7 Gateway)'],
-      ['GB', 52.95, -1.50, 'Wielka Brytania (Stacja GB)', 'United Kingdom (GB Station)'],
-      ['GM', 56.49, -4.20, 'Szkocja (GM)', 'Scotland (GM)'], ['MM', 56.49, -4.20, 'Szkocja (MM)', 'Scotland (MM)'], ['2M', 56.49, -4.20, 'Szkocja (2M)', 'Scotland (2M)'],
-      ['GW', 52.13, -3.78, 'Walia (GW)', 'Wales (GW)'], ['MW', 52.13, -3.78, 'Walia (MW)', 'Wales (MW)'], ['2W', 52.13, -3.78, 'Walia (2W)', 'Wales (2W)'],
-      ['GI', 54.60, -5.93, 'Irlandia Północna (GI)', 'Northern Ireland (GI)'], ['MI', 54.60, -5.93, 'Irlandia Północna (MI)', 'Northern Ireland (MI)'],
-      ['GD', 54.23, -4.55, 'Wyspa Man (GD)', 'Isle of Man (GD)'], ['GJ', 49.21, -2.13, 'Jersey (GJ)', 'Jersey (GJ)'], ['GU', 49.46, -2.58, 'Guernsey (GU)', 'Guernsey (GU)'],
-      ['2E', 52.70, -1.45, 'Anglia (2E)', 'England (2E)'], ['M7', 52.80, -1.45, 'Anglia Foundation (M7)', 'England Foundation (M7)'],
-      ['M6', 52.80, -1.45, 'Anglia Foundation (M6)', 'England Foundation (M6)'], ['M3', 52.80, -1.45, 'Anglia Foundation (M3)', 'England Foundation (M3)'],
-      ['M0', 52.80, -1.45, 'Anglia Full (M0)', 'England Full (M0)'], ['M1', 52.80, -1.45, 'Anglia (M1)', 'England (M1)'],
-      ['M', 52.80, -1.45, 'Wielka Brytania (M)', 'United Kingdom (M)'], ['G', 52.80, -1.45, 'Anglia (G)', 'England (G)'],
-      ['EI', 53.35, -6.26, 'Irlandia (EI)', 'Ireland (EI)'],
-      ['DL', 51.16, 10.45, 'Niemcy (DL)', 'Germany (DL)'], ['DO', 51.16, 10.45, 'Niemcy (DO)', 'Germany (DO)'], ['DF', 51.16, 10.45, 'Niemcy (DF)', 'Germany (DF)'],
-      ['PA', 52.13, 5.29, 'Holandia (PA)', 'Netherlands (PA)'], ['PD', 52.13, 5.29, 'Holandia (PD)', 'Netherlands (PD)'],
-      ['ON', 50.85, 4.35, 'Belgia (ON)', 'Belgium (ON)'], ['OK', 49.82, 15.47, 'Czechy (OK)', 'Czechia (OK)'],
-      ['OM', 48.67, 19.70, 'Słowacja (OM)', 'Slovakia (OM)'], ['OE', 47.52, 14.55, 'Austria (OE)', 'Austria (OE)'],
-      ['HB9', 46.82, 8.23, 'Szwajcaria (HB9)', 'Switzerland (HB9)'], ['LA', 60.47, 8.47, 'Norwegia (LA)', 'Norway (LA)'],
-      ['SM', 59.33, 18.07, 'Szwecja (SM)', 'Sweden (SM)'], ['OH', 61.92, 25.75, 'Finlandia (OH)', 'Finland (OH)'],
-      ['OZ', 56.26, 9.50, 'Dania (OZ)', 'Denmark (OZ)'], ['EA', 40.42, -3.70, 'Hiszpania (EA)', 'Spain (EA)'],
-      ['CT', 39.40, -8.22, 'Portugalia (CT)', 'Portugal (CT)'], ['F', 46.60, 2.21, 'Francja (F)', 'France (F)'],
-      ['I', 42.50, 12.57, 'Włochy (I)', 'Italy (I)'], ['HA', 47.16, 19.50, 'Węgry (HA)', 'Hungary (HA)'],
-      ['YO', 45.94, 24.97, 'Rumunia (YO)', 'Romania (YO)'], ['UR', 49.00, 31.17, 'Ukraina (UR)', 'Ukraine (UR)'],
-      ['W9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)'],
-      ['K9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)'],
-      ['N9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)'],
-      ['W1', 42.36, -71.06, 'USA Okręg 1 (Nowa Anglia)', 'USA Call Area 1 (New England)'],
-      ['W2', 40.71, -74.01, 'USA Okręg 2 (Nowy Jork)', 'USA Call Area 2 (NY / NJ)'],
-      ['W4', 33.75, -84.39, 'USA Okręg 4 (Południowy Wschód)', 'USA Call Area 4 (Southeast)'],
-      ['W6', 34.05, -118.24, 'USA Okręg 6 (Kalifornia)', 'USA Call Area 6 (California)'],
-      ['W', 39.83, -98.58, 'USA (W)', 'USA (W)'], ['K', 39.83, -98.58, 'USA (K)', 'USA (K)'], ['N', 39.83, -98.58, 'USA (N)', 'USA (N)'],
-      ['VE', 45.42, -75.70, 'Kanada (VE)', 'Canada (VE)'], ['VA', 45.42, -75.70, 'Kanada (VA)', 'Canada (VA)'],
-      ['VK', -33.87, 151.21, 'Australia (VK)', 'Australia (VK)'], ['JA', 35.68, 139.69, 'Japonia (JA)', 'Japan (JA)']
+      ['SP1', 53.43, 14.55, 'Polska (SP1 Zachodniopomorskie)', 'Poland (SP1 West Pomerania)', 15, 28],
+      ['SQ1', 53.43, 14.55, 'Polska (SQ1 Zachodniopomorskie)', 'Poland (SQ1 West Pomerania)', 15, 28],
+      ['SP2', 54.35, 18.65, 'Polska (SP2 Pomorze / Kujawy)', 'Poland (SP2 Pomerania / Kuyavia)', 15, 28],
+      ['SQ2', 54.35, 18.65, 'Polska (SQ2 Pomorze / Kujawy)', 'Poland (SQ2 Pomerania / Kuyavia)', 15, 28],
+      ['SP3', 52.41, 16.93, 'Polska (SP3 Wielkopolska)', 'Poland (SP3 Greater Poland)', 15, 28],
+      ['SQ3', 52.41, 16.93, 'Polska (SQ3 Wielkopolska)', 'Poland (SQ3 Greater Poland)', 15, 28],
+      ['SP4', 53.78, 20.48, 'Polska (SP4 Warmia / Podlasie)', 'Poland (SP4 Warmia / Podlaskie)', 15, 28],
+      ['SQ4', 53.78, 20.48, 'Polska (SQ4 Warmia / Podlasie)', 'Poland (SQ4 Warmia / Podlaskie)', 15, 28],
+      ['SP5', 52.23, 21.01, 'Polska (SP5 Mazowsze)', 'Poland (SP5 Masovia)', 15, 28],
+      ['SQ5', 52.23, 21.01, 'Polska (SQ5 Mazowsze)', 'Poland (SQ5 Masovia)', 15, 28],
+      ['SP6', 51.11, 17.03, 'Polska (SP6 Dolny Śląsk)', 'Poland (SP6 Lower Silesia)', 15, 28],
+      ['SQ6', 51.11, 17.03, 'Polska (SQ6 Dolny Śląsk)', 'Poland (SQ6 Lower Silesia)', 15, 28],
+      ['SP7', 51.76, 19.46, 'Polska (SP7 Łódzkie)', 'Poland (SP7 Central Poland)', 15, 28],
+      ['SQ7', 51.76, 19.46, 'Polska (SQ7 Łódzkie)', 'Poland (SQ7 Central Poland)', 15, 28],
+      ['SP8', 51.25, 22.57, 'Polska (SP8 Lubelskie / Podkarpacie)', 'Poland (SP8 South-East)', 15, 28],
+      ['SQ8', 51.25, 22.57, 'Polska (SQ8 Lubelskie / Podkarpacie)', 'Poland (SQ8 South-East)', 15, 28],
+      ['SP9', 50.06, 19.94, 'Polska (SP9 Małopolska / Śląsk)', 'Poland (SP9 Lesser Poland / Silesia)', 15, 28],
+      ['SQ9', 50.06, 19.94, 'Polska (SQ9 Małopolska / Śląsk)', 'Poland (SQ9 Lesser Poland / Silesia)', 15, 28],
+      ['SP', 52.10, 19.40, 'Polska (SP)', 'Poland (SP)', 15, 28], ['SQ', 52.10, 19.40, 'Polska (SQ)', 'Poland (SQ)', 15, 28],
+      ['SO', 52.10, 19.40, 'Polska (SO)', 'Poland (SO)', 15, 28], ['SN', 52.10, 19.40, 'Polska (SN)', 'Poland (SN)', 15, 28],
+      ['HF', 52.10, 19.40, 'Polska (HF)', 'Poland (HF)', 15, 28], ['3Z', 52.10, 19.40, 'Polska (3Z)', 'Poland (3Z)', 15, 28],
+      ['MB7', 52.95, -1.50, 'Wielka Brytania (Bramka MB7)', 'United Kingdom (MB7 Gateway)', 14, 27],
+      ['GB', 52.95, -1.50, 'Wielka Brytania (Stacja GB)', 'United Kingdom (GB Station)', 14, 27],
+      ['GM', 56.49, -4.20, 'Szkocja (GM)', 'Scotland (GM)', 14, 27], ['MM', 56.49, -4.20, 'Szkocja (MM)', 'Scotland (MM)', 14, 27], ['2M', 56.49, -4.20, 'Szkocja (2M)', 'Scotland (2M)', 14, 27],
+      ['GW', 52.13, -3.78, 'Walia (GW)', 'Wales (GW)', 14, 27], ['MW', 52.13, -3.78, 'Walia (MW)', 'Wales (MW)', 14, 27], ['2W', 52.13, -3.78, 'Walia (2W)', 'Wales (2W)', 14, 27],
+      ['GI', 54.60, -5.93, 'Irlandia Północna (GI)', 'Northern Ireland (GI)', 14, 27], ['MI', 54.60, -5.93, 'Irlandia Północna (MI)', 'Northern Ireland (MI)', 14, 27],
+      ['GD', 54.23, -4.55, 'Wyspa Man (GD)', 'Isle of Man (GD)', 14, 27], ['GJ', 49.21, -2.13, 'Jersey (GJ)', 'Jersey (GJ)', 14, 27], ['GU', 49.46, -2.58, 'Guernsey (GU)', 'Guernsey (GU)', 14, 27],
+      ['2E', 52.70, -1.45, 'Anglia (Intermediate 2E)', 'England (Intermediate 2E)', 14, 27],
+      ['M7', 52.80, -1.45, 'Anglia (Foundation M7)', 'England (Foundation M7)', 14, 27],
+      ['M6', 52.80, -1.45, 'Anglia (Foundation M6)', 'England (Foundation M6)', 14, 27],
+      ['M3', 52.80, -1.45, 'Anglia (Foundation M3)', 'England (Foundation M3)', 14, 27],
+      ['M0', 52.80, -1.45, 'Anglia (Full M0)', 'England (Full M0)', 14, 27],
+      ['M1', 52.80, -1.45, 'Anglia (Full M1)', 'England (Full M1)', 14, 27],
+      ['M', 52.80, -1.45, 'Wielka Brytania (M)', 'United Kingdom (M)', 14, 27],
+      ['G', 52.80, -1.45, 'Anglia (Full G)', 'England (Full G)', 14, 27],
+      ['EI', 53.35, -6.26, 'Irlandia (EI)', 'Ireland (EI)', 14, 27],
+      ['DL', 51.16, 10.45, 'Niemcy (DL)', 'Germany (DL)', 14, 28], ['DO', 51.16, 10.45, 'Niemcy (DO)', 'Germany (DO)', 14, 28], ['DF', 51.16, 10.45, 'Niemcy (DF)', 'Germany (DF)', 14, 28],
+      ['PA', 52.13, 5.29, 'Holandia (PA)', 'Netherlands (PA)', 14, 27], ['PD', 52.13, 5.29, 'Holandia (PD)', 'Netherlands (PD)', 14, 27],
+      ['ON', 50.85, 4.35, 'Belgia (ON)', 'Belgium (ON)', 14, 27], ['OK', 49.82, 15.47, 'Czechy (OK)', 'Czechia (OK)', 15, 28],
+      ['OM', 48.67, 19.70, 'Słowacja (OM)', 'Slovakia (OM)', 15, 28], ['OE', 47.52, 14.55, 'Austria (OE)', 'Austria (OE)', 15, 28],
+      ['HB9', 46.82, 8.23, 'Szwajcaria (HB9)', 'Switzerland (HB9)', 14, 28], ['LA', 60.47, 8.47, 'Norwegia (LA)', 'Norway (LA)', 14, 18],
+      ['SM', 59.33, 18.07, 'Szwecja (SM)', 'Sweden (SM)', 14, 18], ['OH', 61.92, 25.75, 'Finlandia (OH)', 'Finland (OH)', 15, 18],
+      ['OZ', 56.26, 9.50, 'Dania (OZ)', 'Denmark (OZ)', 14, 18], ['EA', 40.42, -3.70, 'Hiszpania (EA)', 'Spain (EA)', 14, 37],
+      ['CT', 39.40, -8.22, 'Portugalia (CT)', 'Portugal (CT)', 14, 37], ['F', 46.60, 2.21, 'Francja (F)', 'France (F)', 14, 27],
+      ['I', 42.50, 12.57, 'Włochy (I)', 'Italy (I)', 15, 28], ['HA', 47.16, 19.50, 'Węgry (HA)', 'Hungary (HA)', 15, 28],
+      ['YO', 45.94, 24.97, 'Rumunia (YO)', 'Romania (YO)', 20, 28], ['UR', 49.00, 31.17, 'Ukraina (UR)', 'Ukraine (UR)', 16, 29],
+      ['W9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)', 4, 8],
+      ['K9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)', 4, 8],
+      ['N9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)', 4, 8],
+      ['W1', 42.36, -71.06, 'USA Okręg 1 (Nowa Anglia)', 'USA Call Area 1 (New England)', 5, 8],
+      ['W2', 40.71, -74.01, 'USA Okręg 2 (Nowy Jork)', 'USA Call Area 2 (NY / NJ)', 5, 8],
+      ['W4', 33.75, -84.39, 'USA Okręg 4 (Południowy Wschód)', 'USA Call Area 4 (Southeast)', 5, 8],
+      ['W6', 34.05, -118.24, 'USA Okręg 6 (Kalifornia)', 'USA Call Area 6 (California)', 3, 6],
+      ['W', 39.83, -98.58, 'USA (W)', 'USA (W)', 4, 7], ['K', 39.83, -98.58, 'USA (K)', 'USA (K)', 4, 7], ['N', 39.83, -98.58, 'USA (N)', 'USA (N)', 4, 7],
+      ['VE', 45.42, -75.70, 'Kanada (VE)', 'Canada (VE)', 4, 4], ['VA', 45.42, -75.70, 'Kanada (VA)', 'Canada (VA)', 4, 4],
+      ['VK', -33.87, 151.21, 'Australia (VK)', 'Australia (VK)', 30, 59], ['JA', 35.68, 139.69, 'Japonia (JA)', 'Japan (JA)', 25, 45]
     ].sort((a, b) => b[0].length - a[0].length);
 
     const I18N = {
       pl: {
-        title: 'MB7IYW | Centrum operatora VHF v13.0',
+        title: 'MB7IYW | Centrum operatora VHF v14.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'SIEĆ: FM261',
         lnkGwRef: 'Mapa FM-261',
-        lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, miasto, lokator)',
-        placeholder: 'np. MB7IMM, GB3HF, G0MMM, SP6KCN, M7ABC LEEDS',
+        lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy UK, miasto, lokator)',
+        placeholder: 'np. MB7IMM, S72 7AA, DN1 1AA, G0MMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Trasa + Fresnel', btnReset: 'Reset',
         chips: [
-          ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF (Doncaster)'], ['G0MMM', 'G0MMM'],
-          ['EMLEY MOOR', 'Emley Moor'], ['SP6KCN', 'SP6 Dolny Śląsk'], ['W9DX', 'Chicago (W9)'], ['EDINBURGH', 'Edynburg']
+          ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF'], ['G0MMM', 'G0MMM'],
+          ['EMLEY MOOR', 'Emley Moor'], ['S72', 'Kod S72'], ['DN1 1AA', 'DN1 1AA'], ['SP6KCN', 'SP6'], ['W9DX', 'Chicago (W9)']
         ],
-        hint: 'Wpisz dowolny znak (także z miastem po spacji, np. M7XYZ YORK), lokator lub miasto albo kliknij mapę. Profil terenu, Fresnel i model Hata przeliczą się automatycznie.',
-        searching: 'Wyznaczanie trasy i pobieranie wysokości terenu (AWS Terrarium)...',
-        notFound: 'Nie rozpoznano celu. Wpisz znak z miastem po spacji (np. M7ABC LEEDS) lub lokator (np. JO81).',
+        hint: 'Wpisz znak (także z miastem lub kodem po spacji), kod pocztowy UK (np. S72 7AA, DN1), lokator (IO93kn) lub miasto albo kliknij mapę. System łączy dane z wielu baz (Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud, DEM).',
+        searching: 'Łączenie danych z baz (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
+        notFound: 'Nie rozpoznano celu. Wpisz kod pocztowy UK (np. S72 7AA), znak z miastem (np. M7ABC LEEDS) lub lokator (np. JO81).',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
         issCenter: 'Pokaż na mapie',
         issOverLbl: 'Aktualnie nad:',
@@ -1181,7 +1226,7 @@
           ['Pakiet APRS:', '145.825 MHz FM (1200 bd)'],
           ['Obraz SSTV:', '145.800 MHz FM (PD120)']
         ],
-        rfTitle: 'Profil terenu RF (Hata + Deygout P.526), strefa Fresnela i radar 360°',
+        rfTitle: 'Profil terenu RF (Hata + Deygout P.526), strefa Fresnela i skalowalny radar 360°',
         demOk: 'DEM: AWS TERRARIUM', demLoading: 'DEM: POBIERANIE...', demFallback: 'DEM: KRZYWIZNA ZIEMI',
         lblFreq: 'Pasmo:', lblPwr: 'Moc TX:', lblAnt: 'Antena:', lblCoax: 'Kabel:', lblCoaxLen: 'Dł. (m):',
         lblEnv: 'Teren:', lblRxMode: 'Próg RX:', lblTxH: 'IO93 (m):', lblRxH: 'Cel (m):',
@@ -1189,16 +1234,17 @@
         optEnvRural: 'Wiejski / Otwarty', optEnvSub: 'Podmiejski (Yorkshire)', optEnvUrb: 'Miejski',
         optRxBase: 'Baza / Bramka (-114 dBm)', optRxMob: 'Mobil (-108 dBm)', optRxHt: 'Ręczniak HT (-102 dBm)',
         fresnelSubLbl: 'Przekrój terenu i 1. strefa Fresnela (najedź myszą, aby wskazać punkt na mapie)',
-        polarSubLbl: 'Radar 360° IO93 (54 km)',
+        polarSubLbl: 'Radar 360° IO93',
         polarScanning: 'Skan 360°...',
         polarAvg: 'Śr. ', polarMax: ' · Maks. ',
+        polarHoverSolid: 'Pewne: ', polarHoverEdge: ' · Granica: ',
         hoverPrefix: 'Punkt: ', hoverTerr: 'Teren: ', hoverClr: 'Prześwit: ',
         mLblTarget: 'Cel i dystans', mLblElev: 'Wysokość n.p.m. (TX / RX)', mLblClr: 'Prześwit / strefa F1',
         mLblDiff: 'Straty terenu (Hata + P.526)', mLblFeeder: 'Tor antenowy / EIRP', mLblRx: 'Szacowany sygnał RX',
         smeterTitle: 'Estymacja S-metra (IARU Region 1 VHF: S9 = -93 dBm · model naziemny Hata + Deygout P.526)',
         peakLbl: 'Szczyt trasy:', marginLbl: 'Zapas nad progiem:',
         atAntLbl: 'na antenie', coaxLossLbl: 'Tor:',
-        rfEmpty: 'Kliknij dowolny punkt na mapie lub wpisz znak, aby wyrysować profil terenu i strefę Fresnela',
+        rfEmpty: 'Kliknij dowolny punkt na mapie lub wpisz znak/kod pocztowy, aby wyrysować profil terenu',
         verdictReady: 'GOTOWY', verdictLoading: 'LICZENIE TERENU...',
         verdictSolid: 'PEWNA ŁĄCZNOŚĆ (+10 dB)', verdictMarginal: 'NA GRANICY SQUELCHA',
         verdictNoLink: 'BRAK ŁĄCZNOŚCI / ZASŁONIĘTY', verdictDx: 'TRASA DX / POZA ZASIĘGIEM FM',
@@ -1222,30 +1268,36 @@
         auroraYes: 'AURORA: MOŻLIWA (N)', auroraWatch: 'AURORA: PODWYŻSZONE Kp', auroraNo: 'AURORA: SPOKÓJ',
         bands: ['2m Zorza', '6m / 4m', '10m - 15m', '20m - 40m'],
         bandOpen: 'OTWARTE', bandGood: 'DOBRE', bandFair: 'ŚREDNIE', bandPoor: 'SŁABE', bandClosed: 'ZAMKNIĘTE',
-        lblCall: 'Cel / stacja', lblSource: 'Źródło', lblDetails: 'Dane / QTH', lblGrid: 'Lokator', lblGeo: 'Dystans i azymut od IO93',
+        lblCall: 'Cel / stacja', lblSources: 'Źródła danych', lblDetails: 'Operator / QTH',
+        lblLicense: 'Licencja / DMR ID', lblPostcode: 'Kod pocztowy UK / obszar',
+        lblGrids: 'Lokator · OS Grid · WAB', lblGeo: 'Trasa od IO93 (SP / LP)',
+        lblCoords: 'Współrzędne / strefy',
         localGrid: 'Lokalnie (punkt IO93)',
-        srcLocal: 'Rejestr lokalny Yorkshire', srcMap: 'Punkt na mapie', srcGrid: 'Lokator Maidenhead',
-        srcCallGrid: 'Znak + lokator', srcCallGeo: 'Znak + geokodowanie',
-        srcHamDb: 'Baza HamDB', srcCallook: 'Baza Callook (USA FCC)', srcItu: 'Prefiks ITU (okręg)', srcGeo: 'OpenStreetMap Nominatim',
-        ituHint: ' (dopisz miasto po spacji dla dokładnego QTH)', approx: ' (przybl.)',
+        srcLocal: 'Rejestr Yorkshire', srcMap: 'Kliknięcie mapy', srcRadar: 'Kliknięcie radaru 360°',
+        srcPostcode: 'Postcodes.io (UK)', srcOutcode: 'Postcodes.io (sektor)', srcGrid: 'Maidenhead',
+        srcCallGrid: 'Znak + lokator', srcCallPc: 'Znak + kod UK', srcCallGeo: 'Znak + OSM',
+        srcHamDb: 'HamDB', srcCallook: 'Callook FCC', srcRadioId: 'RadioID DMR', srcItu: 'Prefiks ITU',
+        srcOsm: 'OSM Nominatim', srcBdc: 'BigDataCloud',
+        ituHint: ' (dopisz miasto lub kod UK po spacji dla dokładnego QTH)', approx: ' (przybl.)',
+        outcodePrefix: 'Sektor pocztowy UK',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero zapytań do s1.d4a.uk',
-        footRight: 'Źródła: OpenStreetMap, RainViewer, Windy ECMWF, AWS Terrain Tiles (Terrarium), BigDataCloud, HamDB, Callook, NOAA SWPC, WhereTheISS.at'
+        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
       },
       en: {
-        title: 'MB7IYW | VHF Operator Hub v13.0',
+        title: 'MB7IYW | VHF Operator Hub v14.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'NET: FM261',
         lnkGwRef: 'FM-261 Map',
-        lookupTitle: 'Route & RF Link Finder (callsign, town, grid)',
-        placeholder: 'e.g. MB7IMM, GB3HF, G0MMM, SP6KCN, M7ABC LEEDS',
+        lookupTitle: 'Route & RF Link Finder (callsign, UK postcode, town, grid)',
+        placeholder: 'e.g. MB7IMM, S72 7AA, DN1 1AA, G0MMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Route + Fresnel', btnReset: 'Reset',
         chips: [
-          ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF (Doncaster)'], ['G0MMM', 'G0MMM'],
-          ['EMLEY MOOR', 'Emley Moor'], ['SP6KCN', 'SP6 Lower Silesia'], ['W9DX', 'Chicago (W9)'], ['EDINBURGH', 'Edinburgh']
+          ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF'], ['G0MMM', 'G0MMM'],
+          ['EMLEY MOOR', 'Emley Moor'], ['S72', 'Postcode S72'], ['DN1 1AA', 'DN1 1AA'], ['SP6KCN', 'SP6'], ['W9DX', 'Chicago (W9)']
         ],
-        hint: 'Enter any callsign (or callsign + town, e.g. M7XYZ YORK), grid or town, or click the map. Terrain profile, Fresnel and Hata link budget update automatically.',
-        searching: 'Computing route and decoding terrain elevation (AWS Terrarium)...',
-        notFound: 'Target not recognized. Try callsign + town (e.g. M7ABC LEEDS) or grid square (e.g. JO81).',
+        hint: 'Enter a callsign (or callsign + town/postcode), UK postcode (e.g. S72 7AA, DN1), Maidenhead grid or town, or click the map. Multi-source fusion combines Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud & DEM.',
+        searching: 'Querying multi-source databases (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
+        notFound: 'Target not recognized. Try a UK postcode (e.g. S72 7AA), callsign + town (e.g. M7ABC LEEDS) or grid square (e.g. JO81).',
         issPanelTitle: 'International Space Station (ARISS Live)',
         issCenter: 'Center map',
         issOverLbl: 'Currently over:',
@@ -1261,7 +1313,7 @@
           ['APRS Packet:', '145.825 MHz FM (1200 bd)'],
           ['SSTV Events:', '145.800 MHz FM (PD120)']
         ],
-        rfTitle: 'RF Terrain Profile (Hata + Deygout P.526), Fresnel Zone & 360° Radar',
+        rfTitle: 'RF Terrain Profile (Hata + Deygout P.526), Fresnel Zone & Scalable 360° Radar',
         demOk: 'DEM: AWS TERRARIUM', demLoading: 'DEM: LOADING...', demFallback: 'DEM: EARTH CURVATURE',
         lblFreq: 'Band:', lblPwr: 'TX Power:', lblAnt: 'Antenna:', lblCoax: 'Coax:', lblCoaxLen: 'Len (m):',
         lblEnv: 'Clutter:', lblRxMode: 'RX Thresh:', lblTxH: 'IO93 (m):', lblRxH: 'Target (m):',
@@ -1269,16 +1321,17 @@
         optEnvRural: 'Rural / Open', optEnvSub: 'Suburban (Yorkshire)', optEnvUrb: 'Urban',
         optRxBase: 'Base / Gateway (-114 dBm)', optRxMob: 'Mobile (-108 dBm)', optRxHt: 'HT Handheld (-102 dBm)',
         fresnelSubLbl: 'Terrain profile & 1st Fresnel zone (hover to inspect point live on map)',
-        polarSubLbl: '360° Radar IO93 (54 km)',
+        polarSubLbl: '360° Radar IO93',
         polarScanning: 'Scanning 360°...',
         polarAvg: 'Avg ', polarMax: ' · Max ',
+        polarHoverSolid: 'Solid: ', polarHoverEdge: ' · Edge: ',
         hoverPrefix: 'Pos: ', hoverTerr: 'Terrain: ', hoverClr: 'Clearance: ',
         mLblTarget: 'Target & distance', mLblElev: 'Elevation ASL (TX / RX)', mLblClr: 'Clearance / F1 zone',
         mLblDiff: 'Path loss (Hata + P.526)', mLblFeeder: 'Feeder / EIRP', mLblRx: 'Estimated RX signal',
         smeterTitle: 'S-Meter Estimate (IARU Region 1 VHF: S9 = -93 dBm · Hata ground model + Deygout P.526)',
         peakLbl: 'Path peak:', marginLbl: 'Margin vs thresh:',
         atAntLbl: 'at antenna', coaxLossLbl: 'Feeder:',
-        rfEmpty: 'Click any point on the map or search any callsign to plot terrain profile and Fresnel zone',
+        rfEmpty: 'Click any point on the map or search any callsign/postcode to plot terrain profile',
         verdictReady: 'READY', verdictLoading: 'COMPUTING TERRAIN...',
         verdictSolid: 'SOLID LINK (+10 dB)', verdictMarginal: 'MARGINAL / SQUELCH EDGE',
         verdictNoLink: 'NO LINK / OBSTRUCTED', verdictDx: 'DX PATH / BEYOND FM RANGE',
@@ -1302,14 +1355,20 @@
         auroraYes: 'AURORA: POSSIBLE (N)', auroraWatch: 'AURORA: UNSETTLED Kp', auroraNo: 'AURORA: QUIET',
         bands: ['2m Aurora', '6m / 4m', '10m - 15m', '20m - 40m'],
         bandOpen: 'OPEN', bandGood: 'GOOD', bandFair: 'FAIR', bandPoor: 'POOR', bandClosed: 'CLOSED',
-        lblCall: 'Target / station', lblSource: 'Source', lblDetails: 'Details / QTH', lblGrid: 'Locator', lblGeo: 'Distance & bearing from IO93',
+        lblCall: 'Target / station', lblSources: 'Data sources', lblDetails: 'Operator / QTH',
+        lblLicense: 'License / DMR ID', lblPostcode: 'UK Postcode / area',
+        lblGrids: 'Grid · OS Ref · WAB', lblGeo: 'Path from IO93 (SP / LP)',
+        lblCoords: 'Coords / zones',
         localGrid: 'Local (IO93 point)',
-        srcLocal: 'Local Yorkshire registry', srcMap: 'Map click', srcGrid: 'Maidenhead grid',
-        srcCallGrid: 'Callsign + grid', srcCallGeo: 'Callsign + geocode',
-        srcHamDb: 'HamDB database', srcCallook: 'Callook (US FCC)', srcItu: 'ITU prefix (call area)', srcGeo: 'OpenStreetMap Nominatim',
-        ituHint: ' (add town after space for exact QTH)', approx: ' (approx.)',
+        srcLocal: 'Yorkshire Registry', srcMap: 'Map click', srcRadar: '360° Radar click',
+        srcPostcode: 'Postcodes.io (UK)', srcOutcode: 'Postcodes.io (outcode)', srcGrid: 'Maidenhead',
+        srcCallGrid: 'Callsign + grid', srcCallPc: 'Callsign + UK postcode', srcCallGeo: 'Callsign + OSM',
+        srcHamDb: 'HamDB', srcCallook: 'Callook FCC', srcRadioId: 'RadioID DMR', srcItu: 'ITU Prefix',
+        srcOsm: 'OSM Nominatim', srcBdc: 'BigDataCloud',
+        ituHint: ' (add town or UK postcode after space for exact QTH)', approx: ' (approx.)',
+        outcodePrefix: 'UK Postal District',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero requests to s1.d4a.uk',
-        footRight: 'Sources: OpenStreetMap, RainViewer, Windy ECMWF, AWS Terrain Tiles (Terrarium), BigDataCloud, HamDB, Callook, NOAA SWPC, WhereTheISS.at'
+        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
       }
     };
 
@@ -1338,11 +1397,16 @@
 
     const demTileCache = new Map();
     let rfReqSeq = 0;
+    let enrichSeq = 0;
     let lastRfState = null;
     let rfHoverIdx = -1;
     let lastRfPlotMeta = null;
+
     let polarRawDem = null;
     let lastPolarComputed = null;
+    let polarScaleMode = 'auto';
+    let polarHoverAzIdx = -1;
+    let lastPolarGeom = null;
 
     let lastKpSeries = [];
     let lastSpaceCache = null;
@@ -1358,6 +1422,41 @@
     function degToCompass(deg) {
       const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
       return dirs[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16];
+    }
+
+    async function fetchJson(url, timeoutMs = 4500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function enToOsGrid(easting, northing) {
+      const e = Number(easting), n = Number(northing);
+      if (!Number.isFinite(e) || !Number.isFinite(n) || e < 0 || n < 0) return null;
+      const e100k = Math.floor(e / 100000);
+      const n100k = Math.floor(n / 100000);
+      if (e100k < 0 || e100k > 6 || n100k < 0 || n100k > 12) return null;
+      let l1 = (19 - n100k) - ((19 - n100k) % 5) + Math.floor((e100k + 10) / 5);
+      let l2 = ((19 - n100k) * 5) % 25 + (e100k % 5);
+      if (l1 > 7) l1++;
+      if (l2 > 7) l2++;
+      const letters = String.fromCharCode(65 + l1) + String.fromCharCode(65 + l2);
+      const eRem = Math.floor((e % 100000) / 100);
+      const nRem = Math.floor((n % 100000) / 100);
+      const eWab = Math.floor((e % 100000) / 10000);
+      const nWab = Math.floor((n % 100000) / 10000);
+      return {
+        grid6: letters + ' ' + String(eRem).padStart(3, '0') + ' ' + String(nRem).padStart(3, '0'),
+        wab: letters + String(eWab) + String(nWab)
+      };
     }
 
     function gridToLatLon(raw) {
@@ -1414,15 +1513,18 @@
       const kmExact = EARTH_R_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       const km = Math.round(kmExact * 10) / 10;
       const mi = Math.round(kmExact * 0.621371 * 10) / 10;
+      const lpKm = Math.round(40075 - kmExact);
       const y = Math.sin(dLon) * Math.cos(lat2);
       const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
       const bearing = Math.round((deg(Math.atan2(y, x)) + 360) % 360);
+      const lpBearing = (bearing + 180) % 360;
       const dirs8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
       return {
         local: kmExact < 0.15,
         grid: gridOverride || latLonToGrid(lat, lon),
-        lat, lon, kmExact, km, mi, bearing,
-        compass: dirs8[Math.round(bearing / 45) % 8]
+        lat, lon, kmExact, km, mi, lpKm, bearing, lpBearing,
+        compass: dirs8[Math.round(bearing / 45) % 8],
+        lpCompass: dirs8[Math.round(lpBearing / 45) % 8]
       };
     }
 
@@ -1632,13 +1734,9 @@
         const lUrban = 69.55 + 26.16 * logF - 13.82 * Math.log10(hB) - aHm +
           (44.9 - 6.55 * Math.log10(hB)) * Math.log10(dEff) + 20 * Math.log10(freqMhz / fEff);
 
-        if (env === 'urban') {
-          lGround = lUrban;
-        } else if (env === 'rural') {
-          lGround = lUrban - 4.78 * Math.pow(logF, 2) + 18.33 * logF - 40.94;
-        } else {
-          lGround = lUrban - 2 * Math.pow(Math.log10(fEff / 28), 2) - 5.4;
-        }
+        if (env === 'urban') lGround = lUrban;
+        else if (env === 'rural') lGround = lUrban - 4.78 * Math.pow(logF, 2) + 18.33 * logF - 40.94;
+        else lGround = lUrban - 2 * Math.pow(Math.log10(fEff / 28), 2) - 5.4;
 
         if (d < 1.0) {
           const shortClutter = env === 'rural' ? 4 : (env === 'urban' ? 16 : 10);
@@ -1647,8 +1745,6 @@
       }
 
       lGround = Math.max(fspl + (env === 'rural' ? 3 : 8), lGround);
-
-      // Clean elevated valley LOS relieves part of ground clutter, never below FSPL + local clutter
       if (minFresnelRatio >= 1.0) {
         const relief = env === 'rural' ? 0.45 : (env === 'suburban' ? 0.28 : 0.15);
         const excess = Math.max(0, lGround - fspl);
@@ -1659,7 +1755,7 @@
     }
 
     function drawRfProfile(state, hoverIndex = -1) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 270);
+      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 295);
       ctx.fillStyle = '#040906';
       ctx.fillRect(0, 0, w, h);
 
@@ -1911,6 +2007,10 @@
       if (hoverLayer) hoverLayer.clearLayers();
       document.getElementById('fresnelHoverHud').textContent = '--';
       lastRfState = { label, geo, pts, elevations: res.elevations, demOk: res.ok };
+      if (lastLookupState && lastLookupState.kind === 'result' && res.ok) {
+        lastLookupState.targetElevM = Math.round(res.elevations[res.elevations.length - 1]);
+        renderLookupState();
+      }
       drawRfProfile(lastRfState);
       if (polarRawDem) drawPolarAndCoverage();
     }
@@ -1918,8 +2018,8 @@
     async function initPolarDemScan() {
       document.getElementById('polarStatBadge').textContent = t().polarScanning;
       const azCount = 72;
-      const stepKm = 1.5;
-      const maxSteps = 36;
+      const stepKm = 1.0;
+      const maxSteps = 54;
       const allPts = [[HOME.lat, HOME.lon]];
       const ringCoords = [];
 
@@ -1975,7 +2075,7 @@
           const ground = calcGroundPropagationLoss(cfg.freqMhz, dkKm, cfg.txH, cfg.rxH, cfg.env, deygout.minRatio);
           const rxDbm = cfg.eirpDbm - (ground.baseLossDb + deygout.diffDb + RX_SYSTEM_LOSS_DB);
 
-          if (rxDbm >= solidThresh && deadSolid < 2) {
+          if (rxDbm >= solidThresh && deadSolid < 3) {
             solidKm = dkKm;
             solidPt = rad.pts[k];
             deadSolid = 0;
@@ -1989,7 +2089,7 @@
             deadEdge = 0;
           } else {
             deadEdge += 1;
-            if (deadEdge >= 2) break;
+            if (deadEdge >= 3) break;
           }
         }
 
@@ -2001,90 +2101,109 @@
       return {
         avgKm: Math.round(sumEdge / results.length),
         maxKm: Math.round(maxEdge),
-        maxScaleKm: polarRawDem.stepKm * polarRawDem.maxSteps,
+        maxDataKm: polarRawDem.stepKm * polarRawDem.maxSteps,
         points: results
       };
     }
 
-    function drawPolarAndCoverage() {
-      const { ctx, w, h } = setupCanvas(document.getElementById('polarCanvas'), 270);
+    function pickRadarDisplayScaleKm(maxKm) {
+      if (polarScaleMode !== 'auto') return Number(polarScaleMode) || 54;
+      const needed = Math.max(9, maxKm * 1.18);
+      const stops = [12, 18, 24, 30, 42, 54];
+      return stops.find(s => s >= needed) || 54;
+    }
+
+    function drawPolarAndCoverage(recompute = true) {
+      const { ctx, w, h } = setupCanvas(document.getElementById('polarCanvas'), 295);
       ctx.fillStyle = '#040906';
       ctx.fillRect(0, 0, w, h);
 
       const cx = w / 2, cy = h / 2 + 2;
-      const maxR = Math.min(w, h) * 0.39;
+      const maxR = Math.min(w, h) * 0.41;
+
+      if (recompute || !lastPolarComputed) lastPolarComputed = computePolarCoverage();
+      const scaleKm = lastPolarComputed ? pickRadarDisplayScaleKm(lastPolarComputed.maxKm) : 54;
+      lastPolarGeom = { cx, cy, maxR, scaleKm };
 
       ctx.strokeStyle = 'rgba(26, 61, 39, 0.85)';
       ctx.lineWidth = 1;
-      [0.33, 0.66, 1.0].forEach(frac => {
+      [0.3333, 0.6666, 1.0].forEach(frac => {
         ctx.beginPath(); ctx.arc(cx, cy, maxR * frac, 0, Math.PI * 2); ctx.stroke();
       });
 
-      for (let a = 0; a < 360; a += 45) {
+      for (let a = 0; a < 360; a += 30) {
         const rad = (a - 90) * Math.PI / 180;
+        ctx.strokeStyle = a % 90 === 0 ? 'rgba(40, 97, 61, 0.9)' : 'rgba(26, 61, 39, 0.55)';
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(cx + Math.cos(rad) * maxR, cy + Math.sin(rad) * maxR);
         ctx.stroke();
       }
 
-      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.fillStyle = '#76a988';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('N', cx, cy - maxR - 11);
-      ctx.fillText('S', cx, cy + maxR + 11);
-      ctx.fillText('E', cx + maxR + 11, cy);
-      ctx.fillText('W', cx - maxR - 11, cy);
+      ctx.fillText('N', cx, cy - maxR - 12);
+      ctx.fillText('S', cx, cy + maxR + 12);
+      ctx.fillText('E', cx + maxR + 12, cy);
+      ctx.fillText('W', cx - maxR - 12, cy);
 
       ctx.font = '9px ui-monospace, monospace';
-      ctx.fillStyle = '#4f7a5e';
-      ctx.fillText('18', cx + 11, cy - maxR * 0.33);
-      ctx.fillText('36', cx + 11, cy - maxR * 0.66);
-      ctx.fillText('54km', cx + 14, cy - maxR + 6);
+      ctx.fillStyle = '#5f9473';
+      ctx.textAlign = 'left';
+      ctx.fillText(Math.round(scaleKm / 3) + '', cx + 5, cy - maxR * 0.3333 - 4);
+      ctx.fillText(Math.round((scaleKm * 2) / 3) + '', cx + 5, cy - maxR * 0.6666 - 4);
+      ctx.fillText(scaleKm + 'km', cx + 5, cy - maxR + 8);
 
-      lastPolarComputed = computePolarCoverage();
       if (!lastPolarComputed) return;
 
       const dict = t();
-      document.getElementById('polarStatBadge').textContent =
-        dict.polarAvg + lastPolarComputed.avgKm + ' km' + dict.polarMax + lastPolarComputed.maxKm + ' km';
+      if (polarHoverAzIdx >= 0 && lastPolarComputed.points[polarHoverAzIdx]) {
+        const hp = lastPolarComputed.points[polarHoverAzIdx];
+        document.getElementById('polarStatBadge').textContent =
+          Math.round(hp.brg) + '° ' + degToCompass(hp.brg) + ' · ' + dict.polarHoverSolid + hp.solidKm + 'km' + dict.polarHoverEdge + hp.edgeKm + 'km';
+      } else {
+        document.getElementById('polarStatBadge').textContent =
+          dict.polarAvg + lastPolarComputed.avgKm + ' km' + dict.polarMax + lastPolarComputed.maxKm + ' km';
+      }
 
       // Edge (squelch) polygon
       ctx.beginPath();
       lastPolarComputed.points.forEach((p, idx) => {
         const rad = (p.brg - 90) * Math.PI / 180;
-        const r = (p.edgeKm / lastPolarComputed.maxScaleKm) * maxR;
+        const r = Math.min(1, p.edgeKm / scaleKm) * maxR;
         const x = cx + Math.cos(rad) * r, y = cy + Math.sin(rad) * r;
         if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.closePath();
-      ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
+      ctx.fillStyle = 'rgba(45, 212, 191, 0.17)';
       ctx.fill();
       ctx.strokeStyle = '#2dd4bf';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       // Solid (+10 dB) polygon
       ctx.beginPath();
       lastPolarComputed.points.forEach((p, idx) => {
         const rad = (p.brg - 90) * Math.PI / 180;
-        const r = (p.solidKm / lastPolarComputed.maxScaleKm) * maxR;
+        const r = Math.min(1, p.solidKm / scaleKm) * maxR;
         const x = cx + Math.cos(rad) * r, y = cy + Math.sin(rad) * r;
         if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.closePath();
-      ctx.fillStyle = 'rgba(0, 230, 118, 0.28)';
+      ctx.fillStyle = 'rgba(0, 230, 118, 0.30)';
       ctx.fill();
       ctx.strokeStyle = '#00e676';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.7;
       ctx.stroke();
 
+      // Active target bearing vector
       if (lastRfState && lastRfState.geo) {
         const brgRad = (lastRfState.geo.bearing - 90) * Math.PI / 180;
-        const dFrac = Math.min(1, lastRfState.geo.kmExact / lastPolarComputed.maxScaleKm);
+        const dFrac = Math.min(1, lastRfState.geo.kmExact / scaleKm);
         ctx.strokeStyle = '#f5b041';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.6;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
         ctx.moveTo(cx, cy);
@@ -2094,14 +2213,32 @@
 
         ctx.fillStyle = '#f5b041';
         ctx.beginPath();
-        ctx.arc(cx + Math.cos(brgRad) * maxR * dFrac, cy + Math.sin(brgRad) * maxR * dFrac, 4, 0, Math.PI * 2);
+        ctx.arc(cx + Math.cos(brgRad) * maxR * dFrac, cy + Math.sin(brgRad) * maxR * dFrac, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Hovered radial highlight
+      if (polarHoverAzIdx >= 0 && lastPolarComputed.points[polarHoverAzIdx]) {
+        const hp = lastPolarComputed.points[polarHoverAzIdx];
+        const hRad = (hp.brg - 90) * Math.PI / 180;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(hRad) * maxR, cy + Math.sin(hRad) * maxR);
+        ctx.stroke();
+
+        const er = Math.min(1, hp.edgeKm / scaleKm) * maxR;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(hRad) * er, cy + Math.sin(hRad) * er, 3.8, 0, Math.PI * 2);
         ctx.fill();
       }
 
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
 
-      if (coverageLayer) {
+      if (recompute && coverageLayer) {
         coverageLayer.clearLayers();
         if (coverageVisible) {
           L.polygon(lastPolarComputed.points.map(p => p.edgePt), {
@@ -2112,6 +2249,14 @@
           }).addTo(coverageLayer);
         }
       }
+    }
+
+    function setPolarScale(mode) {
+      polarScaleMode = mode;
+      document.querySelectorAll('button[data-rscale]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-rscale') === String(mode));
+      });
+      drawPolarAndCoverage(false);
     }
 
     function initMap() {
@@ -2150,15 +2295,15 @@
       map.on('click', ev => {
         const lat = ev.latlng.lat, lon = ev.latlng.lng;
         const geo = computeGeoLatLon(lat, lon);
-        lastLookupState = {
-          kind: 'result', call: geo.grid, srcKey: 'srcMap',
+        activateLookupResult({
+          call: geo.grid,
+          sources: ['srcMap'],
           detailsPl: lat.toFixed(4) + ', ' + lon.toFixed(4),
           detailsEn: lat.toFixed(4) + ', ' + lon.toFixed(4),
-          grid: geo.grid, geo
-        };
-        renderLookupState();
-        plotTarget(geo.grid, lat.toFixed(4) + ', ' + lon.toFixed(4), geo, false);
-        loadRfProfileForTarget(geo.grid, geo);
+          grid: geo.grid,
+          geo,
+          isCall: false
+        }, false);
       });
     }
 
@@ -2214,29 +2359,27 @@
     }
 
     async function loadRainViewer() {
-      try {
-        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        rvHost = data.host || 'https://tilecache.rainviewer.com';
-        const past = (Array.isArray(data.radar?.past) ? data.radar.past : []).map(f => ({ ...f, isNowcast: false }));
-        const nowcast = (Array.isArray(data.radar?.nowcast) ? data.radar.nowcast : []).map(f => ({ ...f, isNowcast: true }));
-        rvRadarFrames = [...past, ...nowcast];
-        rvCloudFrames = Array.isArray(data.satellite?.infrared) ? data.satellite.infrared : [];
-
-        document.getElementById('rvSlider').max = String(Math.max(0, rvRadarFrames.length - 1));
-        if (rvRadarFrames.length) {
-          const d0 = new Date(rvRadarFrames[0].time * 1000);
-          const d1 = new Date(rvRadarFrames[rvRadarFrames.length - 1].time * 1000);
-          document.getElementById('rvStartLbl').textContent = pad2(d0.getUTCHours()) + ':' + pad2(d0.getUTCMinutes());
-          document.getElementById('rvEndLbl').textContent = pad2(d1.getUTCHours()) + ':' + pad2(d1.getUTCMinutes());
-          applyRainViewerFrame(Math.max(0, past.length - 1));
-        } else {
-          applyRainViewerFrame(0);
-        }
-      } catch (_) {
+      const data = await fetchJson('https://api.rainviewer.com/public/weather-maps.json', 6000);
+      if (!data) {
         rvRadarFrames = [];
         rvCloudFrames = [];
+        applyRainViewerFrame(0);
+        return;
+      }
+      rvHost = data.host || 'https://tilecache.rainviewer.com';
+      const past = (Array.isArray(data.radar?.past) ? data.radar.past : []).map(f => ({ ...f, isNowcast: false }));
+      const nowcast = (Array.isArray(data.radar?.nowcast) ? data.radar.nowcast : []).map(f => ({ ...f, isNowcast: true }));
+      rvRadarFrames = [...past, ...nowcast];
+      rvCloudFrames = Array.isArray(data.satellite?.infrared) ? data.satellite.infrared : [];
+
+      document.getElementById('rvSlider').max = String(Math.max(0, rvRadarFrames.length - 1));
+      if (rvRadarFrames.length) {
+        const d0 = new Date(rvRadarFrames[0].time * 1000);
+        const d1 = new Date(rvRadarFrames[rvRadarFrames.length - 1].time * 1000);
+        document.getElementById('rvStartLbl').textContent = pad2(d0.getUTCHours()) + ':' + pad2(d0.getUTCMinutes());
+        document.getElementById('rvEndLbl').textContent = pad2(d1.getUTCHours()) + ':' + pad2(d1.getUTCMinutes());
+        applyRainViewerFrame(Math.max(0, past.length - 1));
+      } else {
         applyRainViewerFrame(0);
       }
     }
@@ -2295,24 +2438,178 @@
         box.innerHTML = '<span style="color:var(--amber);">' + esc(dict.notFound) + '</span>';
         return;
       }
+
       const s = lastLookupState;
       const details = lang === 'en' ? s.detailsEn : s.detailsPl;
-      const rows = [[dict.lblCall, s.call], [dict.lblSource, dict[s.srcKey] || s.srcKey]];
+      const srcTxt = (s.sources || []).map(k => dict[k] || k).join(' + ');
+
+      const rows = [
+        [dict.lblCall, s.call],
+        [dict.lblSources, srcTxt || '--']
+      ];
       if (details) rows.push([dict.lblDetails, details]);
-      if (s.grid) rows.push([dict.lblGrid, s.grid + (s.approx ? dict.approx : '')]);
+      if (s.licenseInfo) rows.push([dict.lblLicense, s.licenseInfo]);
+
+      if (s.ukPostcode || s.ukArea) {
+        const pcStr = [s.ukPostcode, s.ukArea].filter(Boolean).join(' · ');
+        rows.push([dict.lblPostcode, pcStr, 'res-pc']);
+      }
+
+      const gridParts = [];
+      if (s.grid) gridParts.push(s.grid + (s.approx ? dict.approx : ''));
+      if (s.osGrid) gridParts.push('OS ' + s.osGrid);
+      if (s.wab) gridParts.push('WAB ' + s.wab);
+      if (gridParts.length) rows.push([dict.lblGrids, gridParts.join(' · ')]);
+
       if (s.geo) {
-        const geoTxt = s.geo.local ? dict.localGrid : (s.geo.km + ' km / ' + s.geo.mi + ' mi · ' + s.geo.bearing + '° ' + s.geo.compass);
+        const coordParts = [s.geo.lat.toFixed(4) + ', ' + s.geo.lon.toFixed(4)];
+        if (Number.isFinite(s.targetElevM)) coordParts.push(s.targetElevM + 'm ASL');
+        if (s.cq && s.itu) coordParts.push('CQ ' + s.cq + ' / ITU ' + s.itu);
+        rows.push([dict.lblCoords, coordParts.join(' · ')]);
+
+        const geoTxt = s.geo.local
+          ? dict.localGrid
+          : (s.geo.km + ' km (' + s.geo.mi + ' mi) · SP ' + s.geo.bearing + '° ' + s.geo.compass + ' · LP ' + s.geo.lpBearing + '° ' + s.geo.lpCompass);
         rows.push([dict.lblGeo, geoTxt, 'res-geo']);
       }
-      box.innerHTML = rows.map(([k, v, cls]) =>
+
+      let html = rows.map(([k, v, cls]) =>
         '<div class="result-row"><span class="res-key">' + esc(k) + '</span><span class="res-val ' + (cls || '') + '">' + esc(v) + '</span></div>'
       ).join('');
+
+      if (s.geo) {
+        const links = [];
+        if (s.isCall) {
+          links.push('<a href="https://www.qrz.com/db/' + encodeURIComponent(s.call) + '" target="_blank" rel="noopener noreferrer">QRZ.com</a>');
+          links.push('<a href="https://aprs.fi/#!call=' + encodeURIComponent(s.call) + '" target="_blank" rel="noopener noreferrer">aprs.fi</a>');
+        }
+        links.push('<a href="https://www.google.com/maps?q=' + s.geo.lat.toFixed(5) + ',' + s.geo.lon.toFixed(5) + '" target="_blank" rel="noopener noreferrer">Google Maps</a>');
+        if (s.ukPostcode) {
+          links.push('<a href="https://www.openstreetmap.org/?mlat=' + s.geo.lat.toFixed(5) + '&mlon=' + s.geo.lon.toFixed(5) + '#map=13/' + s.geo.lat.toFixed(5) + '/' + s.geo.lon.toFixed(5) + '" target="_blank" rel="noopener noreferrer">OSM</a>');
+        }
+        html += '<div class="res-links">' + links.join('') + '</div>';
+      }
+
+      box.innerHTML = html;
+    }
+
+    async function enrichResultWithGeoDatabases(stateObj) {
+      const seq = ++enrichSeq;
+      if (!stateObj || !stateObj.geo) return;
+      const { lat, lon } = stateObj.geo;
+      const inGbBox = lat >= 49.8 && lat <= 60.9 && lon >= -8.3 && lon <= 1.9;
+
+      if (inGbBox && !stateObj.ukPostcode) {
+        const rev = await fetchJson('https://api.postcodes.io/postcodes?lon=' + lon.toFixed(5) + '&lat=' + lat.toFixed(5) + '&limit=1&radius=5000', 4000);
+        if (seq !== enrichSeq) return;
+        const hit = rev?.result?.[0];
+        if (hit) {
+          stateObj.ukPostcode = hit.postcode || '';
+          const areaParts = [hit.parish && !hit.parish.includes('unparished') ? hit.parish : '', hit.admin_district, hit.admin_county || hit.region].filter(Boolean);
+          stateObj.ukArea = Array.from(new Set(areaParts)).join(', ');
+          const os = enToOsGrid(hit.eastings, hit.northings);
+          if (os) { stateObj.osGrid = os.grid6; stateObj.wab = os.wab; }
+          if (!stateObj.cq) { stateObj.cq = 14; stateObj.itu = 27; }
+          if (!stateObj.sources.includes('srcPostcode')) stateObj.sources.push('srcPostcode');
+          renderLookupState();
+          return;
+        }
+        const revOut = await fetchJson('https://api.postcodes.io/outcodes?lon=' + lon.toFixed(5) + '&lat=' + lat.toFixed(5) + '&limit=1&radius=12000', 3500);
+        if (seq !== enrichSeq) return;
+        const oh = revOut?.result?.[0];
+        if (oh) {
+          stateObj.ukPostcode = oh.outcode || '';
+          const areaParts = [Array.isArray(oh.admin_district) ? oh.admin_district[0] : '', Array.isArray(oh.admin_county) ? oh.admin_county[0] : ''].filter(Boolean);
+          stateObj.ukArea = areaParts.join(', ');
+          const os = enToOsGrid(oh.eastings, oh.northings);
+          if (os) { stateObj.osGrid = os.grid6; stateObj.wab = os.wab; }
+          if (!stateObj.cq) { stateObj.cq = 14; stateObj.itu = 27; }
+          if (!stateObj.sources.includes('srcOutcode')) stateObj.sources.push('srcOutcode');
+          renderLookupState();
+          return;
+        }
+      }
+
+      if (!inGbBox) {
+        const bdc = await fetchJson('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4) + '&localityLanguage=' + lang, 3500);
+        if (seq !== enrichSeq || !bdc) return;
+        if (bdc.countryName) {
+          const loc = [bdc.city || bdc.locality, bdc.principalSubdivision, bdc.countryName].filter(Boolean);
+          const summary = Array.from(new Set(loc)).join(', ');
+          if (!stateObj.detailsPl || stateObj.detailsPl.includes(', ')) {
+            if (!stateObj.detailsPl) { stateObj.detailsPl = summary; stateObj.detailsEn = summary; }
+          }
+          if (!stateObj.sources.includes('srcBdc')) stateObj.sources.push('srcBdc');
+          renderLookupState();
+        }
+      }
+    }
+
+    function activateLookupResult(data, fitMap = true) {
+      lastLookupState = {
+        kind: 'result',
+        call: data.call,
+        sources: [...(data.sources || [])],
+        detailsPl: data.detailsPl || '',
+        detailsEn: data.detailsEn || '',
+        licenseInfo: data.licenseInfo || '',
+        ukPostcode: data.ukPostcode || '',
+        ukArea: data.ukArea || '',
+        grid: data.grid || (data.geo ? data.geo.grid : ''),
+        osGrid: data.osGrid || '',
+        wab: data.wab || '',
+        cq: data.cq || null,
+        itu: data.itu || null,
+        approx: Boolean(data.approx),
+        isCall: Boolean(data.isCall),
+        targetElevM: null,
+        geo: data.geo
+      };
+      renderLookupState();
+      if (data.geo) {
+        plotTarget(data.call, (lang === 'en' ? data.detailsEn : data.detailsPl) || data.ukPostcode || '', data.geo, fitMap);
+        loadRfProfileForTarget(data.call, data.geo);
+        enrichResultWithGeoDatabases(lastLookupState);
+      }
     }
 
     function matchItuPrefix(call) {
       const c = String(call || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      for (const [pref, lat, lon, descPl, descEn] of ITU_PREFIXES) {
-        if (c.startsWith(pref)) return { lat, lon, descPl, descEn };
+      for (const [pref, lat, lon, descPl, descEn, cq, itu] of ITU_PREFIXES) {
+        if (c.startsWith(pref)) return { lat, lon, descPl, descEn, cq, itu };
+      }
+      return null;
+    }
+
+    async function lookupUkPostcode(raw) {
+      const cleaned = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(cleaned)) {
+        const d = await fetchJson('https://api.postcodes.io/postcodes/' + encodeURIComponent(cleaned), 4500);
+        if (d && d.status === 200 && d.result) {
+          const r = d.result;
+          const os = enToOsGrid(r.eastings, r.northings);
+          const area = [r.parish && !r.parish.includes('unparished') ? r.parish : '', r.admin_district, r.admin_county || r.region].filter(Boolean);
+          return {
+            lat: r.latitude, lon: r.longitude, postcode: r.postcode,
+            area: Array.from(new Set(area)).join(', '),
+            osGrid: os ? os.grid6 : '', wab: os ? os.wab : '',
+            srcKey: 'srcPostcode'
+          };
+        }
+      }
+      if (/^[A-Z]{1,2}\d[A-Z\d]?$/.test(cleaned) && !/^[A-R]{2}\d{2}$/.test(cleaned) && cleaned.length >= 2) {
+        const d = await fetchJson('https://api.postcodes.io/outcodes/' + encodeURIComponent(cleaned), 4500);
+        if (d && d.status === 200 && d.result) {
+          const r = d.result;
+          const os = enToOsGrid(r.eastings, r.northings);
+          const area = [Array.isArray(r.admin_district) ? r.admin_district[0] : '', Array.isArray(r.admin_county) ? r.admin_county[0] : '', Array.isArray(r.country) ? r.country[0] : ''].filter(Boolean);
+          return {
+            lat: r.latitude, lon: r.longitude, postcode: r.outcode,
+            area: Array.from(new Set(area)).join(', '),
+            osGrid: os ? os.grid6 : '', wab: os ? os.wab : '',
+            srcKey: 'srcOutcode'
+          };
+        }
       }
       return null;
     }
@@ -2321,12 +2618,15 @@
       const q = String(name || '').trim();
       if (!q) return null;
       const query = countryHint ? (q + ', ' + countryHint) : q;
-      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=3&q=' + encodeURIComponent(query);
-      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-      if (!res.ok) return null;
-      const arr = await res.json();
+      const arr = await fetchJson('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=3&q=' + encodeURIComponent(query), 4500);
       if (!Array.isArray(arr) || !arr.length) return null;
-      return { lat: Number(arr[0].lat), lon: Number(arr[0].lon), label: arr[0].display_name || q };
+      const first = arr[0];
+      return {
+        lat: Number(first.lat),
+        lon: Number(first.lon),
+        label: first.display_name || q,
+        postcode: first.address?.postcode || ''
+      };
     }
 
     async function runLookup(rawInput) {
@@ -2341,140 +2641,200 @@
       lastLookupState = { kind: 'searching' };
       renderLookupState();
 
+      // 1. Local Yorkshire Registry
       const localHit = LOCAL_STATIONS[upperFull] || (tokens.length === 1 ? LOCAL_STATIONS[baseCall] : null);
       if (localHit) {
         const geo = computeGeoLatLon(localHit.lat, localHit.lon, localHit.grid);
         if (localHit.freq) setRfFrequencyForNode(localHit.freq);
-        lastLookupState = {
-          kind: 'result', call: localHit.call, srcKey: 'srcLocal',
-          detailsPl: localHit.pl, detailsEn: localHit.en, grid: localHit.grid, geo
-        };
-        renderLookupState();
-        plotTarget(localHit.call, lang === 'en' ? localHit.en : localHit.pl, geo, true);
-        loadRfProfileForTarget(localHit.call, geo);
+        activateLookupResult({
+          call: localHit.call, sources: ['srcLocal'],
+          detailsPl: localHit.pl, detailsEn: localHit.en,
+          grid: localHit.grid, cq: localHit.cq, itu: localHit.itu,
+          isCall: localHit.isCall, geo
+        }, true);
         return;
       }
 
+      // 2. Full UK Postcode (e.g. S72 7AA, DN1 1AA) or Outcode (S72, DN1, LS1)
+      const isFullPc = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(upperFull);
+      const isOutcodeOnly = tokens.length === 1 && /^[A-Z]{1,2}\d[A-Z\d]?$/.test(upperFull) && !/^[A-R]{2}\d{2}$/.test(upperFull);
+      if (isFullPc || isOutcodeOnly) {
+        const pc = await lookupUkPostcode(upperFull);
+        if (pc) {
+          const geo = computeGeoLatLon(pc.lat, pc.lon);
+          activateLookupResult({
+            call: pc.postcode,
+            sources: [pc.srcKey],
+            detailsPl: pc.srcKey === 'srcOutcode' ? (I18N.pl.outcodePrefix + ' · ' + pc.area) : pc.area,
+            detailsEn: pc.srcKey === 'srcOutcode' ? (I18N.en.outcodePrefix + ' · ' + pc.area) : pc.area,
+            ukPostcode: pc.postcode,
+            ukArea: pc.area,
+            osGrid: pc.osGrid,
+            wab: pc.wab,
+            cq: 14, itu: 27,
+            isCall: false,
+            geo
+          }, true);
+          return;
+        }
+      }
+
+      // 3. Maidenhead Locator (4/6/8 char)
       if (tokens.length === 1 && gridToLatLon(baseCall)) {
         const pt = gridToLatLon(baseCall);
         const geo = computeGeoLatLon(pt.lat, pt.lon, pt.grid);
-        lastLookupState = { kind: 'result', call: pt.grid, srcKey: 'srcGrid', detailsPl: '', detailsEn: '', grid: pt.grid, geo };
-        renderLookupState();
-        plotTarget(pt.grid, geo.km + ' km · ' + geo.bearing + '° ' + geo.compass, geo, true);
-        loadRfProfileForTarget(pt.grid, geo);
+        activateLookupResult({
+          call: pt.grid, sources: ['srcGrid'], grid: pt.grid, isCall: false, geo
+        }, true);
         return;
       }
 
+      // 4. Callsign + Explicit Location (Grid, UK Postcode, or Town)
       const looksLikeCallsign = /^[A-Z0-9]{1,3}[0-9][A-Z0-9]{1,4}$/.test(baseCall) && /[A-Z]/.test(baseCall);
+      const ituBase = matchItuPrefix(baseCall);
 
       if (looksLikeCallsign && extraLocation) {
         const gPt = gridToLatLon(extraLocation);
         if (gPt) {
           const geo = computeGeoLatLon(gPt.lat, gPt.lon, gPt.grid);
-          lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcCallGrid', detailsPl: '', detailsEn: '', grid: gPt.grid, geo };
-          renderLookupState();
-          plotTarget(baseCall, gPt.grid, geo, true);
-          loadRfProfileForTarget(baseCall, geo);
+          activateLookupResult({
+            call: baseCall, sources: ['srcCallGrid'], grid: gPt.grid,
+            cq: ituBase?.cq, itu: ituBase?.itu, isCall: true, geo
+          }, true);
           return;
         }
-        try {
-          const gc = await geocodeNominatim(extraLocation, '');
-          if (gc && Number.isFinite(gc.lat)) {
-            const geo = computeGeoLatLon(gc.lat, gc.lon);
-            const shortDet = gc.label.split(',').slice(0, 3).join(',');
-            lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcCallGeo', detailsPl: shortDet, detailsEn: shortDet, grid: geo.grid, geo };
-            renderLookupState();
-            plotTarget(baseCall, shortDet, geo, true);
-            loadRfProfileForTarget(baseCall, geo);
-            return;
-          }
-        } catch (_) {}
+        const pcExtra = await lookupUkPostcode(extraLocation);
+        if (pcExtra) {
+          const geo = computeGeoLatLon(pcExtra.lat, pcExtra.lon);
+          activateLookupResult({
+            call: baseCall, sources: ['srcCallPc', pcExtra.srcKey],
+            detailsPl: pcExtra.area, detailsEn: pcExtra.area,
+            ukPostcode: pcExtra.postcode, ukArea: pcExtra.area,
+            osGrid: pcExtra.osGrid, wab: pcExtra.wab,
+            cq: ituBase?.cq || 14, itu: ituBase?.itu || 27, isCall: true, geo
+          }, true);
+          return;
+        }
+        const gc = await geocodeNominatim(extraLocation, '');
+        if (gc && Number.isFinite(gc.lat)) {
+          const geo = computeGeoLatLon(gc.lat, gc.lon);
+          const shortDet = gc.label.split(',').slice(0, 3).join(',');
+          activateLookupResult({
+            call: baseCall, sources: ['srcCallGeo'],
+            detailsPl: shortDet, detailsEn: shortDet,
+            ukPostcode: gc.postcode || '',
+            cq: ituBase?.cq, itu: ituBase?.itu, isCall: true, geo
+          }, true);
+          return;
+        }
       }
 
+      // 5. Multi-source Callsign Lookup (HamDB + Callook + RadioID + ITU)
       if (looksLikeCallsign && !extraLocation) {
-        try {
-          const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v13');
-          const data = await res.json();
-          if (data?.hamdb?.messages?.status === 'OK' && data.hamdb.callsign) {
-            const c = data.hamdb.callsign;
-            const clean = v => (v && !['NOT_FOUND', 'UNKNOWN', 'N/A'].includes(String(v).toUpperCase())) ? String(v).trim() : '';
-            const name = [clean(c.fname), clean(c.name)].filter(Boolean).join(' ');
-            const city = clean(c.addr2);
-            const country = clean(c.country);
-            const qth = [city, clean(c.state), country].filter(Boolean).join(', ');
-            let grid = clean(c.grid).toUpperCase();
-            let geo = null, approx = false;
+        const isUs = /^[AKNW][A-Z0-9]{2,5}$/.test(baseCall);
+        const [hamRes, calRes, ridRes] = await Promise.all([
+          fetchJson('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v14', 4500),
+          isUs ? fetchJson('https://callook.info/' + encodeURIComponent(baseCall) + '/json', 4000) : Promise.resolve(null),
+          fetchJson('https://radioid.net/api/dmr/user/?callsign=' + encodeURIComponent(baseCall), 3000)
+        ]);
 
-            const latNum = Number(c.lat), lonNum = Number(c.lon);
-            if (grid && gridToLatLon(grid)) {
-              const pt = gridToLatLon(grid);
-              geo = computeGeoLatLon(pt.lat, pt.lon, pt.grid);
-            } else if (Number.isFinite(latNum) && Number.isFinite(lonNum) && (latNum !== 0 || lonNum !== 0)) {
-              geo = computeGeoLatLon(latNum, lonNum); grid = geo.grid;
-            } else if (city) {
-              const gc = await geocodeNominatim(city, country);
-              if (gc && Number.isFinite(gc.lat)) { geo = computeGeoLatLon(gc.lat, gc.lon); grid = geo.grid; }
-            }
-            if (!geo) {
-              const itu = matchItuPrefix(baseCall);
-              if (itu) { geo = computeGeoLatLon(itu.lat, itu.lon); grid = geo.grid; approx = true; }
-            }
+        const clean = v => (v && !['NOT_FOUND', 'UNKNOWN', 'N/A'].includes(String(v).toUpperCase())) ? String(v).trim() : '';
+        const sources = [];
+        let name = '', city = '', state = '', country = '', grid = '', lat = null, lon = null;
+        const licParts = [];
 
-            const details = [name, qth].filter(Boolean).join(' | ');
-            lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcHamDb', detailsPl: details || '--', detailsEn: details || '--', grid, approx, geo };
-            renderLookupState();
-            if (geo) { plotTarget(baseCall, details, geo, true); loadRfProfileForTarget(baseCall, geo); }
-            return;
-          }
-        } catch (_) {}
-
-        if (/^[AKNW][A-Z0-9]{2,5}$/.test(baseCall)) {
-          try {
-            const cr = await fetch('https://callook.info/' + encodeURIComponent(baseCall) + '/json');
-            const cd = await cr.json();
-            if (cd && cd.status === 'VALID' && cd.location) {
-              const lat = Number(cd.location.latitude), lon = Number(cd.location.longitude);
-              const grid = cd.location.gridsquare || latLonToGrid(lat, lon);
-              const geo = computeGeoLatLon(lat, lon, grid);
-              const details = [cd.name, cd.address?.line2].filter(Boolean).join(' | ');
-              lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcCallook', detailsPl: details, detailsEn: details, grid, geo };
-              renderLookupState();
-              plotTarget(baseCall, details, geo, true);
-              loadRfProfileForTarget(baseCall, geo);
-              return;
-            }
-          } catch (_) {}
+        if (hamRes?.hamdb?.messages?.status === 'OK' && hamRes.hamdb.callsign) {
+          const c = hamRes.hamdb.callsign;
+          sources.push('srcHamDb');
+          name = [clean(c.fname), clean(c.name)].filter(Boolean).join(' ');
+          city = clean(c.addr2);
+          state = clean(c.state);
+          country = clean(c.country);
+          grid = clean(c.grid).toUpperCase();
+          if (clean(c.class)) licParts.push('Class ' + clean(c.class));
+          if (clean(c.expires)) licParts.push('Exp ' + clean(c.expires));
+          const ln = Number(c.lat), lo = Number(c.lon);
+          if (Number.isFinite(ln) && Number.isFinite(lo) && (ln !== 0 || lo !== 0)) { lat = ln; lon = lo; }
         }
 
-        const itu = matchItuPrefix(baseCall);
-        if (itu) {
-          const geo = computeGeoLatLon(itu.lat, itu.lon);
-          lastLookupState = {
-            kind: 'result', call: baseCall, srcKey: 'srcItu',
-            detailsPl: itu.descPl + I18N.pl.ituHint,
-            detailsEn: itu.descEn + I18N.en.ituHint,
-            grid: geo.grid, approx: true, geo
-          };
-          renderLookupState();
-          plotTarget(baseCall, lang === 'en' ? itu.descEn : itu.descPl, geo, true);
-          loadRfProfileForTarget(baseCall, geo);
+        if (calRes && calRes.status === 'VALID') {
+          sources.push('srcCallook');
+          if (!name && calRes.name) name = calRes.name;
+          if (!city && calRes.address?.line2) city = calRes.address.line2;
+          if (!country) country = 'United States';
+          if (calRes.current?.operClass) licParts.push('FCC ' + calRes.current.operClass);
+          if (calRes.location) {
+            const clat = Number(calRes.location.latitude), clon = Number(calRes.location.longitude);
+            if (Number.isFinite(clat) && Number.isFinite(clon)) { lat = clat; lon = clon; }
+            if (calRes.location.gridsquare) grid = calRes.location.gridsquare.toUpperCase();
+          }
+        }
+
+        if (ridRes && Array.isArray(ridRes.results) && ridRes.results.length) {
+          const u = ridRes.results[0];
+          sources.push('srcRadioId');
+          if (u.id) licParts.push('DMR ID ' + u.id);
+          if (!name) name = [u.fname, u.surname].filter(Boolean).join(' ');
+          if (!city && u.city) city = u.city;
+          if (!state && u.state) state = u.state;
+          if (!country && u.country) country = u.country;
+        }
+
+        let geo = null, approx = false;
+        if (grid && gridToLatLon(grid)) {
+          const pt = gridToLatLon(grid);
+          geo = computeGeoLatLon(pt.lat, pt.lon, pt.grid);
+        } else if (lat !== null && lon !== null) {
+          geo = computeGeoLatLon(lat, lon);
+          grid = geo.grid;
+        } else if (city) {
+          const gc = await geocodeNominatim(city, country);
+          if (gc && Number.isFinite(gc.lat)) {
+            geo = computeGeoLatLon(gc.lat, gc.lon);
+            grid = geo.grid;
+            sources.push('srcOsm');
+          }
+        }
+
+        if (!geo && ituBase) {
+          geo = computeGeoLatLon(ituBase.lat, ituBase.lon);
+          grid = geo.grid;
+          approx = true;
+          if (!sources.length) sources.push('srcItu');
+        }
+
+        if (geo) {
+          const qth = [city, state, country].filter(Boolean).join(', ');
+          const baseInfo = [name, qth].filter(Boolean).join(' | ');
+          const detailsPl = baseInfo || (ituBase ? (ituBase.descPl + I18N.pl.ituHint) : '--');
+          const detailsEn = baseInfo || (ituBase ? (ituBase.descEn + I18N.en.ituHint) : '--');
+          activateLookupResult({
+            call: baseCall,
+            sources,
+            detailsPl, detailsEn,
+            licenseInfo: Array.from(new Set(licParts)).join(' · '),
+            grid, approx,
+            cq: ituBase?.cq, itu: ituBase?.itu,
+            isCall: true, geo
+          }, true);
           return;
         }
       }
 
-      try {
-        const place = await geocodeNominatim(fullQuery, '');
-        if (place && Number.isFinite(place.lat)) {
-          const geo = computeGeoLatLon(place.lat, place.lon);
-          const shortDet = place.label.split(',').slice(0, 3).join(',');
-          const title = place.label.split(',')[0].trim();
-          lastLookupState = { kind: 'result', call: title, srcKey: 'srcGeo', detailsPl: shortDet, detailsEn: shortDet, grid: geo.grid, geo };
-          renderLookupState();
-          plotTarget(title, shortDet, geo, true);
-          loadRfProfileForTarget(title, geo);
-          return;
-        }
-      } catch (_) {}
+      // 6. General Place / Landmark Geocoding (OSM Nominatim)
+      const place = await geocodeNominatim(fullQuery, '');
+      if (place && Number.isFinite(place.lat)) {
+        const geo = computeGeoLatLon(place.lat, place.lon);
+        const shortDet = place.label.split(',').slice(0, 3).join(',');
+        const title = place.label.split(',')[0].trim();
+        activateLookupResult({
+          call: title, sources: ['srcOsm'],
+          detailsPl: shortDet, detailsEn: shortDet,
+          ukPostcode: place.postcode || '',
+          isCall: false, geo
+        }, true);
+        return;
+      }
 
       lastLookupState = { kind: 'notFound' };
       renderLookupState();
@@ -2509,34 +2869,30 @@
 
       if (!lastIssGeo.text) document.getElementById('issOverVal').textContent = t().issLocLoading;
 
-      try {
-        const url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat.toFixed(4) +
-          '&longitude=' + lon.toFixed(4) + '&localityLanguage=' + lang;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP');
-        const g = await res.json();
-
-        let text = '';
-        if (g.countryName) {
-          const place = g.city || g.locality || g.principalSubdivision || '';
-          const parts = [g.countryName];
-          if (place && place !== g.countryName) parts.push(place);
-          if (g.principalSubdivision && g.principalSubdivision !== place && g.principalSubdivision !== g.countryName && parts.length < 3) {
-            parts.push(g.principalSubdivision);
-          }
-          text = parts.join(' · ') + (g.countryCode ? (' (' + g.countryCode + ')') : '');
-        } else {
-          const info = Array.isArray(g.localityInfo?.informative) ? g.localityInfo.informative : [];
-          const water = info.find(item => item.name && /ocean|sea|bay|gulf|strait|morze|ocean|zatoka/i.test(item.name + ' ' + (item.description || '')));
-          text = water ? water.name : (g.locality || t().issOceanFallback);
-        }
-
-        lastIssGeo.text = text;
-        document.getElementById('issOverVal').textContent = text;
-        renderIssPopupOnly();
-      } catch (_) {
+      const g = await fetchJson('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4) + '&localityLanguage=' + lang, 4000);
+      if (!g) {
         if (!lastIssGeo.text) document.getElementById('issOverVal').textContent = t().issOceanFallback;
+        return;
       }
+
+      let text = '';
+      if (g.countryName) {
+        const place = g.city || g.locality || g.principalSubdivision || '';
+        const parts = [g.countryName];
+        if (place && place !== g.countryName) parts.push(place);
+        if (g.principalSubdivision && g.principalSubdivision !== place && g.principalSubdivision !== g.countryName && parts.length < 3) {
+          parts.push(g.principalSubdivision);
+        }
+        text = parts.join(' · ') + (g.countryCode ? (' (' + g.countryCode + ')') : '');
+      } else {
+        const info = Array.isArray(g.localityInfo?.informative) ? g.localityInfo.informative : [];
+        const water = info.find(item => item.name && /ocean|sea|bay|gulf|strait|morze|zatoka/i.test(item.name + ' ' + (item.description || '')));
+        text = water ? water.name : (g.locality || t().issOceanFallback);
+      }
+
+      lastIssGeo.text = text;
+      document.getElementById('issOverVal').textContent = text;
+      renderIssPopupOnly();
     }
 
     function renderIssPopupOnly() {
@@ -2582,12 +2938,8 @@
 
     async function loadIss() {
       if (document.hidden) return;
-      try {
-        const res = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
-        if (!res.ok) return;
-        lastIssCache = await res.json();
-        renderIssData();
-      } catch (_) {}
+      const d = await fetchJson('https://api.wheretheiss.at/v1/satellites/25544', 5000);
+      if (d) { lastIssCache = d; renderIssData(); }
     }
 
     function drawKpChart(series) {
@@ -2668,55 +3020,45 @@
     }
 
     async function loadSpaceWeather() {
-      try {
-        const [fRes, kRes, sRes, pRes, mRes] = await Promise.all([
-          fetch('https://services.swpc.noaa.gov/json/f107_cm_flux.json').catch(() => null),
-          fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json').catch(() => null),
-          fetch('https://services.swpc.noaa.gov/products/noaa-scales.json').catch(() => null),
-          fetch('https://services.swpc.noaa.gov/products/solar-wind/plasma-2-hour.json').catch(() => null),
-          fetch('https://services.swpc.noaa.gov/products/solar-wind/mag-2-hour.json').catch(() => null)
-        ]);
+      const [fData, kData, sData, pData, mData] = await Promise.all([
+        fetchJson('https://services.swpc.noaa.gov/json/f107_cm_flux.json', 5000),
+        fetchJson('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', 5000),
+        fetchJson('https://services.swpc.noaa.gov/products/noaa-scales.json', 5000),
+        fetchJson('https://services.swpc.noaa.gov/products/solar-wind/plasma-2-hour.json', 5000),
+        fetchJson('https://services.swpc.noaa.gov/products/solar-wind/mag-2-hour.json', 5000)
+      ]);
 
-        let sfi = null, kp = null, r = '0', s = '0', g = '0', swSpeed = null, bzVal = null;
-        if (fRes && fRes.ok) {
-          const arr = await fRes.json();
-          if (Array.isArray(arr) && arr.length) {
-            const v = Number(arr[arr.length - 1].flux ?? arr[arr.length - 1].Flux);
-            if (!Number.isNaN(v) && v > 0) sfi = Math.round(v);
-          }
+      let sfi = null, kp = null, r = '0', s = '0', g = '0', swSpeed = null, bzVal = null;
+      if (Array.isArray(fData) && fData.length) {
+        const v = Number(fData[fData.length - 1].flux ?? fData[fData.length - 1].Flux);
+        if (!Number.isNaN(v) && v > 0) sfi = Math.round(v);
+      }
+      if (Array.isArray(kData) && kData.length > 1) {
+        const rows = kData.slice(1).map(row => {
+          const timeStr = Array.isArray(row) ? String(row[0] || '') : String(row.time_tag || '');
+          const val = Array.isArray(row) ? Number(row[1]) : Number(row.kp ?? row.Kp);
+          return { kp: val, label: timeStr.slice(11, 16) || '--' };
+        }).filter(x => !Number.isNaN(x.kp));
+        if (rows.length) { kp = rows[rows.length - 1].kp; lastKpSeries = rows.slice(-8); }
+      }
+      if (sData) {
+        const cur = sData?.['0'] || {};
+        r = cur.R?.Scale ?? '0'; s = cur.S?.Scale ?? '0'; g = cur.G?.Scale ?? '0';
+      }
+      if (Array.isArray(pData)) {
+        for (let i = pData.length - 1; i >= 1; i--) {
+          const spd = Number(pData[i][2]);
+          if (!Number.isNaN(spd) && spd > 0) { swSpeed = Math.round(spd); break; }
         }
-        if (kRes && kRes.ok) {
-          const arr = await kRes.json();
-          if (Array.isArray(arr) && arr.length > 1) {
-            const rows = arr.slice(1).map(row => {
-              const timeStr = Array.isArray(row) ? String(row[0] || '') : String(row.time_tag || '');
-              const val = Array.isArray(row) ? Number(row[1]) : Number(row.kp ?? row.Kp);
-              return { kp: val, label: timeStr.slice(11, 16) || '--' };
-            }).filter(x => !Number.isNaN(x.kp));
-            if (rows.length) { kp = rows[rows.length - 1].kp; lastKpSeries = rows.slice(-8); }
-          }
+      }
+      if (Array.isArray(mData)) {
+        for (let i = mData.length - 1; i >= 1; i--) {
+          const bz = Number(mData[i][3]);
+          if (!Number.isNaN(bz)) { bzVal = bz; break; }
         }
-        if (sRes && sRes.ok) {
-          const sc = await sRes.json(), cur = sc?.['0'] || {};
-          r = cur.R?.Scale ?? '0'; s = cur.S?.Scale ?? '0'; g = cur.G?.Scale ?? '0';
-        }
-        if (pRes && pRes.ok) {
-          const arr = await pRes.json();
-          for (let i = arr.length - 1; i >= 1; i--) {
-            const spd = Number(arr[i][2]);
-            if (!Number.isNaN(spd) && spd > 0) { swSpeed = Math.round(spd); break; }
-          }
-        }
-        if (mRes && mRes.ok) {
-          const arr = await mRes.json();
-          for (let i = arr.length - 1; i >= 1; i--) {
-            const bz = Number(arr[i][3]);
-            if (!Number.isNaN(bz)) { bzVal = bz; break; }
-          }
-        }
-        lastSpaceCache = { sfi, kp, r, s, g, swSpeed, bzVal };
-        renderSpaceData();
-      } catch (_) {}
+      }
+      lastSpaceCache = { sfi, kp, r, s, g, swSpeed, bzVal };
+      renderSpaceData();
     }
 
     async function playDtmfSequence(seqRaw) {
@@ -2761,7 +3103,7 @@
 
     function handleRfParamChange() {
       drawRfProfile(lastRfState, rfHoverIdx);
-      if (polarRawDem) drawPolarAndCoverage();
+      if (polarRawDem) drawPolarAndCoverage(true);
     }
 
     function renderUi() {
@@ -2890,7 +3232,7 @@
       if (lastIssCache) resolveIssLocation(lastIssCache.latitude, lastIssCache.longitude, true);
       renderSpaceData();
       drawRfProfile(lastRfState, rfHoverIdx);
-      drawPolarAndCoverage();
+      drawPolarAndCoverage(false);
       if (rvRadarFrames.length) applyRainViewerFrame(rvIdx);
     }
 
@@ -2936,6 +3278,68 @@
       }
     });
 
+    const polarCanvasEl = document.getElementById('polarCanvas');
+    polarCanvasEl.addEventListener('mousemove', ev => {
+      if (!lastPolarGeom || !lastPolarComputed) return;
+      const rect = polarCanvasEl.getBoundingClientRect();
+      const dx = (ev.clientX - rect.left) - lastPolarGeom.cx;
+      const dy = (ev.clientY - rect.top) - lastPolarGeom.cy;
+      const distPx = Math.sqrt(dx * dx + dy * dy);
+      if (distPx > lastPolarGeom.maxR + 12 || distPx < 4) {
+        if (polarHoverAzIdx !== -1) { polarHoverAzIdx = -1; drawPolarAndCoverage(false); }
+        return;
+      }
+      const brg = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+      const idx = Math.round(brg / 5) % 72;
+      if (idx !== polarHoverAzIdx) {
+        polarHoverAzIdx = idx;
+        drawPolarAndCoverage(false);
+      }
+    });
+
+    polarCanvasEl.addEventListener('mouseleave', () => {
+      if (polarHoverAzIdx !== -1) {
+        polarHoverAzIdx = -1;
+        drawPolarAndCoverage(false);
+      }
+    });
+
+    polarCanvasEl.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      const modes = ['auto', '15', '30', '54'];
+      const curIdx = Math.max(0, modes.indexOf(String(polarScaleMode)));
+      const nextIdx = ev.deltaY < 0
+        ? Math.max(1, curIdx === 0 ? 1 : curIdx - 1)
+        : Math.min(modes.length - 1, curIdx + 1);
+      setPolarScale(modes[nextIdx]);
+    }, { passive: false });
+
+    polarCanvasEl.addEventListener('click', ev => {
+      if (!lastPolarGeom) return;
+      const rect = polarCanvasEl.getBoundingClientRect();
+      const dx = (ev.clientX - rect.left) - lastPolarGeom.cx;
+      const dy = (ev.clientY - rect.top) - lastPolarGeom.cy;
+      const distPx = Math.sqrt(dx * dx + dy * dy);
+      if (distPx < 5 || distPx > lastPolarGeom.maxR) return;
+      const brg = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+      const km = Math.max(1, (distPx / lastPolarGeom.maxR) * lastPolarGeom.scaleKm);
+      const [lat, lon] = destPoint(HOME.lat, HOME.lon, brg, km);
+      const geo = computeGeoLatLon(lat, lon);
+      activateLookupResult({
+        call: geo.grid,
+        sources: ['srcRadar'],
+        detailsPl: lat.toFixed(4) + ', ' + lon.toFixed(4),
+        detailsEn: lat.toFixed(4) + ', ' + lon.toFixed(4),
+        grid: geo.grid,
+        geo,
+        isCall: false
+      }, true);
+    });
+
+    document.querySelectorAll('button[data-rscale]').forEach(btn => {
+      btn.addEventListener('click', () => setPolarScale(btn.getAttribute('data-rscale')));
+    });
+
     document.getElementById('langPlBtn').addEventListener('click', () => { lang = 'pl'; localStorage.setItem('mb7iyw_lang_v1', 'pl'); renderUi(); });
     document.getElementById('langEnBtn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('mb7iyw_lang_v1', 'en'); renderUi(); });
 
@@ -2948,18 +3352,13 @@
       });
     });
 
-    document.getElementById('resetRfMapBtn').addEventListener('click', () => {
-      if (map) map.setView([HOME.lat, HOME.lon], 9);
-    });
-
-    document.getElementById('resetWindyBtn').addEventListener('click', () => {
-      updateWindyIframe(true);
-    });
+    document.getElementById('resetRfMapBtn').addEventListener('click', () => { if (map) map.setView([HOME.lat, HOME.lon], 9); });
+    document.getElementById('resetWindyBtn').addEventListener('click', () => updateWindyIframe(true));
 
     document.getElementById('toggleCoverageBtn').addEventListener('click', e => {
       coverageVisible = !coverageVisible;
       e.target.classList.toggle('cyan-active', coverageVisible);
-      drawPolarAndCoverage();
+      drawPolarAndCoverage(true);
     });
 
     document.getElementById('toggleRingsBtn').addEventListener('click', e => {
@@ -3024,7 +3423,7 @@
       lastLookupState = { kind: 'hint' };
       renderLookupState();
       drawRfProfile(null);
-      drawPolarAndCoverage();
+      drawPolarAndCoverage(false);
       ['rfTargetName', 'rfDist', 'rfElevPair', 'rfMaxPeak', 'rfClearance', 'rfFresnelR1', 'rfTotalLoss', 'rfLossBreak', 'rfAntPwr', 'rfEirp', 'rfRxEst', 'rfMargin', 'smeterReadout', 'fresnelHoverHud'].forEach(id => {
         document.getElementById(id).textContent = '--';
       });
@@ -3045,7 +3444,7 @@
 
     window.addEventListener('resize', () => {
       drawRfProfile(lastRfState, rfHoverIdx);
-      drawPolarAndCoverage();
+      drawPolarAndCoverage(false);
       if (lastKpSeries.length) drawKpChart(lastKpSeries);
       if (map) map.invalidateSize();
     });
