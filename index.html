@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#050a07">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <title>MB7IYW | Monitor SVXLink v0.5</title>
+  <title>MB7IYW | SVXLink Monitor</title>
   <style>
     :root {
       --bg: #050a07;
@@ -14,13 +14,10 @@
       --border: #1a3d27;
       --border-strong: #28613d;
       --text: #e2fae9;
-      --text-soft: #b2d8bf;
       --muted: #76a988;
       --matrix: #00e676;
       --matrix-bright: #5effa8;
       --matrix-dim: rgba(0, 230, 118, 0.13);
-      --cyan: #2dd4bf;
-      --amber: #f5b041;
       --red: #ff3b4e;
       --red-dim: rgba(255, 59, 78, 0.18);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -28,38 +25,33 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 14px; min-height: 100vh; }
-    .container { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
     header, .panel, footer { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     h1 { font-family: var(--mono); font-size: 1.45rem; color: var(--matrix); }
-    .badge { font-family: var(--mono); font-size: 0.71rem; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text-soft); }
+    .badge { font-family: var(--mono); font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); }
     .badge.ok { color: var(--matrix); border-color: rgba(0, 230, 118, 0.45); background: var(--matrix-dim); }
     .badge.err { color: #ff9ca6; border-color: rgba(255, 59, 78, 0.6); background: var(--red-dim); }
     .specs { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
-    .right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.78rem; }
-    .alert-box { display: none; background: var(--red-dim); border: 1px solid rgba(255, 59, 78, 0.55); border-radius: 8px; padding: 10px 14px; font-family: var(--mono); font-size: 0.8rem; color: #fecaca; }
-    .alert-box.visible { display: block; }
+    .right { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.78rem; }
+    button, input { font-family: var(--mono); font-size: 0.78rem; padding: 7px 11px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--matrix); background: var(--matrix-dim); }
     .tg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .tg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-family: var(--mono); }
     .tg-card.tx { border-color: var(--red); background: linear-gradient(180deg, rgba(255, 59, 78, 0.14), var(--surface) 75%); }
-    .tg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .tg-name { font-weight: 700; color: var(--text); }
-    .tg-id { font-size: 0.78rem; color: var(--matrix); }
-    .tx-call { font-size: 1.1rem; font-weight: 700; color: var(--matrix-bright); }
+    .tg-top { display: flex; justify-content: space-between; align-items: center; }
+    .tx-call { font-size: 1.05rem; font-weight: 700; color: var(--matrix-bright); }
     .tx-call.idle { font-size: 0.84rem; font-weight: 400; color: var(--muted); }
     .nodes { font-size: 0.74rem; color: var(--muted); word-break: break-word; }
-    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
     .panel h2 { font-family: var(--mono); font-size: 0.9rem; color: var(--matrix); margin-bottom: 10px; }
-    #qsoMap { width: 100%; height: 290px; border-radius: 7px; border: 1px solid var(--border-strong); background: #040906; }
+    #qsoMap { width: 100%; height: 280px; border-radius: 7px; border: 1px solid var(--border-strong); background: #040906; }
     #qsoMap .leaflet-tile-pane { filter: grayscale(100%) invert(100%) sepia(100%) hue-rotate(85deg) saturate(165%) brightness(74%) contrast(105%); }
     .form { display: flex; gap: 8px; margin-bottom: 10px; }
-    input, button { font-family: var(--mono); font-size: 0.78rem; padding: 7px 11px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); }
     input { flex: 1; text-transform: uppercase; }
-    button { cursor: pointer; }
-    button:hover { border-color: var(--matrix); background: var(--matrix-dim); }
-    .box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; font-family: var(--mono); font-size: 0.78rem; min-height: 70px; color: var(--text-soft); }
+    .box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; font-family: var(--mono); font-size: 0.78rem; color: var(--text); }
     footer { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-    @media (max-width: 820px) { .tg-grid, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .tg-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -68,9 +60,8 @@
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <h1>MB7IYW</h1>
-          <span id="statusBadge" class="badge">ŁĄCZENIE</span>
-          <span id="cacheBadge" class="badge">CACHE: --</span>
-          <span class="badge">v0.5 · 15s</span>
+          <span id="statusBadge" class="badge">INIT</span>
+          <span class="badge">30s</span>
         </div>
         <div class="specs">
           <span>145.33750 MHz</span>
@@ -81,32 +72,26 @@
         </div>
       </div>
       <div class="right">
-        <span id="clock">---- -- -- --:--:--</span>
-        <button id="refreshBtn" type="button">Odśwież teraz</button>
+        <span id="clock">--:--:--</span>
+        <button id="refreshBtn" type="button">Odśwież</button>
       </div>
     </header>
 
-    <div id="alertBox" class="alert-box"></div>
     <section id="tgGrid" class="tg-grid"></section>
 
-    <div class="grid-2">
-      <section class="panel">
-        <h2>Mapa zasięgu i ortodroma (IO93)</h2>
-        <div id="qsoMap"></div>
-      </section>
-      <section class="panel">
-        <h2>Wyszukiwarka UK / HamDB i QTH</h2>
-        <form id="lookupForm" class="form">
-          <input id="lookupInput" type="text" maxlength="16" placeholder="np. GB3HF, M7OYW, JO81" autocomplete="off">
-          <button type="submit">Sprawdź</button>
-        </form>
-        <div id="lookupOut" class="box">Wpisz znak stacji lub lokator Maidenhead.</div>
-      </section>
-    </div>
+    <section class="panel">
+      <h2>Mapa i podgląd stacji (IO93)</h2>
+      <form id="lookupForm" class="form">
+        <input id="lookupInput" type="text" maxlength="16" placeholder="Znak lub lokator" autocomplete="off">
+        <button type="submit">Sprawdź</button>
+      </form>
+      <div id="lookupOut" class="box" style="margin-bottom:10px;">Gotowe.</div>
+      <div id="qsoMap"></div>
+    </section>
 
     <footer>
       <span>Aktualizacja: <strong id="lastUpd">--:--:--</strong></span>
-      <span>Tryb delikatny v0.5: max 2 req/min do s1.d4a.uk · brak Crona</span>
+      <span>Proxy: mb7iyw-proxy (cache po stronie workera)</span>
     </footer>
   </div>
 
@@ -114,7 +99,7 @@
   <script>
     const CONFIG = {
       workerUrl: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
-      pollMs: 15000,
+      pollMs: 30000,
       talkgroups: [
         { id: 26102, name: 'UK NORTH' },
         { id: 26101, name: 'UK SOUTH' },
@@ -125,7 +110,7 @@
     };
     const HOME = { lat: 53.6, lon: -1.4 };
     let ukNodes = {};
-    let map, arcLayer;
+    let inFlight = false;
 
     function pad2(n) { return String(n).padStart(2, '0'); }
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -166,93 +151,69 @@
         return `
           <article class="tg-card ${tx ? 'tx' : ''}">
             <div class="tg-top">
-              <div><div class="tg-name">${esc(tg.name)}</div><div class="tg-id">TG ${tg.id}</div></div>
+              <div><strong>${esc(tg.name)}</strong> <span style="color:var(--matrix);">TG ${tg.id}</span></div>
               <span class="badge ${tx ? 'err' : ''}">${tx ? 'TX' : 'IDLE'}</span>
             </div>
-            <div class="tx-call ${tx ? '' : 'idle'}">${tx ? esc(tx.callsign) : 'Oczekiwanie na sygnał'}</div>
-            <div class="nodes">Węzły (${listeners.length}): ${listeners.slice(0, 10).map(n => esc(n.callsign)).join(', ') || 'brak'}</div>
+            <div class="tx-call ${tx ? '' : 'idle'}">${tx ? esc(tx.callsign) : 'Brak nadawania'}</div>
+            <div class="nodes">${listeners.slice(0, 12).map(n => esc(n.callsign)).join(', ') || 'brak'}</div>
           </article>
         `;
       }).join('');
     }
 
-    function gridToLatLon(raw) {
-      const g = String(raw || '').trim().toUpperCase();
-      if (!/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(g)) return null;
-      let lon = (g.charCodeAt(0) - 65) * 20 - 180 + Number(g[2]) * 2;
-      let lat = (g.charCodeAt(1) - 65) * 10 - 90 + Number(g[3]);
-      if (g.length === 6) { lon += (g.charCodeAt(4) - 65) * (2 / 24) + (1 / 24); lat += (g.charCodeAt(5) - 65) * (1 / 24) + (0.5 / 24); }
-      else { lon += 1; lat += 0.5; }
-      return { lat, lon };
-    }
-
-    async function lookup(raw) {
-      const q = String(raw || '').trim().toUpperCase().split(/[-/\s]+/)[0];
-      const out = document.getElementById('lookupOut');
-      if (!q) return;
-      const g = gridToLatLon(q);
-      if (g) {
-        arcLayer.clearLayers();
-        L.polyline([[HOME.lat, HOME.lon], [g.lat, g.lon]], { color: '#00e676', dashArray: '5,5' }).addTo(arcLayer);
-        map.fitBounds([[HOME.lat, HOME.lon], [g.lat, g.lon]], { padding: [30, 30], maxZoom: 9 });
-        out.textContent = q + ' · ' + g.lat.toFixed(2) + ', ' + g.lon.toFixed(2);
-        return;
-      }
-      if (ukNodes[q]) {
-        const n = ukNodes[q];
-        out.textContent = q + ' · ' + [n.q, n.f && n.f + ' MHz', n.c && 'CTCSS ' + n.c, n.g].filter(Boolean).join(' | ');
-        const dg = gridToLatLon(n.g);
-        if (dg) { arcLayer.clearLayers(); L.polyline([[HOME.lat, HOME.lon], [dg.lat, dg.lon]], { color: '#00e676', dashArray: '5,5' }).addTo(arcLayer); }
-        return;
-      }
-      try {
-        const r = await fetch('https://api.hamdb.org/' + encodeURIComponent(q) + '/json/mb7iyw-v05');
-        const d = await r.json();
-        const c = d?.hamdb?.callsign;
-        out.textContent = (d?.hamdb?.messages?.status === 'OK' && c)
-          ? (q + ' · ' + [c.fname, c.name, c.addr2, c.country, c.grid].filter(Boolean).join(' | '))
-          : ('Brak wpisu dla ' + q);
-      } catch (_) { out.textContent = 'Błąd HamDB'; }
-    }
-
     async function poll() {
-      if (document.hidden) return;
+      if (document.hidden || inFlight) return;
+      inFlight = true;
       const badge = document.getElementById('statusBadge');
-      const cacheBadge = document.getElementById('cacheBadge');
-      const alertBox = document.getElementById('alertBox');
       try {
         const res = await fetch(CONFIG.workerUrl, { cache: 'no-store' });
-        cacheBadge.textContent = 'CACHE: ' + (res.headers.get('X-MB7IYW-Cache') || '--');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const nodes = extractNodes(data);
         renderCards(nodes);
-        badge.textContent = 'ONLINE (' + nodes.length + ')';
+        badge.textContent = 'ONLINE';
         badge.className = 'badge ok';
-        alertBox.classList.remove('visible');
         const d = new Date();
         document.getElementById('lastUpd').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
       } catch (e) {
-        badge.textContent = 'BŁĄD API';
+        badge.textContent = 'ERR';
         badge.className = 'badge err';
-        alertBox.textContent = 'API niedostępne (' + e.message + '). Ponowna próba za 15 s.';
-        alertBox.classList.add('visible');
+        document.getElementById('lookupOut').textContent = 'Błąd API: ' + e.message;
+      } finally {
+        inFlight = false;
       }
     }
 
-    map = L.map('qsoMap', { center: [HOME.lat, HOME.lon], zoom: 6 });
+    const map = L.map('qsoMap', { center: [HOME.lat, HOME.lon], zoom: 6 });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 13, minZoom: 2, attribution: '&copy; OpenStreetMap' }).addTo(map);
     L.circleMarker([HOME.lat, HOME.lon], { radius: 7, color: '#00e676', fillColor: '#00e676', fillOpacity: 0.9 }).addTo(map);
-    arcLayer = L.layerGroup().addTo(map);
 
-    document.getElementById('lookupForm').addEventListener('submit', e => { e.preventDefault(); lookup(document.getElementById('lookupInput').value); });
+    document.getElementById('lookupForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const q = document.getElementById('lookupInput').value.trim().toUpperCase();
+      const out = document.getElementById('lookupOut');
+      if (!q) return;
+      if (ukNodes[q]) {
+        const n = ukNodes[q];
+        out.textContent = q + ' | ' + [n.q, n.f && n.f + ' MHz', n.c && 'CTCSS ' + n.c, n.g].filter(Boolean).join(' | ');
+        return;
+      }
+      try {
+        const r = await fetch('https://api.hamdb.org/' + encodeURIComponent(q) + '/json/mb7iyw');
+        const d = await r.json();
+        const c = d?.hamdb?.callsign;
+        out.textContent = (d?.hamdb?.messages?.status === 'OK' && c)
+          ? (q + ' | ' + [c.fname, c.name, c.addr2, c.country, c.grid].filter(Boolean).join(' | '))
+          : ('Brak wpisu: ' + q);
+      } catch (_) { out.textContent = 'Błąd HamDB'; }
+    });
+
     document.getElementById('refreshBtn').addEventListener('click', poll);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
-
     fetch('./uk-nodes.json').then(r => r.ok ? r.json() : {}).then(d => { if (d && typeof d === 'object') ukNodes = d; }).catch(() => {});
     setInterval(() => {
       const d = new Date();
-      document.getElementById('clock').textContent = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      document.getElementById('clock').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
     }, 1000);
     renderCards([]);
     poll();
