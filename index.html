@@ -777,7 +777,9 @@
       background: #040906;
       z-index: 1;
     }
-
+#qsoMap .leaflet-tile-pane {
+      filter: grayscale(100%) invert(100%) sepia(100%) hue-rotate(85deg) saturate(165%) brightness(74%) contrast(105%);
+    }
     .leaflet-container {
       background: #040906;
       font-family: var(--mono);
@@ -1812,7 +1814,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const CONFIG = {
-      version: 'v3.1.0',
+      version: 'v3.1.1',
       workerBase: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
       audioStreamUrl: 'https://audio.szczepanik.uk/mb7iyw.mp3',
       ukNodesUrl: './uk-nodes.json',
@@ -2883,9 +2885,10 @@
         attributionControl: false
       });
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 13,
-        minZoom: 2
+        minZoom: 2,
+        attribution: '&copy; OpenStreetMap'
       }).addTo(leafletMap);
 
       if (HOME_COORDS) {
