@@ -28,7 +28,7 @@
       --red: #ff3b4e;
       --red-dim: rgba(255, 59, 78, 0.18);
       --amber: #f5b041;
-      --amber-dim: rgba(245, 176, 65, 0.15);
+      --amber-dim: rgba(245, 176, 65, 0.16);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
@@ -175,19 +175,19 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .clock-box {
       display: inline-flex;
       align-items: center;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 6px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       font-family: var(--mono);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 600;
       color: var(--matrix-bright);
       letter-spacing: 0.04em;
@@ -197,12 +197,12 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 6px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       letter-spacing: 0.04em;
       color: var(--text);
     }
@@ -223,6 +223,11 @@
     .dot.error {
       background: var(--red);
       box-shadow: 0 0 8px var(--red);
+    }
+
+    .dot.warn {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
     }
 
     .dot.tx {
@@ -247,7 +252,7 @@
     .lang-switch button {
       border: none;
       border-radius: 0;
-      padding: 7px 11px;
+      padding: 7px 10px;
       background: transparent;
       color: var(--muted);
       font-weight: 600;
@@ -270,7 +275,7 @@
     button {
       font-family: var(--mono);
       font-size: 0.76rem;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--surface-alt);
@@ -283,6 +288,328 @@
       background: rgba(0, 230, 118, 0.12);
       border-color: var(--matrix);
       color: var(--matrix-bright);
+    }
+
+    button.btn-active {
+      border-color: var(--matrix);
+      background: var(--matrix-dim);
+      color: var(--matrix-bright);
+    }
+
+    button.btn-armed {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Zwijane panele narzedziowe: Alerty i Statystyki */
+    .drawer-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 15px 18px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-panel.open {
+      display: flex;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .drawer-head h2 {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--matrix);
+    }
+
+    .alert-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .control-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+    }
+
+    .control-label {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, input[type="text"] {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--matrix);
+    }
+
+    .watchlist-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 12px;
+      font-family: var(--mono);
+    }
+
+    .watchlist-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .watchlist-form input {
+      flex: 1 1 200px;
+      text-transform: uppercase;
+    }
+
+    .watchlist-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 24px;
+      align-items: center;
+    }
+
+    .watch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 176, 65, 0.55);
+      color: var(--amber);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .watch-chip button {
+      border: none;
+      background: none;
+      color: var(--amber);
+      padding: 0 2px;
+      font-size: 0.78rem;
+      line-height: 1;
+    }
+
+    .watch-chip button:hover {
+      background: none;
+      color: #ffffff;
+    }
+
+    .hint-text {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Statystyki i wykres godzinowy */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--mono);
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--matrix-bright);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stats-columns {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+    }
+
+    .stats-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: var(--mono);
+    }
+
+    .stats-box-title {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hour-chart {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      align-items: end;
+      gap: 3px;
+      height: 112px;
+      padding-top: 10px;
+    }
+
+    .hour-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .hour-bar-wrap {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      background: rgba(0, 230, 118, 0.04);
+      border-radius: 2px;
+    }
+
+    .hour-bar {
+      width: 100%;
+      background: var(--matrix);
+      border-radius: 2px 2px 0 0;
+      min-height: 2px;
+      transition: height 0.2s;
+    }
+
+    .hour-bar.empty {
+      background: var(--border);
+      opacity: 0.5;
+    }
+
+    .hour-lbl {
+      font-size: 0.6rem;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-soft);
+    }
+
+    .bar-track {
+      height: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--matrix);
+    }
+
+    .top-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .top-meta {
+      color: var(--muted);
+      font-size: 0.72rem;
     }
 
     /* Mobilny pasek szybkiego podgladu i filtra grup */
@@ -371,6 +698,12 @@
       background: var(--amber-dim);
     }
 
+    .type-tag.watch {
+      color: #111a14;
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
     .station-btn {
       background: none;
       border: none;
@@ -451,6 +784,12 @@
       background: linear-gradient(180deg, rgba(255, 59, 78, 0.14) 0%, var(--surface) 75%);
     }
 
+    .tg-card.transmitting.watched-hit {
+      border-color: var(--amber);
+      box-shadow: 0 0 22px rgba(245, 176, 65, 0.34);
+      background: linear-gradient(180deg, rgba(245, 176, 65, 0.18) 0%, var(--surface) 75%);
+    }
+
     .tg-top {
       display: flex;
       justify-content: space-between;
@@ -503,7 +842,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      min-height: 64px;
+      min-height: 66px;
     }
 
     .tg-card.transmitting .tg-active-box {
@@ -547,6 +886,13 @@
       font-size: 0.77rem;
       color: var(--text-soft);
       word-break: break-word;
+    }
+
+    .talker-geo {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--cyan);
+      font-weight: 600;
     }
 
     .talker-timer {
@@ -653,6 +999,14 @@
       word-break: break-word;
     }
 
+    .geo-inline {
+      display: inline-block;
+      margin-left: 6px;
+      color: var(--cyan);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
     td.col-tg {
       white-space: nowrap;
       width: 1%;
@@ -695,7 +1049,6 @@
       padding: 20px 10px;
     }
 
-    /* Zwarta, czytelna belka informacyjna na dole */
     footer {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -876,21 +1229,29 @@
       .header-right {
         width: 100%;
         justify-content: space-between;
-        gap: 8px;
+        gap: 7px;
       }
 
       .clock-box {
-        font-size: 0.76rem;
+        font-size: 0.75rem;
         padding: 7px 9px;
       }
 
       .status-pill {
-        font-size: 0.74rem;
+        font-size: 0.73rem;
         padding: 7px 9px;
       }
 
-      .lang-switch button {
-        padding: 7px 10px;
+      .alert-controls-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stats-columns {
+        grid-template-columns: 1fr;
       }
 
       .mobile-tg-bar {
@@ -924,7 +1285,6 @@
         font-size: 0.88rem;
       }
 
-      /* Zamiana tabeli na pionowe karty mobilne bez przewijania na boki */
       table, thead, tbody, tr, td {
         display: block;
         width: 100%;
@@ -1011,7 +1371,6 @@
         justify-content: space-between;
       }
 
-      /* Karta stacji wysuwana od dolu na telefonie */
       .modal-backdrop {
         align-items: flex-end;
         padding: 0;
@@ -1046,12 +1405,13 @@
           <h1><button type="button" class="title-trigger" data-station-call="MB7IYW">MB7IYW</button></h1>
           <span id="gwBadge" class="badge">BRAMKA: SPRAWDZANIE</span>
           <span id="gwTgBadge" class="badge">TG: --</span>
-          <span id="verBadge" class="badge ver">v2.2.0</span>
+          <span id="verBadge" class="badge ver">v2.3.0</span>
         </div>
         <div class="station-specs">
           <span>145.33750 MHz</span>
           <span>CTCSS 110.9 Hz</span>
           <span>OP: <button type="button" class="station-btn" data-station-call="M7OYW">M7OYW</button></span>
+          <span>QTH: IO93</span>
           <span>NET: FM261</span>
         </div>
       </div>
@@ -1062,12 +1422,85 @@
           <span id="apiDot" class="dot"></span>
           <span id="apiStatus">ŁĄCZENIE</span>
         </div>
+        <button id="alertsToggleBtn" type="button" class="tool-btn">
+          <span id="alertsDot" class="dot"></span>
+          <span id="alertsBtnLbl">Alerty</span>
+        </button>
+        <button id="statsToggleBtn" type="button" class="tool-btn">
+          <span id="statsBtnLbl">Statystyki</span>
+        </button>
         <div class="lang-switch" role="group" aria-label="Language">
           <button id="langPlBtn" type="button" data-lang="pl">PL</button>
           <button id="langEnBtn" type="button" data-lang="en">EN</button>
         </div>
       </div>
     </header>
+
+    <!-- Panel Pager i Watchlist -->
+    <section id="alertsPanel" class="drawer-panel" aria-label="Alerty i Watchlist">
+      <div class="drawer-head">
+        <h2 id="alertsPanelTitle">Pager i lista obserwowanych stacji (Watchlist)</h2>
+        <button id="testBeepBtn" type="button">Test dźwięku</button>
+      </div>
+
+      <div class="alert-controls-grid">
+        <div class="control-box">
+          <span id="lblSound" class="control-label">Sygnał dźwiękowy</span>
+          <div class="control-row">
+            <button id="soundToggleBtn" type="button">WYŁĄCZONY</button>
+          </div>
+          <span id="soundHint" class="hint-text">Generowany lokalnie przez Web Audio API.</span>
+        </div>
+
+        <div class="control-box">
+          <span id="lblNotify" class="control-label">Powiadomienia systemowe</span>
+          <div class="control-row">
+            <button id="notifyToggleBtn" type="button">WYŁĄCZONE</button>
+          </div>
+          <span id="notifyHint" class="hint-text">Wymaga zgody przeglądarki (iOS: w trybie aplikacji).</span>
+        </div>
+
+        <div class="control-box">
+          <span id="lblAlertMode" class="control-label">Wyzwalanie alertu</span>
+          <select id="alertModeSelect">
+            <option value="all">Wszystkie 4 grupy</option>
+            <option value="selected">Tylko wybrana grupa</option>
+            <option value="watchlist">Tylko znaki z Watchlist</option>
+          </select>
+          <span id="modeHint" class="hint-text">Znaki z Watchlist zawsze wywołują podwójny ton.</span>
+        </div>
+      </div>
+
+      <div class="watchlist-bar">
+        <span id="lblWatchlist" class="control-label">Obserwowane znaki (Watchlist)</span>
+        <form id="watchlistForm" class="watchlist-form">
+          <input id="watchlistInput" type="text" maxlength="16" placeholder="np. M7OYW, G0DEMO" autocomplete="off">
+          <button id="watchlistAddBtn" type="submit">Dodaj znak</button>
+        </form>
+        <div id="watchlistChips" class="watchlist-chips"></div>
+      </div>
+    </section>
+
+    <!-- Panel Statystyk i Wykresu 24h -->
+    <section id="statsPanel" class="drawer-panel" aria-label="Statystyki ruchu">
+      <div class="drawer-head">
+        <h2 id="statsPanelTitle">Statystyki ruchu (ostatnie 250 transmisji)</h2>
+        <span id="statsRefHint" class="hint-text">Odniesienie dystansu: IO93</span>
+      </div>
+      <div id="statsKpiGrid" class="kpi-grid"></div>
+      <div class="stats-columns">
+        <div class="stats-box">
+          <div id="statsHourTitle" class="stats-box-title">Rozkład godzinowy (00-23)</div>
+          <div id="hourChart" class="hour-chart"></div>
+        </div>
+        <div class="stats-box">
+          <div id="statsTgTitle" class="stats-box-title">Udział grup TG</div>
+          <div id="tgShareBars" class="bar-list"></div>
+          <div id="statsTopTitle" class="stats-box-title" style="margin-top:6px;">Najaktywniejsze stacje</div>
+          <div id="topStationsList" class="top-list"></div>
+        </div>
+      </div>
+    </section>
 
     <nav id="mobileTgBar" class="mobile-tg-bar" aria-label="Szybki wybór grup"></nav>
 
@@ -1080,6 +1513,7 @@
         <h2 id="logTitle">Ostatnia aktywność (wszystkie 4 grupy)</h2>
         <div class="header-right">
           <button id="resetFilterBtn" type="button" style="display:none;">Pokaż wszystkie</button>
+          <button id="exportCsvBtn" type="button">Eksport CSV</button>
           <button id="clearLogBtn" type="button">Wyczyść historię</button>
         </div>
       </div>
@@ -1109,7 +1543,7 @@
       <span class="footer-sep" aria-hidden="true">|</span>
       <div class="footer-item">
         <span id="footVerLabel" class="footer-label">Wersja:</span>
-        <span id="footerVer" class="footer-val">v2.2.0</span>
+        <span id="footerVer" class="footer-val">v2.3.0</span>
       </div>
       <span class="footer-sep" aria-hidden="true">|</span>
       <div class="footer-item">
@@ -1132,17 +1566,19 @@
 
   <script>
     const CONFIG = {
-      version: 'v2.2.0',
+      version: 'v2.3.0',
       apiUrl: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
       hamDbBase: 'https://api.hamdb.org',
       hamDbApp: 'mb7iyw-monitor',
       gatewayCallsign: 'MB7IYW',
+      gatewayGrid: 'IO93',
       pollIntervalMs: 2000,
-      maxHistory: 50,
+      maxHistory: 250,
       lookupTtlMs: 7 * 24 * 60 * 60 * 1000,
       storageKey: 'mb7iyw_last_heard_v1',
       langKey: 'mb7iyw_lang_v1',
-      lookupCacheKey: 'mb7iyw_call_cache_v1',
+      lookupCacheKey: 'mb7iyw_call_cache_v2',
+      alertsKey: 'mb7iyw_alerts_v1',
       talkgroups: [
         { id: 26102, name: 'UK NORTH', isDefault: true },
         { id: 26101, name: 'UK SOUTH', isDefault: false },
@@ -1157,6 +1593,7 @@
           ctcss: '110.9 Hz',
           operator: 'M7OYW',
           region: 'South Yorkshire, UK',
+          grid: 'IO93',
           network: 'FM261 (s1.d4a.uk)'
         }
       }
@@ -1174,6 +1611,39 @@
         apiConnecting: 'ŁĄCZENIE',
         apiError: 'BŁĄD API',
         apiOnline: (count) => 'ONLINE (' + count + ')',
+        alertsBtn: 'Alerty',
+        statsBtn: 'Statystyki',
+        alertsPanelTitle: 'Pager i lista obserwowanych stacji (Watchlist)',
+        testBeep: 'Test dźwięku',
+        lblSound: 'Sygnał dźwiękowy',
+        soundOn: 'WŁĄCZONY',
+        soundOff: 'WYŁĄCZONY',
+        soundHint: 'Generowany lokalnie przez Web Audio API.',
+        lblNotify: 'Powiadomienia systemowe',
+        notifyOn: 'WŁĄCZONE',
+        notifyOff: 'WYŁĄCZONE',
+        notifyBlocked: 'ZABLOKOWANE',
+        notifyUnsupported: 'NIEOBSŁUGIWANE',
+        notifyHint: 'Wymaga zgody przeglądarki (iOS: w trybie aplikacji).',
+        lblAlertMode: 'Wyzwalanie alertu',
+        modeAll: 'Wszystkie 4 grupy',
+        modeSelected: 'Tylko wybrana grupa',
+        modeWatchlist: 'Tylko znaki z Watchlist',
+        modeHint: 'Znaki z Watchlist zawsze wywołują podwójny ton.',
+        lblWatchlist: 'Obserwowane znaki (Watchlist)',
+        watchPlaceholder: 'np. M7OYW, G0DEMO',
+        watchAdd: 'Dodaj znak',
+        watchEmpty: 'Brak dodanych znaków. Wpisz znak i kliknij Dodaj.',
+        statsPanelTitle: 'Statystyki ruchu (bufor 250 transmisji)',
+        statsRefHint: (grid) => 'Odniesienie dystansu: ' + grid,
+        kpiTotalTx: 'Transmisje',
+        kpiAirTime: 'Łączny czas',
+        kpiTopTg: 'Najaktywniejsza TG',
+        kpiTopCall: 'Najczęstsza stacja',
+        statsHourTitle: 'Rozkład godzinowy (00-23)',
+        statsTgTitle: 'Udział grup TG',
+        statsTopTitle: 'Top 5 stacji',
+        statsNoData: 'Brak danych w historii.',
         defaultTag: ' (DOMYŚLNA)',
         txActive: 'NADAWANIE',
         idleState: 'CISZA',
@@ -1185,9 +1655,11 @@
         etccHint: 'Bramka / przemiennik UK',
         plRptHint: 'Przemiennik PL',
         bridgeHint: 'Mostek / łącze sieciowe',
+        localGrid: (g) => 'Lokalnie (' + g + ')',
         logTitleAll: 'Ostatnia aktywność (wszystkie 4 grupy)',
         logTitleFiltered: (id, name) => 'Ostatnia aktywność: TG ' + id + ' (' + name + ')',
         showAll: 'Pokaż wszystkie',
+        exportCsv: 'Eksport CSV',
         clearLog: 'Wyczyść historię',
         thDateTime: 'Data i godzina',
         thCall: 'Stacja',
@@ -1205,6 +1677,8 @@
         modalOp: 'Operator',
         modalRegion: 'Region',
         modalNet: 'Sieć',
+        modalGrid: 'Lokator',
+        modalGeo: 'Dystans i azymut',
         modalRefState: 'Status w reflektorze',
         modalRefTg: 'Aktywna grupa',
         modalRefMon: 'Monitorowane TG',
@@ -1214,12 +1688,16 @@
         modalStateOnline: 'POŁĄCZONY (ONLINE)',
         modalStateOffline: 'Poza listą aktywnych węzłów',
         modalNoHamDb: 'Brak wpisu w publicznej bazie HamDB',
+        btnWatchAdd: 'Dodaj do Watchlist',
+        btnWatchRemove: 'Usuń z Watchlist',
         btnFindEtcc: 'Znajdź w ukrepeater.net',
         btnOpenEtcc: 'Portal ukrepeater.net',
         btnFindPl: 'Znajdź w przemienniki.eu',
         btnOpenPl: 'Portal przemienniki.eu',
         btnQrz: 'Profil QRZ.com',
-        btnClose: 'Zamknij'
+        btnClose: 'Zamknij',
+        notifTitle: (call, tg) => call + ' nadaje na TG ' + tg,
+        notifWatchPrefix: '[WATCHLIST] '
       },
       en: {
         pageTitle: 'MB7IYW | SVXLink Monitor',
@@ -1232,6 +1710,39 @@
         apiConnecting: 'CONNECTING',
         apiError: 'API ERROR',
         apiOnline: (count) => 'ONLINE (' + count + ')',
+        alertsBtn: 'Alerts',
+        statsBtn: 'Stats',
+        alertsPanelTitle: 'Pager & Station Watchlist',
+        testBeep: 'Test beep',
+        lblSound: 'Audio alert',
+        soundOn: 'ENABLED',
+        soundOff: 'DISABLED',
+        soundHint: 'Generated locally via Web Audio API.',
+        lblNotify: 'System notifications',
+        notifyOn: 'ENABLED',
+        notifyOff: 'DISABLED',
+        notifyBlocked: 'BLOCKED',
+        notifyUnsupported: 'UNSUPPORTED',
+        notifyHint: 'Requires browser permission (iOS: installed web app).',
+        lblAlertMode: 'Alert trigger',
+        modeAll: 'All 4 talkgroups',
+        modeSelected: 'Selected talkgroup only',
+        modeWatchlist: 'Watchlist callsigns only',
+        modeHint: 'Watchlist hits always play a double tone.',
+        lblWatchlist: 'Watched callsigns (Watchlist)',
+        watchPlaceholder: 'e.g. M7OYW, G0DEMO',
+        watchAdd: 'Add call',
+        watchEmpty: 'No callsigns added yet. Enter a callsign above.',
+        statsPanelTitle: 'Traffic analytics (last 250 transmissions)',
+        statsRefHint: (grid) => 'Distance reference: ' + grid,
+        kpiTotalTx: 'Transmissions',
+        kpiAirTime: 'Total air time',
+        kpiTopTg: 'Busiest TG',
+        kpiTopCall: 'Top station',
+        statsHourTitle: 'Hourly activity (00-23)',
+        statsTgTitle: 'Talkgroup share',
+        statsTopTitle: 'Top 5 stations',
+        statsNoData: 'No history recorded yet.',
         defaultTag: ' (DEFAULT)',
         txActive: 'TX ACTIVE',
         idleState: 'IDLE',
@@ -1243,9 +1754,11 @@
         etccHint: 'UK gateway / repeater',
         plRptHint: 'PL repeater',
         bridgeHint: 'Network bridge / trunk',
+        localGrid: (g) => 'Local (' + g + ')',
         logTitleAll: 'Recent activity (all 4 talkgroups)',
         logTitleFiltered: (id, name) => 'Recent activity: TG ' + id + ' (' + name + ')',
         showAll: 'Show all',
+        exportCsv: 'Export CSV',
         clearLog: 'Clear history',
         thDateTime: 'Date & time',
         thCall: 'Station',
@@ -1263,6 +1776,8 @@
         modalOp: 'Operator',
         modalRegion: 'Region',
         modalNet: 'Network',
+        modalGrid: 'Grid locator',
+        modalGeo: 'Distance & bearing',
         modalRefState: 'Reflector status',
         modalRefTg: 'Active TG',
         modalRefMon: 'Monitored TGs',
@@ -1272,12 +1787,16 @@
         modalStateOnline: 'CONNECTED (ONLINE)',
         modalStateOffline: 'Not on active node list',
         modalNoHamDb: 'No record in public HamDB database',
+        btnWatchAdd: 'Add to Watchlist',
+        btnWatchRemove: 'Remove from Watchlist',
         btnFindEtcc: 'Find on ukrepeater.net',
         btnOpenEtcc: 'Open ukrepeater.net',
         btnFindPl: 'Find on przemienniki.eu',
         btnOpenPl: 'Open przemienniki.eu',
         btnQrz: 'QRZ.com profile',
-        btnClose: 'Close'
+        btnClose: 'Close',
+        notifTitle: (call, tg) => call + ' transmitting on TG ' + tg,
+        notifWatchPrefix: '[WATCHLIST] '
       }
     };
 
@@ -1286,9 +1805,13 @@
     const pendingLookups = new Set();
     let callCache = loadCallCache();
     let historyLog = loadHistory();
+    let alertSettings = loadAlertSettings();
     let currentLang = loadLanguage();
     let selectedTgFilter = null;
     let activeModalCall = null;
+    let alertsOpen = false;
+    let statsOpen = false;
+    let audioCtx = null;
 
     let appState = {
       status: 'connecting',
@@ -1317,6 +1840,7 @@
       footSrcLabel: document.getElementById('footSrcLabel'),
       clockLocal: document.getElementById('clockLocal'),
       clearLogBtn: document.getElementById('clearLogBtn'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
       resetFilterBtn: document.getElementById('resetFilterBtn'),
       langPlBtn: document.getElementById('langPlBtn'),
       langEnBtn: document.getElementById('langEnBtn'),
@@ -1325,6 +1849,38 @@
       thInfo: document.getElementById('thInfo'),
       thGroup: document.getElementById('thGroup'),
       thDuration: document.getElementById('thDuration'),
+      alertsToggleBtn: document.getElementById('alertsToggleBtn'),
+      alertsDot: document.getElementById('alertsDot'),
+      alertsBtnLbl: document.getElementById('alertsBtnLbl'),
+      statsToggleBtn: document.getElementById('statsToggleBtn'),
+      statsBtnLbl: document.getElementById('statsBtnLbl'),
+      alertsPanel: document.getElementById('alertsPanel'),
+      alertsPanelTitle: document.getElementById('alertsPanelTitle'),
+      testBeepBtn: document.getElementById('testBeepBtn'),
+      lblSound: document.getElementById('lblSound'),
+      soundToggleBtn: document.getElementById('soundToggleBtn'),
+      soundHint: document.getElementById('soundHint'),
+      lblNotify: document.getElementById('lblNotify'),
+      notifyToggleBtn: document.getElementById('notifyToggleBtn'),
+      notifyHint: document.getElementById('notifyHint'),
+      lblAlertMode: document.getElementById('lblAlertMode'),
+      alertModeSelect: document.getElementById('alertModeSelect'),
+      modeHint: document.getElementById('modeHint'),
+      lblWatchlist: document.getElementById('lblWatchlist'),
+      watchlistForm: document.getElementById('watchlistForm'),
+      watchlistInput: document.getElementById('watchlistInput'),
+      watchlistAddBtn: document.getElementById('watchlistAddBtn'),
+      watchlistChips: document.getElementById('watchlistChips'),
+      statsPanel: document.getElementById('statsPanel'),
+      statsPanelTitle: document.getElementById('statsPanelTitle'),
+      statsRefHint: document.getElementById('statsRefHint'),
+      statsKpiGrid: document.getElementById('statsKpiGrid'),
+      statsHourTitle: document.getElementById('statsHourTitle'),
+      hourChart: document.getElementById('hourChart'),
+      statsTgTitle: document.getElementById('statsTgTitle'),
+      tgShareBars: document.getElementById('tgShareBars'),
+      statsTopTitle: document.getElementById('statsTopTitle'),
+      topStationsList: document.getElementById('topStationsList'),
       stationModal: document.getElementById('stationModal'),
       modalCallTitle: document.getElementById('modalCallTitle'),
       modalRows: document.getElementById('modalRows'),
@@ -1359,9 +1915,22 @@
 
     function formatDuration(seconds) {
       const s = Math.max(0, Math.floor(seconds));
-      const mins = Math.floor(s / 60);
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
       const secs = s % 60;
+      if (hrs > 0) {
+        return hrs + ':' + pad2(mins) + ':' + pad2(secs);
+      }
       return pad2(mins) + ':' + pad2(secs);
+    }
+
+    function parseDurationToSec(val) {
+      if (typeof val === 'number' && !Number.isNaN(val)) return val;
+      const parts = String(val || '0:00').split(':').map(Number);
+      if (parts.some(Number.isNaN)) return 0;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return parts[0] || 0;
     }
 
     function updateClock() {
@@ -1369,6 +1938,65 @@
       els.clockLocal.textContent = formatDateIso(now) + ' ' + formatTime24(now);
     }
 
+    /* Konwersja Maidenhead -> wspolrzedne, dystans i azymut */
+    function gridToLatLon(rawGrid) {
+      const g = String(rawGrid || '').trim().toUpperCase();
+      if (!/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(g)) return null;
+      let lon = (g.charCodeAt(0) - 65) * 20 - 180;
+      let lat = (g.charCodeAt(1) - 65) * 10 - 90;
+      lon += Number(g[2]) * 2;
+      lat += Number(g[3]) * 1;
+      if (g.length === 6) {
+        lon += (g.charCodeAt(4) - 65) * (2 / 24) + (1 / 24);
+        lat += (g.charCodeAt(5) - 65) * (1 / 24) + (0.5 / 24);
+      } else {
+        lon += 1.0;
+        lat += 0.5;
+      }
+      return { lat, lon, grid: g };
+    }
+
+    const HOME_COORDS = gridToLatLon(CONFIG.gatewayGrid);
+
+    function computeGeoFromGrid(targetGrid) {
+      if (!HOME_COORDS || !targetGrid) return null;
+      const dest = gridToLatLon(targetGrid);
+      if (!dest) return null;
+
+      if (dest.grid.slice(0, 4) === HOME_COORDS.grid.slice(0, 4) && dest.grid.length === 4) {
+        return { local: true, grid: dest.grid, km: 0, mi: 0, bearing: null, compass: '' };
+      }
+
+      const toRad = (deg) => deg * Math.PI / 180;
+      const toDeg = (rad) => rad * 180 / Math.PI;
+      const lat1 = toRad(HOME_COORDS.lat);
+      const lat2 = toRad(dest.lat);
+      const dLat = toRad(dest.lat - HOME_COORDS.lat);
+      const dLon = toRad(dest.lon - HOME_COORDS.lon);
+
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+      const km = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      if (km < 1) {
+        return { local: true, grid: dest.grid, km: 0, mi: 0, bearing: null, compass: '' };
+      }
+
+      const mi = Math.round(km * 0.621371);
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      const bearing = Math.round((toDeg(Math.atan2(y, x)) + 360) % 360);
+      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      const compass = dirs[Math.round(bearing / 45) % 8];
+
+      return { local: false, grid: dest.grid, km, mi, bearing, compass };
+    }
+
+    function formatGeoShort(geo) {
+      if (!geo) return '';
+      if (geo.local) return t().localGrid(geo.grid);
+      return geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass;
+    }
+
+    /* Pamiec lokalna */
     function loadLanguage() {
       try {
         const saved = localStorage.getItem(CONFIG.langKey);
@@ -1423,6 +2051,112 @@
       } catch (_) {}
     }
 
+    function loadAlertSettings() {
+      const defaults = { sound: false, notify: false, mode: 'all', watchlist: [] };
+      try {
+        const raw = localStorage.getItem(CONFIG.alertsKey);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          sound: Boolean(parsed.sound),
+          notify: Boolean(parsed.notify),
+          mode: ['all', 'selected', 'watchlist'].includes(parsed.mode) ? parsed.mode : 'all',
+          watchlist: Array.isArray(parsed.watchlist)
+            ? parsed.watchlist.map(s => String(s).trim().toUpperCase()).filter(Boolean)
+            : []
+        };
+      } catch (_) {
+        return defaults;
+      }
+    }
+
+    function saveAlertSettings() {
+      try {
+        localStorage.setItem(CONFIG.alertsKey, JSON.stringify(alertSettings));
+      } catch (_) {}
+    }
+
+    /* Silnik audio i powiadomien */
+    function ensureAudioContext() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playTone(isPriority) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const playNote = (freq, startOffset, dur, vol) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.0001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(vol, now + startOffset + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + dur + 0.02);
+        };
+
+        if (isPriority) {
+          playNote(880, 0, 0.1, 0.12);
+          playNote(1318.5, 0.12, 0.13, 0.13);
+        } else {
+          playNote(660, 0, 0.11, 0.08);
+        }
+      } catch (_) {}
+    }
+
+    function isCallWatched(rawCall) {
+      if (!alertSettings.watchlist.length) return false;
+      const full = String(rawCall || '').trim().toUpperCase();
+      const base = full.split(/[-/\s]+/)[0];
+      return alertSettings.watchlist.includes(full) || alertSettings.watchlist.includes(base);
+    }
+
+    function triggerTxAlert(callsign, tgId, infoText) {
+      if (!alertSettings.sound && !alertSettings.notify) return;
+      const watched = isCallWatched(callsign);
+
+      let shouldFire = false;
+      if (watched) {
+        shouldFire = true;
+      } else if (alertSettings.mode === 'all') {
+        shouldFire = true;
+      } else if (alertSettings.mode === 'selected') {
+        shouldFire = selectedTgFilter === null || selectedTgFilter === tgId;
+      } else if (alertSettings.mode === 'watchlist') {
+        shouldFire = false;
+      }
+
+      if (!shouldFire) return;
+
+      if (alertSettings.sound) {
+        playTone(watched);
+      }
+
+      if (alertSettings.notify && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          const tgObj = TG_MAP.get(tgId);
+          const prefix = watched ? t().notifWatchPrefix : '';
+          const title = prefix + t().notifTitle(callsign, tgId + (tgObj ? (' ' + tgObj.name) : ''));
+          const body = infoText || 'MB7IYW SVXLink Monitor';
+          new Notification(title, { body, tag: 'mb7iyw-tx-' + tgId });
+        } catch (_) {}
+      }
+    }
+
+    /* Klasyfikacja stacji i HamDB */
     function inferOpCountry(base) {
       if (/^(M[0-9]|2[E-W][0-9]|G[0-9])/.test(base)) return 'UK';
       if (/^(SP|SQ|SO|SN|HF|3Z)[0-9]/.test(base)) return 'PL';
@@ -1455,33 +2189,15 @@
       }
 
       if (/^MB[67][A-Z0-9]{2,4}$/.test(base)) {
-        return {
-          kind: 'uk_gw',
-          badge: 'GW UK',
-          badgeClass: 'infra',
-          base,
-          useHamDb: false
-        };
+        return { kind: 'uk_gw', badge: 'GW UK', badgeClass: 'infra', base, useHamDb: false };
       }
 
       if (/^GB[37][A-Z0-9]{2,4}$/.test(base)) {
-        return {
-          kind: 'uk_rpt',
-          badge: 'RPT UK',
-          badgeClass: 'infra',
-          base,
-          useHamDb: false
-        };
+        return { kind: 'uk_rpt', badge: 'RPT UK', badgeClass: 'infra', base, useHamDb: false };
       }
 
       if (/^SR[0-9][A-Z0-9]{1,4}$/.test(base)) {
-        return {
-          kind: 'pl_rpt',
-          badge: 'RPT PL',
-          badgeClass: 'infra',
-          base,
-          useHamDb: true
-        };
+        return { kind: 'pl_rpt', badge: 'RPT PL', badgeClass: 'infra', base, useHamDb: true };
       }
 
       if (suffix === 'L' || suffix === 'R') {
@@ -1507,15 +2223,19 @@
     function renderStationElement(rawCall, showBadge) {
       const cls = classifyStation(rawCall);
       const display = escapeHtml(rawCall);
+      const watched = isCallWatched(rawCall);
       const badgeHtml = showBadge
         ? '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>'
+        : '';
+      const watchHtml = (showBadge && watched)
+        ? '<span class="type-tag watch">WATCH</span>'
         : '';
 
       let btnClass = 'station-btn';
       if (cls.badgeClass === 'infra') btnClass += ' infra-btn';
       if (cls.badgeClass === 'sys') btnClass += ' sys-btn';
 
-      return '<span class="entity-wrap">' + badgeHtml +
+      return '<span class="entity-wrap">' + badgeHtml + watchHtml +
         '<button type="button" class="' + btnClass + '" data-station-call="' + escapeHtml(rawCall) + '">' +
         display + '</button></span>';
     }
@@ -1528,23 +2248,33 @@
       return s;
     }
 
-    function formatHamDbSummary(record) {
-      if (!record || typeof record !== 'object') return '';
+    function parseHamDbRecord(record) {
+      if (!record || typeof record !== 'object') return { summary: '', grid: '' };
       const fname = cleanField(record.fname);
       const lname = cleanField(record.name);
       const fullName = [fname, lname].filter(Boolean).join(' ');
       const city = cleanField(record.addr2);
       const state = cleanField(record.state);
       const country = cleanField(record.country);
-      const grid = cleanField(record.grid);
+      const grid = cleanField(record.grid).toUpperCase();
 
       const qth = [city, state].filter(Boolean).join(', ');
       const parts = [];
       if (fullName) parts.push(fullName);
       if (qth) parts.push(qth);
       if (country && !qth.toLowerCase().includes(country.toLowerCase())) parts.push(country);
-      if (grid) parts.push(grid.toUpperCase());
-      return parts.join(' | ');
+      if (grid) parts.push(grid);
+      return { summary: parts.join(' | '), grid };
+    }
+
+    function getStationGrid(rawCall, reflectorGrid) {
+      const cls = classifyStation(rawCall);
+      const localEntry = CONFIG.localDirectory[cls.base];
+      if (localEntry && localEntry.grid) return localEntry.grid;
+      if (reflectorGrid) return reflectorGrid;
+      const cached = cls.base ? callCache[cls.base] : null;
+      if (cached && cached.grid) return cached.grid;
+      return '';
     }
 
     function getCachedSummary(rawCall, reflectorInfo) {
@@ -1588,12 +2318,12 @@
         const data = await res.json();
         const status = data && data.hamdb && data.hamdb.messages && data.hamdb.messages.status;
         const callData = data && data.hamdb && data.hamdb.callsign;
-        const summary = status === 'OK' ? formatHamDbSummary(callData) : '';
+        const parsed = status === 'OK' ? parseHamDbRecord(callData) : { summary: '', grid: '' };
 
-        callCache[cls.base] = { summary, ts: Date.now() };
+        callCache[cls.base] = { summary: parsed.summary, grid: parsed.grid, ts: Date.now() };
         saveCallCache();
       } catch (_) {
-        callCache[cls.base] = { summary: '', ts: Date.now() - (CONFIG.lookupTtlMs - 15 * 60 * 1000) };
+        callCache[cls.base] = { summary: '', grid: '', ts: Date.now() - (CONFIG.lookupTtlMs - 15 * 60 * 1000) };
       } finally {
         pendingLookups.delete(cls.base);
         renderGrid();
@@ -1603,6 +2333,7 @@
       }
     }
 
+    /* Karta stacji modalna */
     function openStationModal(rawCall) {
       activeModalCall = String(rawCall || '').trim();
       if (!activeModalCall) return;
@@ -1623,9 +2354,13 @@
       const cls = classifyStation(rawCall);
       const localEntry = CONFIG.localDirectory[cls.base] || null;
       const liveNode = appState.nodes.find(n => n.callsign.toUpperCase() === rawCall.toUpperCase()) || null;
+      const grid = getStationGrid(rawCall, liveNode ? liveNode.grid : '');
+      const geo = computeGeoFromGrid(grid);
+      const watched = isCallWatched(rawCall);
 
       els.modalCallTitle.innerHTML =
         '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>' +
+        (watched ? '<span class="type-tag watch">WATCH</span>' : '') +
         '<span>' + escapeHtml(rawCall) + '</span>';
 
       const rows = [];
@@ -1650,6 +2385,13 @@
         if (cls.kind === 'pl_rpt') typeDesc = dict.plRptHint;
         if (cls.kind === 'sys') typeDesc = dict.bridgeHint;
         addRow(dict.modalType, escapeHtml(typeDesc));
+      }
+
+      if (grid) {
+        addRow(dict.modalGrid, escapeHtml(grid));
+      }
+      if (geo) {
+        addRow(dict.modalGeo, escapeHtml(formatGeoShort(geo)));
       }
 
       if (liveNode) {
@@ -1679,6 +2421,12 @@
       els.modalRows.innerHTML = rows.join('');
 
       const actions = [];
+      const watchTarget = cls.base || rawCall.toUpperCase();
+      actions.push(
+        '<button type="button" class="modal-link" data-modal-watch="' + escapeHtml(watchTarget) + '">' +
+        escapeHtml(watched ? dict.btnWatchRemove : dict.btnWatchAdd) + '</button>'
+      );
+
       if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') {
         const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent('site:ukrepeater.net "' + cls.base + '"');
         actions.push('<a class="modal-link" href="' + searchUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnFindEtcc) + '</a>');
@@ -1694,6 +2442,7 @@
       els.modalActions.innerHTML = actions.join('');
     }
 
+    /* Parsowanie strumienia reflektora */
     function extractNodes(payload) {
       const result = [];
       if (!payload || typeof payload !== 'object') return result;
@@ -1734,10 +2483,14 @@
 
       const locParts = [];
       const location = raw.nodeLocation ?? raw.location ?? raw.qth ?? raw.QTH ?? '';
-      const locator = raw.locator ?? raw.grid ?? '';
+      const rawLocator = raw.locator ?? raw.grid ?? '';
+      const grid = (typeof rawLocator === 'string' && /^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$/.test(rawLocator.trim()))
+        ? rawLocator.trim().toUpperCase()
+        : '';
+
       if (typeof location === 'string' && location.trim()) locParts.push(location.trim());
-      if (typeof locator === 'string' && locator.trim() && !String(location).includes(locator.trim())) {
-        locParts.push(locator.trim().toUpperCase());
+      if (grid && !String(location).toUpperCase().includes(grid)) {
+        locParts.push(grid);
       }
 
       return {
@@ -1745,11 +2498,13 @@
         tg: Number(tgVal) || 0,
         isTalker,
         monitored,
+        grid,
         info: locParts.join(' | ')
       };
     }
 
-    function processSessions(nodes, nowMs) {
+    function processSessions(nodes, nowMs, allowAlerts) {
+      let historyChanged = false;
       for (const tg of CONFIG.talkgroups) {
         const activeTalker = nodes.find(n => n.tg === tg.id && n.isTalker) || null;
         const existing = activeSessions.get(tg.id);
@@ -1760,22 +2515,35 @@
             activeSessions.set(tg.id, {
               callsign: activeTalker.callsign,
               info: activeTalker.info,
+              grid: activeTalker.grid,
               tg: tg.id,
               startedAt: nowMs
             });
+            if (allowAlerts) {
+              triggerTxAlert(activeTalker.callsign, tg.id, getCachedSummary(activeTalker.callsign, activeTalker.info));
+            }
           } else if (existing.callsign !== activeTalker.callsign) {
             pushHistory(existing, nowMs);
+            historyChanged = true;
             activeSessions.set(tg.id, {
               callsign: activeTalker.callsign,
               info: activeTalker.info,
+              grid: activeTalker.grid,
               tg: tg.id,
               startedAt: nowMs
             });
+            if (allowAlerts) {
+              triggerTxAlert(activeTalker.callsign, tg.id, getCachedSummary(activeTalker.callsign, activeTalker.info));
+            }
           }
         } else if (existing) {
           pushHistory(existing, nowMs);
+          historyChanged = true;
           activeSessions.delete(tg.id);
         }
+      }
+      if (historyChanged && statsOpen) {
+        renderStatsPanel();
       }
     }
 
@@ -1784,13 +2552,16 @@
       const tgInfo = TG_MAP.get(session.tg);
       const startDate = new Date(session.startedAt);
       historyLog.unshift({
+        ts: session.startedAt,
         date: formatDateIso(startDate),
         time: formatTime24(startDate),
         callsign: session.callsign,
         refInfo: session.info || '',
+        refGrid: session.grid || '',
         tg: session.tg,
         name: tgInfo ? tgInfo.name : String(session.tg),
-        duration: formatDuration(durationSec)
+        duration: formatDuration(durationSec),
+        durationSec
       });
       if (historyLog.length > CONFIG.maxHistory) {
         historyLog = historyLog.slice(0, CONFIG.maxHistory);
@@ -1798,6 +2569,225 @@
       saveHistory();
     }
 
+    /* Renderowanie panelu alertow i watchlisty */
+    function renderAlertsPanel() {
+      const dict = t();
+      const armed = alertSettings.sound || alertSettings.notify;
+      els.alertsDot.className = 'dot ' + (armed ? 'warn' : '');
+      els.alertsToggleBtn.classList.toggle('btn-active', alertsOpen);
+      els.alertsToggleBtn.classList.toggle('btn-armed', !alertsOpen && armed);
+      els.alertsPanel.classList.toggle('open', alertsOpen);
+
+      els.alertsBtnLbl.textContent = dict.alertsBtn + (alertSettings.watchlist.length ? (' (' + alertSettings.watchlist.length + ')') : '');
+      els.alertsPanelTitle.textContent = dict.alertsPanelTitle;
+      els.testBeepBtn.textContent = dict.testBeep;
+      els.lblSound.textContent = dict.lblSound;
+      els.soundToggleBtn.textContent = alertSettings.sound ? dict.soundOn : dict.soundOff;
+      els.soundToggleBtn.classList.toggle('btn-armed', alertSettings.sound);
+      els.soundHint.textContent = dict.soundHint;
+
+      els.lblNotify.textContent = dict.lblNotify;
+      els.notifyHint.textContent = dict.notifyHint;
+      const notifSupported = 'Notification' in window;
+      if (!notifSupported) {
+        els.notifyToggleBtn.textContent = dict.notifyUnsupported;
+        els.notifyToggleBtn.classList.remove('btn-armed');
+      } else if (Notification.permission === 'denied') {
+        els.notifyToggleBtn.textContent = dict.notifyBlocked;
+        els.notifyToggleBtn.classList.remove('btn-armed');
+      } else {
+        const activeNotif = alertSettings.notify && Notification.permission === 'granted';
+        els.notifyToggleBtn.textContent = activeNotif ? dict.notifyOn : dict.notifyOff;
+        els.notifyToggleBtn.classList.toggle('btn-armed', activeNotif);
+      }
+
+      els.lblAlertMode.textContent = dict.lblAlertMode;
+      els.modeHint.textContent = dict.modeHint;
+      els.alertModeSelect.options[0].textContent = dict.modeAll;
+      els.alertModeSelect.options[1].textContent = dict.modeSelected;
+      els.alertModeSelect.options[2].textContent = dict.modeWatchlist;
+      els.alertModeSelect.value = alertSettings.mode;
+
+      els.lblWatchlist.textContent = dict.lblWatchlist;
+      els.watchlistInput.placeholder = dict.watchPlaceholder;
+      els.watchlistAddBtn.textContent = dict.watchAdd;
+
+      renderWatchlistChips();
+    }
+
+    function renderWatchlistChips() {
+      if (!alertSettings.watchlist.length) {
+        els.watchlistChips.innerHTML = '<span class="hint-text">' + escapeHtml(t().watchEmpty) + '</span>';
+        return;
+      }
+      els.watchlistChips.innerHTML = alertSettings.watchlist.map(call =>
+        '<span class="watch-chip"><span>' + escapeHtml(call) + '</span>' +
+        '<button type="button" data-remove-watch="' + escapeHtml(call) + '" aria-label="Remove">x</button></span>'
+      ).join('');
+    }
+
+    function addToWatchlist(rawInput) {
+      const tokens = String(rawInput || '').toUpperCase().split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+      let changed = false;
+      for (const tok of tokens) {
+        if (/^[A-Z0-9/-]{3,16}$/.test(tok) && !alertSettings.watchlist.includes(tok)) {
+          alertSettings.watchlist.push(tok);
+          changed = true;
+        }
+      }
+      if (changed) {
+        saveAlertSettings();
+        renderAlertsPanel();
+        renderGrid();
+        if (activeModalCall) renderModalContent(activeModalCall);
+      }
+    }
+
+    function removeFromWatchlist(call) {
+      const target = String(call || '').toUpperCase();
+      alertSettings.watchlist = alertSettings.watchlist.filter(c => c !== target);
+      saveAlertSettings();
+      renderAlertsPanel();
+      renderGrid();
+      if (activeModalCall) renderModalContent(activeModalCall);
+    }
+
+    /* Renderowanie panelu statystyk */
+    function renderStatsPanel() {
+      const dict = t();
+      els.statsToggleBtn.classList.toggle('btn-active', statsOpen);
+      els.statsPanel.classList.toggle('open', statsOpen);
+      els.statsBtnLbl.textContent = dict.statsBtn;
+      els.statsPanelTitle.textContent = dict.statsPanelTitle;
+      els.statsRefHint.textContent = dict.statsRefHint(CONFIG.gatewayGrid);
+      els.statsHourTitle.textContent = dict.statsHourTitle;
+      els.statsTgTitle.textContent = dict.statsTgTitle;
+      els.statsTopTitle.textContent = dict.statsTopTitle;
+
+      if (!statsOpen) return;
+
+      const totalTx = historyLog.length;
+      let totalSec = 0;
+      const hours = new Array(24).fill(0);
+      const tgCounts = new Map(CONFIG.talkgroups.map(tg => [tg.id, { count: 0, sec: 0, name: tg.name }]));
+      const stationCounts = new Map();
+
+      for (const row of historyLog) {
+        const sec = parseDurationToSec(row.durationSec ?? row.duration);
+        totalSec += sec;
+
+        let hr = -1;
+        if (row.ts) {
+          hr = new Date(row.ts).getHours();
+        } else if (row.time) {
+          hr = parseInt(String(row.time).split(':')[0], 10);
+        }
+        if (hr >= 0 && hr < 24) hours[hr] += 1;
+
+        const tgRec = tgCounts.get(Number(row.tg));
+        if (tgRec) {
+          tgRec.count += 1;
+          tgRec.sec += sec;
+        }
+
+        const key = String(row.callsign || '').toUpperCase();
+        if (key) {
+          const st = stationCounts.get(key) || { call: row.callsign, count: 0, sec: 0 };
+          st.count += 1;
+          st.sec += sec;
+          stationCounts.set(key, st);
+        }
+      }
+
+      const sortedTgs = Array.from(tgCounts.entries()).sort((a, b) => b[1].count - a[1].count);
+      const topTg = sortedTgs.length && sortedTgs[0][1].count > 0 ? ('TG ' + sortedTgs[0][0]) : '--';
+
+      const sortedStations = Array.from(stationCounts.values()).sort((a, b) => b.count - a.count || b.sec - a.sec);
+      const topStation = sortedStations.length ? sortedStations[0].call : '--';
+
+      els.statsKpiGrid.innerHTML = [
+        { lbl: dict.kpiTotalTx, val: String(totalTx) },
+        { lbl: dict.kpiAirTime, val: formatDuration(totalSec) },
+        { lbl: dict.kpiTopTg, val: topTg },
+        { lbl: dict.kpiTopCall, val: topStation }
+      ].map(k =>
+        '<div class="kpi-card"><span class="kpi-label">' + escapeHtml(k.lbl) +
+        '</span><span class="kpi-value">' + escapeHtml(k.val) + '</span></div>'
+      ).join('');
+
+      const maxHr = Math.max(1, ...hours);
+      els.hourChart.innerHTML = hours.map((cnt, hr) => {
+        const pct = cnt > 0 ? Math.max(8, Math.round((cnt / maxHr) * 100)) : 3;
+        const showLbl = hr % 3 === 0 ? pad2(hr) : '';
+        return '<div class="hour-col" title="' + pad2(hr) + ':00 - ' + cnt + ' TX">' +
+          '<div class="hour-bar-wrap"><div class="hour-bar ' + (cnt ? '' : 'empty') + '" style="height:' + pct + '%;"></div></div>' +
+          '<span class="hour-lbl">' + showLbl + '</span></div>';
+      }).join('');
+
+      els.tgShareBars.innerHTML = CONFIG.talkgroups.map(tg => {
+        const rec = tgCounts.get(tg.id);
+        const pct = totalTx ? Math.round((rec.count / totalTx) * 100) : 0;
+        return '<div class="bar-item"><div class="bar-item-head"><span>' + tg.id + ' ' + escapeHtml(tg.name) + '</span>' +
+          '<span>' + rec.count + ' (' + pct + '%) · ' + formatDuration(rec.sec) + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
+      }).join('');
+
+      if (!sortedStations.length) {
+        els.topStationsList.innerHTML = '<span class="hint-text">' + escapeHtml(dict.statsNoData) + '</span>';
+      } else {
+        els.topStationsList.innerHTML = sortedStations.slice(0, 5).map(st =>
+          '<div class="top-row">' + renderStationElement(st.call, true) +
+          '<span class="top-meta">' + st.count + ' TX · ' + formatDuration(st.sec) + '</span></div>'
+        ).join('');
+      }
+    }
+
+    /* Eksport CSV */
+    function escapeCsvCell(value) {
+      let str = String(value ?? '');
+      if (/^[=+\-@]/.test(str)) str = "'" + str;
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+
+    function exportHistoryCsv() {
+      const rows = selectedTgFilter
+        ? historyLog.filter(item => item.tg === selectedTgFilter)
+        : historyLog;
+
+      const header = ['Date', 'Time', 'Callsign', 'Details', 'Grid', 'Distance_km', 'Bearing_deg', 'TG', 'TG_Name', 'Duration'];
+      const lines = [header.map(escapeCsvCell).join(',')];
+
+      for (const row of rows) {
+        const grid = getStationGrid(row.callsign, row.refGrid || '');
+        const geo = computeGeoFromGrid(grid);
+        const details = getCachedSummary(row.callsign, row.refInfo || '');
+        lines.push([
+          row.date || '',
+          row.time || '',
+          row.callsign || '',
+          details,
+          grid,
+          geo && !geo.local ? geo.km : '',
+          geo && geo.bearing !== null ? geo.bearing : '',
+          row.tg || '',
+          row.name || '',
+          row.duration || ''
+        ].map(escapeCsvCell).join(','));
+      }
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = formatDateIso(new Date());
+      a.href = url;
+      a.download = 'MB7IYW_log_' + (selectedTgFilter ? ('TG' + selectedTgFilter + '_') : '') + stamp + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* Glowny render UI */
     function renderStaticChrome() {
       const dict = t();
       document.documentElement.lang = currentLang;
@@ -1813,6 +2803,7 @@
       els.langPlBtn.classList.toggle('lang-active', currentLang === 'pl');
       els.langEnBtn.classList.toggle('lang-active', currentLang === 'en');
       els.resetFilterBtn.textContent = dict.showAll;
+      els.exportCsvBtn.textContent = dict.exportCsv;
       els.clearLogBtn.textContent = dict.clearLog;
       els.thDateTime.textContent = dict.thDateTime;
       els.thCall.textContent = dict.thCall;
@@ -1822,6 +2813,8 @@
 
       renderApiStatus();
       renderFooterTime();
+      renderAlertsPanel();
+      renderStatsPanel();
     }
 
     function renderApiStatus() {
@@ -1897,6 +2890,7 @@
         const session = activeSessions.get(tg.id);
         const durationText = session ? formatDuration((now - session.startedAt) / 1000) : '';
         const isSelected = selectedTgFilter === tg.id;
+        const isWatchedHit = activeTalker ? isCallWatched(activeTalker.callsign) : false;
 
         const shownListeners = listeners.slice(0, 8);
         const extraCount = Math.max(0, listeners.length - shownListeners.length);
@@ -1905,9 +2899,12 @@
           : '<span>' + escapeHtml(dict.noNodes) + '</span>';
 
         const activeInfo = activeTalker ? getCachedSummary(activeTalker.callsign, activeTalker.info) : '';
+        const activeGrid = activeTalker ? getStationGrid(activeTalker.callsign, activeTalker.grid) : '';
+        const activeGeo = activeGrid ? computeGeoFromGrid(activeGrid) : null;
+        const geoLine = activeGeo ? formatGeoShort(activeGeo) : '';
 
         return `
-          <article class="tg-card ${activeTalker ? 'transmitting' : ''} ${isSelected ? 'selected' : ''}" data-tg="${tg.id}">
+          <article class="tg-card ${activeTalker ? 'transmitting' : ''} ${isWatchedHit ? 'watched-hit' : ''} ${isSelected ? 'selected' : ''}" data-tg="${tg.id}">
             <div class="tg-top">
               <div>
                 <div class="tg-name">${escapeHtml(tg.name)}</div>
@@ -1924,6 +2921,7 @@
                   ${activeTalker ? renderStationElement(activeTalker.callsign, true) : escapeHtml(dict.waitingSignal)}
                 </div>
                 ${activeInfo ? '<div class="talker-info">' + escapeHtml(activeInfo) + '</div>' : ''}
+                ${geoLine ? '<div class="talker-geo">' + escapeHtml(geoLine) + '</div>' : ''}
               </div>
               <div class="talker-timer" data-timer-tg="${tg.id}">${durationText}</div>
             </div>
@@ -1960,17 +2958,23 @@
         return;
       }
 
-      filtered.slice(0, 10).forEach(row => ensureLiveLookup(row.callsign));
+      const visibleRows = filtered.slice(0, 60);
+      visibleRows.slice(0, 12).forEach(row => ensureLiveLookup(row.callsign));
 
-      els.logBody.innerHTML = filtered.map(row => {
+      els.logBody.innerHTML = visibleRows.map(row => {
         const stamp = row.date ? (row.date + ' ' + row.time) : row.time;
         const details = getCachedSummary(row.callsign, row.refInfo || '');
+        const grid = getStationGrid(row.callsign, row.refGrid || '');
+        const geo = grid ? computeGeoFromGrid(grid) : null;
+        const geoHtml = geo && !geo.local
+          ? '<span class="geo-inline">[' + escapeHtml(geo.km + ' km · ' + geo.bearing + '° ' + geo.compass) + ']</span>'
+          : '';
         const tgLabel = row.tg + ' · ' + row.name;
         return `
           <tr>
             <td class="col-time">${escapeHtml(stamp)}</td>
             <td class="col-station">${renderStationElement(row.callsign, true)}</td>
-            <td class="col-info">${escapeHtml(details || '--')}</td>
+            <td class="col-info">${escapeHtml(details || '--')}${geoHtml}</td>
             <td class="col-tg"><span class="tg-chip">${escapeHtml(tgLabel)}</span></td>
             <td class="col-dur">${escapeHtml(row.duration)}</td>
           </tr>
@@ -2007,6 +3011,7 @@
     async function pollReflector() {
       if (document.hidden) return;
       const nowMs = Date.now();
+      const wasLoaded = appState.hasLoaded;
 
       try {
         const response = await fetch(CONFIG.apiUrl, { cache: 'no-store' });
@@ -2023,7 +3028,7 @@
         appState.errorMessage = null;
         appState.lastUpdateDate = new Date(nowMs);
 
-        processSessions(nodes, nowMs);
+        processSessions(nodes, nowMs, wasLoaded);
         renderApiStatus();
         renderFooterTime();
         renderGrid();
@@ -2037,10 +3042,92 @@
       }
     }
 
+    /* Zdarzenia UI */
     els.langPlBtn.addEventListener('click', () => setLanguage('pl'));
     els.langEnBtn.addEventListener('click', () => setLanguage('en'));
 
+    els.alertsToggleBtn.addEventListener('click', () => {
+      alertsOpen = !alertsOpen;
+      if (alertsOpen) statsOpen = false;
+      renderAlertsPanel();
+      renderStatsPanel();
+    });
+
+    els.statsToggleBtn.addEventListener('click', () => {
+      statsOpen = !statsOpen;
+      if (statsOpen) alertsOpen = false;
+      renderAlertsPanel();
+      renderStatsPanel();
+    });
+
+    els.soundToggleBtn.addEventListener('click', () => {
+      alertSettings.sound = !alertSettings.sound;
+      saveAlertSettings();
+      if (alertSettings.sound) {
+        playTone(false);
+      }
+      renderAlertsPanel();
+    });
+
+    els.testBeepBtn.addEventListener('click', () => {
+      playTone(true);
+    });
+
+    els.notifyToggleBtn.addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      if (alertSettings.notify) {
+        alertSettings.notify = false;
+        saveAlertSettings();
+        renderAlertsPanel();
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        alertSettings.notify = true;
+        saveAlertSettings();
+        renderAlertsPanel();
+        return;
+      }
+      if (Notification.permission !== 'denied') {
+        try {
+          const perm = await Notification.requestPermission();
+          alertSettings.notify = perm === 'granted';
+          saveAlertSettings();
+        } catch (_) {}
+        renderAlertsPanel();
+      }
+    });
+
+    els.alertModeSelect.addEventListener('change', (event) => {
+      alertSettings.mode = event.target.value;
+      saveAlertSettings();
+    });
+
+    els.watchlistForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      addToWatchlist(els.watchlistInput.value);
+      els.watchlistInput.value = '';
+    });
+
+    els.watchlistChips.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-remove-watch]');
+      if (!btn) return;
+      removeFromWatchlist(btn.dataset.removeWatch);
+    });
+
+    els.exportCsvBtn.addEventListener('click', exportHistoryCsv);
+
     document.body.addEventListener('click', (event) => {
+      const modalWatchBtn = event.target.closest('[data-modal-watch]');
+      if (modalWatchBtn) {
+        const target = modalWatchBtn.dataset.modalWatch;
+        if (isCallWatched(target)) {
+          removeFromWatchlist(target);
+        } else {
+          addToWatchlist(target);
+        }
+        return;
+      }
+
       const stationBtn = event.target.closest('[data-station-call]');
       if (stationBtn) {
         event.stopPropagation();
@@ -2076,6 +3163,7 @@
       historyLog = [];
       saveHistory();
       renderHistory();
+      if (statsOpen) renderStatsPanel();
     });
 
     els.modalCloseBtn.addEventListener('click', closeStationModal);
