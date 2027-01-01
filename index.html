@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <title>MB7IYW | Zestaw operatora 2m</title>
+  <title>MB7IYW | Centrum operatora VHF v6.0</title>
   <style>
     :root {
       --bg: #050a07;
@@ -24,13 +24,15 @@
       --muted: #76a988;
       --matrix: #00e676;
       --matrix-bright: #5effa8;
-      --matrix-dim: rgba(0, 230, 118, 0.13);
+      --matrix-dim: rgba(0, 230, 118, 0.14);
       --cyan: #2dd4bf;
       --cyan-dim: rgba(45, 212, 191, 0.16);
       --amber: #f5b041;
       --amber-dim: rgba(245, 176, 65, 0.16);
       --red: #ff3b4e;
       --red-dim: rgba(255, 59, 78, 0.18);
+      --purple: #c084fc;
+      --purple-dim: rgba(192, 132, 252, 0.16);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
@@ -42,16 +44,16 @@
       background-color: var(--bg);
       background-image:
         radial-gradient(circle at 50% -20%, rgba(0, 230, 118, 0.08), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(0, 230, 118, 0.022) 0px, rgba(0, 230, 118, 0.022) 1px, transparent 1px, transparent 3px);
+        repeating-linear-gradient(0deg, rgba(0, 230, 118, 0.02) 0px, rgba(0, 230, 118, 0.02) 1px, transparent 1px, transparent 3px);
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.45;
       min-height: 100vh;
-      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -62,7 +64,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 15px 18px;
+      padding: 14px 16px;
     }
 
     header {
@@ -76,20 +78,20 @@
     .title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .title-row h1 {
       font-family: var(--mono);
-      font-size: 1.5rem;
+      font-size: 1.48rem;
       letter-spacing: 0.08em;
       color: var(--matrix);
     }
 
     .badge {
       font-family: var(--mono);
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 4px;
@@ -97,27 +99,29 @@
       background: var(--surface-alt);
       color: var(--text-soft);
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
-    .badge.ok { color: var(--matrix); border-color: rgba(0, 230, 118, 0.45); background: var(--matrix-dim); }
-    .badge.warn { color: var(--amber); border-color: rgba(245, 176, 65, 0.5); background: var(--amber-dim); }
-    .badge.hot { color: #ff9ca6; border-color: rgba(255, 59, 78, 0.6); background: var(--red-dim); }
-    .badge.cyan { color: var(--cyan); border-color: rgba(45, 212, 191, 0.5); background: var(--cyan-dim); }
+    .badge.ok { color: var(--matrix); border-color: rgba(0, 230, 118, 0.5); background: var(--matrix-dim); }
+    .badge.warn { color: var(--amber); border-color: rgba(245, 176, 65, 0.55); background: var(--amber-dim); }
+    .badge.hot { color: #ff9ca6; border-color: rgba(255, 59, 78, 0.65); background: var(--red-dim); }
+    .badge.cyan { color: var(--cyan); border-color: rgba(45, 212, 191, 0.55); background: var(--cyan-dim); }
+    .badge.purple { color: var(--purple); border-color: rgba(192, 132, 252, 0.55); background: var(--purple-dim); }
 
     .specs {
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
+      gap: 5px 14px;
       margin-top: 6px;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
@@ -127,15 +131,15 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       color: var(--matrix-bright);
     }
 
     button, input, select, a.btn-link {
       font-family: var(--mono);
-      font-size: 0.78rem;
-      padding: 7px 11px;
+      font-size: 0.76rem;
+      padding: 6px 10px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--surface-alt);
@@ -144,15 +148,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     button, select, a.btn-link { cursor: pointer; }
     button:hover, a.btn-link:hover { background: var(--matrix-dim); border-color: var(--matrix); color: var(--matrix-bright); }
     button.active { background: var(--matrix-dim); border-color: var(--matrix); color: var(--matrix-bright); }
     button.warn-btn:hover { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
-    a.btn-live { border-color: rgba(45, 212, 191, 0.55); color: var(--cyan); background: var(--cyan-dim); font-weight: 700; }
-    a.btn-live:hover { border-color: var(--cyan); background: rgba(45, 212, 191, 0.25); color: #d8fffa; }
+
+    a.btn-fm261 { border-color: rgba(45, 212, 191, 0.6); color: var(--cyan); background: var(--cyan-dim); font-weight: 700; }
+    a.btn-fm261:hover { border-color: var(--cyan); background: rgba(45, 212, 191, 0.25); color: #e2fffb; }
+
+    a.btn-g312 { border-color: rgba(245, 176, 65, 0.6); color: var(--amber); background: var(--amber-dim); font-weight: 700; }
+    a.btn-g312:hover { border-color: var(--amber); background: rgba(245, 176, 65, 0.26); color: #fff0d4; }
 
     .lang-switch {
       display: inline-flex;
@@ -174,8 +182,10 @@
     .lang-switch button + button { border-left: 1px solid var(--border); }
     .lang-switch button.lang-active { background: var(--matrix-dim); color: var(--matrix); }
 
-    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+    .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; }
     .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
     .panel-head {
       display: flex;
@@ -188,22 +198,22 @@
 
     .panel h2 {
       font-family: var(--mono);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--matrix);
     }
 
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
 
     .search-form {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     input[type="text"], input[type="number"] {
@@ -212,31 +222,47 @@
     }
 
     input[type="text"] {
-      flex: 1 1 180px;
+      flex: 1 1 170px;
       text-transform: uppercase;
     }
 
-    input[type="number"] { width: 74px; text-align: center; }
+    input[type="number"] { width: 66px; text-align: center; }
     input:focus, select:focus { border-color: var(--matrix); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+    }
 
     .result-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 11px 13px;
+      padding: 10px 12px;
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      min-height: 82px;
+      gap: 5px;
+      min-height: 92px;
     }
 
     .result-row {
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      border-bottom: 1px solid rgba(26, 61, 39, 0.6);
+      border-bottom: 1px solid rgba(26, 61, 39, 0.55);
       padding-bottom: 4px;
     }
 
@@ -247,7 +273,7 @@
 
     #qsoMap {
       width: 100%;
-      height: 360px;
+      height: 410px;
       border-radius: 7px;
       border: 1px solid var(--border-strong);
       background: #040906;
@@ -258,9 +284,9 @@
     }
 
     .leaflet-control-attribution {
-      background: rgba(5, 10, 7, 0.8) !important;
+      background: rgba(5, 10, 7, 0.82) !important;
       color: var(--muted) !important;
-      font-size: 0.64rem !important;
+      font-size: 0.62rem !important;
     }
 
     .leaflet-control-attribution a { color: var(--matrix) !important; }
@@ -269,14 +295,7 @@
       color: #e2fae9;
       border: 1px solid #00e676;
       font-family: var(--mono);
-      font-size: 0.76rem;
-    }
-
-    .popup-btn {
-      margin-top: 6px;
-      width: 100%;
-      padding: 4px 8px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
     }
 
     .canvas-wrap {
@@ -289,45 +308,74 @@
 
     canvas { display: block; width: 100%; }
 
+    .rf-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .rf-controls label { display: inline-flex; align-items: center; gap: 4px; }
+
     .rf-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 14px;
+      gap: 6px 14px;
       font-family: var(--mono);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-soft);
-      margin-top: 10px;
+      margin-top: 9px;
     }
 
     .rf-meta strong { color: var(--matrix-bright); }
 
-    .height-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 11px;
       font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
     }
 
-    .height-controls label { display: inline-flex; align-items: center; gap: 5px; }
+    .stat-label { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 0.96rem; font-weight: 700; color: var(--text); margin-top: 3px; }
+    .stat-sub { font-size: 0.7rem; color: var(--text-soft); margin-top: 2px; }
+
+    .iss-bar {
+      margin-top: 10px;
+      background: var(--surface-alt);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .iss-bar strong { color: var(--purple); }
 
     table {
       width: 100%;
       border-collapse: collapse;
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
     }
 
     th, td {
       text-align: left;
-      padding: 8px 8px;
+      padding: 7px 7px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
 
-    th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
+    th { color: var(--muted); font-size: 0.69rem; text-transform: uppercase; }
     tr:last-child td { border-bottom: none; }
     .tg-code { color: var(--matrix-bright); font-weight: 700; }
     .dtmf-cmd { color: var(--cyan); font-weight: 700; }
@@ -336,9 +384,9 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 8px 11px;
+      padding: 8px 10px;
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--matrix-bright);
       margin-bottom: 10px;
       display: flex;
@@ -350,50 +398,48 @@
     .dtmf-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-top: 10px;
       align-items: center;
     }
 
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-      font-family: var(--mono);
-    }
-
-    .stat-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 9px 11px;
-    }
-
-    .stat-label { font-size: 0.69rem; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-top: 3px; }
-    .stat-sub { font-size: 0.71rem; color: var(--text-soft); margin-top: 2px; }
-
     .chirp-box {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
-      align-items: center;
-      justify-content: space-between;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 11px 13px;
+      padding: 10px 12px;
       font-family: var(--mono);
-      font-size: 0.77rem;
+      font-size: 0.74rem;
       color: var(--text-soft);
     }
 
     .hint-small {
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 7px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
     }
 
     footer {
@@ -402,13 +448,19 @@
       justify-content: space-between;
       gap: 8px 16px;
       font-family: var(--mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
     }
 
-    @media (max-width: 860px) {
-      .grid-2, .grid-equal { grid-template-columns: 1fr; }
-      #qsoMap { height: 280px; }
+    @media (max-width: 960px) {
+      .grid-main, .grid-equal { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #qsoMap { height: 320px; }
+    }
+
+    @media (max-width: 540px) {
+      .grid-4, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -420,7 +472,8 @@
           <h1>MB7IYW</h1>
           <span class="badge ok">VHF SIMPLEX</span>
           <span id="solarBadge" class="badge">SFI -- · Kp --</span>
-          <span class="badge">v5.0.0</span>
+          <span id="mastBadge" class="badge">WIATR: --</span>
+          <span class="badge">v6.0.0</span>
         </div>
         <div class="specs">
           <span>145.33750 MHz</span>
@@ -431,7 +484,8 @@
         </div>
       </div>
       <div class="header-right">
-        <a class="btn-link btn-live" href="https://s1.d4a.uk" target="_blank" rel="noopener noreferrer" id="liveFmBtn">Live FM-261 (s1.d4a.uk)</a>
+        <a class="btn-link btn-fm261" href="https://s1.d4a.uk" target="_blank" rel="noopener noreferrer">FM-261 Live</a>
+        <a class="btn-link btn-g312" href="https://group312chicago.org/index-en.html" target="_blank" rel="noopener noreferrer">Group 312 Chicago</a>
         <div id="clockLocal" class="clock">--:--:-- UTC</div>
         <div class="lang-switch" role="group" aria-label="Language">
           <button id="langPlBtn" type="button">PL</button>
@@ -440,40 +494,66 @@
       </div>
     </header>
 
-    <div class="grid-2">
+    <div class="grid-main">
       <section class="panel">
         <div class="panel-head">
-          <h2 id="mapTitle">Mapa pokrycia, kręgi zasięgu i węzły UK (IO93)</h2>
+          <h2 id="mapTitle">Mapa całego UK, kręgi zasięgu i radar ISS (IO93)</h2>
           <div class="toolbar">
-            <button id="toggleRingsBtn" type="button" class="active">Kręgi 10-100 km</button>
-            <button id="toggleNodesBtn" type="button" class="active">Węzły UK</button>
+            <button id="scopeAllBtn" type="button" class="active">Całe UK</button>
+            <button id="scope100Btn" type="button">&lt;= 100 km</button>
+            <select id="bandFilter" aria-label="Filtr pasma">
+              <option value="all" selected>Wszystkie pasma</option>
+              <option value="2m">Tylko 2m (144-146)</option>
+              <option value="70cm">Tylko 70cm (430-440)</option>
+            </select>
+            <button id="toggleRingsBtn" type="button" class="active">Kręgi</button>
+            <button id="toggleIssBtn" type="button" class="active">ISS</button>
           </div>
         </div>
         <div id="qsoMap"></div>
-        <div id="mapHint" class="hint-small">Kliknij dowolne miejsce na mapie lub wybierz węzeł, aby wyznaczyć profil terenu 145 MHz i strefę Fresnela.</div>
+        <div class="legend-row">
+          <span><i class="dot" style="background:#00e676;"></i>MB7IYW (IO93)</span>
+          <span><i class="dot" style="background:#2dd4bf;"></i>Węzły 2m</span>
+          <span><i class="dot" style="background:#f5b041;"></i>Węzły 70cm / inne</span>
+          <span><i class="dot" style="background:#c084fc;"></i>ISS Live + zasięg RF</span>
+          <span id="nodesStatsLabel" style="margin-left:auto; color:var(--text-soft);">Węzły na mapie: 0</span>
+        </div>
+        <div class="iss-bar">
+          <div><strong>ISS (145.800 / 437.800 MHz):</strong> <span id="issTelemetry">Ładowanie pozycji orbity...</span></div>
+          <span id="issStatusBadge" class="badge purple">ORBITA</span>
+        </div>
       </section>
 
       <section class="panel">
         <div class="panel-head">
-          <h2 id="lookupTitle">Wyszukiwarka stacji i kalkulator QTH</h2>
+          <h2 id="lookupTitle">Wyszukiwarka (każdy znak, przemiennik, lokator, miasto)</h2>
         </div>
         <form id="lookupForm" class="search-form">
-          <input id="lookupInput" type="text" maxlength="16" placeholder="Znak (np. G0MMM, GB3HF) lub lokator (np. IO93)" autocomplete="off">
-          <button id="lookupBtn" type="submit">Sprawdź</button>
+          <input id="lookupInput" type="text" maxlength="28" placeholder="np. G0MMM, GB3HF, M7OYW, IO93, Leeds" autocomplete="off">
+          <button id="lookupBtn" type="submit">Sprawdź + Fresnel</button>
           <button id="clearMapBtn" type="button">Reset</button>
         </form>
+        <div class="chips" id="quickChips">
+          <button type="button" class="chip" data-q="EMLEY MOOR">Emley Moor</button>
+          <button type="button" class="chip" data-q="G0MMM">G0MMM</button>
+          <button type="button" class="chip" data-q="GB3HF">GB3HF</button>
+          <button type="button" class="chip" data-q="MB7IMM">MB7IMM</button>
+          <button type="button" class="chip" data-q="SNOWDON">Snowdon</button>
+          <button type="button" class="chip" data-q="LONDON">London</button>
+        </div>
         <div id="lookupResult" class="result-box">
-          <span id="lookupHint" style="color: var(--muted);">Wpisz znak lub lokator Maidenhead, aby policzyć dystans, azymut i profil terenu od IO93.</span>
+          <span id="lookupHint" style="color: var(--muted);">Wpisz dowolny znak prywatny, przemiennik, bramkę, lokator lub miasto albo kliknij węzeł na mapie. Profil Fresnela policzy się automatycznie.</span>
         </div>
 
-        <div class="panel-head" style="margin-top: 14px;">
+        <div class="panel-head" style="margin-top: 12px;">
           <h2 id="chirpTitle">Eksport pamięci CHIRP (.csv)</h2>
         </div>
         <div class="chirp-box">
-          <span id="chirpDesc">Gotowy plik do importu w CHIRP (145.337500 MHz, FM, Tone 110.9 Hz + okoliczne przemienniki 2m).</span>
+          <span id="chirpDesc">Pliki CSV gotowe do importu w CHIRP (145.337500 MHz, FM, Tone 110.9 Hz + kanały ISS + całe pasmo 2m z bazy uk-nodes.json).</span>
           <div class="toolbar">
             <button id="chirpSingleBtn" type="button">CSV: MB7IYW</button>
-            <button id="chirpAreaBtn" type="button">CSV: MB7IYW + 2m (80 km)</button>
+            <button id="chirpAreaBtn" type="button">CSV: 2m (100 km)</button>
+            <button id="chirpUkBtn" type="button">CSV: Całe UK 2m + ISS</button>
           </div>
         </div>
       </section>
@@ -482,23 +562,60 @@
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h2 id="rfTitle">Profil terenu RF i pierwsza strefa Fresnela (145.3375 MHz, k=4/3)</h2>
+          <h2 id="rfTitle">Automatyczny profil terenu RF i 1. strefa Fresnela (60 punktów, k=4/3)</h2>
         </div>
-        <div class="height-controls">
-          <label><span id="lblTxH">Antena IO93 (m):</span> <input id="txHeight" type="number" min="1" max="150" value="10"></label>
-          <label><span id="lblRxH">Antena cel (m):</span> <input id="rxHeight" type="number" min="1" max="150" value="5"></label>
-          <span id="rfVerdict" class="badge">WYBIERZ CEL</span>
+        <div class="rf-controls">
+          <label><span id="lblFreq">Pasmo:</span>
+            <select id="rfFreqSelect">
+              <option value="145.3375" selected>145.3375 MHz (2m)</option>
+              <option value="433.5000">433.5000 MHz (70cm)</option>
+              <option value="51.5000">51.5000 MHz (6m)</option>
+            </select>
+          </label>
+          <label><span id="lblTxH">IO93 (m):</span> <input id="txHeight" type="number" min="1" max="200" value="10"></label>
+          <label><span id="lblRxH">Cel (m):</span> <input id="rxHeight" type="number" min="1" max="200" value="5"></label>
+          <span id="rfVerdict" class="badge">GOTOWY</span>
         </div>
       </div>
       <div class="canvas-wrap">
-        <canvas id="rfCanvas" style="height: 220px;"></canvas>
+        <canvas id="rfCanvas" style="height: 235px;"></canvas>
       </div>
-      <div id="rfMeta" class="rf-meta">
+      <div class="rf-meta">
         <span>Cel: <strong id="rfTargetName">--</strong></span>
         <span>Dystans: <strong id="rfDist">--</strong></span>
         <span>Azymut: <strong id="rfBearing">--</strong></span>
-        <span>FSPL (2m): <strong id="rfFspl">--</strong></span>
+        <span>FSPL: <strong id="rfFspl">--</strong></span>
+        <span>Horyzont RF: <strong id="rfHorizon">--</strong></span>
         <span>Prześwit min.: <strong id="rfClearance">--</strong></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="wxTitle">Stacja meteo QTH (IO93): wiatr, deszcz, ciśnienie i greyline</h2>
+        <span id="wxCondBadge" class="badge cyan">POGODA: --</span>
+      </div>
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label" id="lblWind">Wiatr i porywy (maszt)</div>
+          <div id="valWind" class="stat-val">--</div>
+          <div id="subWind" class="stat-sub">Kierunek: --</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="lblRain">Deszcz i opady</div>
+          <div id="valRain" class="stat-val">-- mm</div>
+          <div id="subRain" class="stat-sub">Szansa 6h / chmury: --</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="lblPress">Ciśnienie i tropo</div>
+          <div id="valPressure" class="stat-val">-- hPa</div>
+          <div id="subPressure" class="stat-sub">Trend 6h / Tropo: --</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="lblTemp">Temperatura i greyline</div>
+          <div id="valTemp" class="stat-val">-- °C</div>
+          <div id="subTemp" class="stat-sub">Słońce: -- / --</div>
+        </div>
       </div>
     </section>
 
@@ -542,51 +659,45 @@
 
       <section class="panel">
         <div class="panel-head">
-          <h2 id="propTitle">Telemetria propagacji VHF (NOAA + Tropo IO93)</h2>
+          <h2 id="propTitle">Pogoda kosmiczna i propagacja VHF (NOAA SWPC)</h2>
           <span id="auroraBadge" class="badge">AURORA: --</span>
         </div>
 
-        <div class="stat-grid">
+        <div class="grid-3" style="margin-bottom: 10px;">
           <div class="stat-card">
-            <div class="stat-label">Solar Flux (SFI) / Kp</div>
+            <div class="stat-label">SFI / Kp</div>
             <div id="valSolar" class="stat-val">--</div>
             <div id="subSolar" class="stat-sub">NOAA SWPC</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" id="lblPressure">Ciśnienie i trend 6h (IO93)</div>
-            <div id="valPressure" class="stat-val">-- hPa</div>
-            <div id="subPressure" class="stat-sub">Open-Meteo</div>
+            <div class="stat-label" id="lblSwind">Wiatr słoneczny / Bz</div>
+            <div id="valSwind" class="stat-val">--</div>
+            <div id="subSwind" class="stat-sub">IMF Bz: -- nT</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" id="lblTropo">Potencjał inwersji tropo</div>
-            <div id="valTropo" class="stat-val">--</div>
-            <div id="subTropo" class="stat-sub">Temp / punkt rosy: --</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label" id="lblRange">Baza węzłów lokalnych</div>
-            <div id="valNodesCount" class="stat-val">0</div>
-            <div id="subNodesCount" class="stat-sub">W promieniu 100 km: --</div>
+            <div class="stat-label">Skale NOAA (R / S / G)</div>
+            <div id="valScales" class="stat-val">R- S- G-</div>
+            <div id="subScales" class="stat-sub">Zorza / Blackout</div>
           </div>
         </div>
 
-        <div class="hint-small" style="margin-top:0; margin-bottom:6px;" id="kpChartLabel">Przebieg indeksu Kp (ostatnie 24h, próg zorzy dla Yorkshire: Kp 5)</div>
+        <div class="hint-small" style="margin-top:0; margin-bottom:6px;" id="kpChartLabel">Indeks Kp (ostatnie 24h, czerwona linia = próg zorzy dla Yorkshire: Kp 5)</div>
         <div class="canvas-wrap">
-          <canvas id="kpCanvas" style="height: 145px;"></canvas>
+          <canvas id="kpCanvas" style="height: 155px;"></canvas>
         </div>
       </section>
     </div>
 
     <footer>
-      <span id="footLeft">MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages (zero zapytań do s1.d4a.uk)</span>
-      <span>Źródła: OpenStreetMap, uk-nodes.json, HamDB, Open-Meteo, NOAA SWPC</span>
+      <span id="footLeft">MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero zapytań do s1.d4a.uk</span>
+      <span>Źródła: OpenStreetMap, uk-nodes.json, HamDB, Callook, Open-Meteo, NOAA SWPC, WhereTheISS.at</span>
     </footer>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const HOME = { lat: 53.6000, lon: -1.4000, grid: 'IO93' };
-    const FREQ_MHZ = 145.3375;
-    const WAVELENGTH_M = 299.792458 / FREQ_MHZ;
+    const EARTH_R_KM = 6371.0;
     const EARTH_K_R = 6371000 * (4 / 3);
 
     const TALKGROUPS = [
@@ -604,23 +715,46 @@
       '*': [941, 1209], '0': [941, 1336], '#': [941, 1477], 'D': [941, 1633]
     };
 
+    const WMO_PL = {
+      0: 'Bezchmurnie', 1: 'Głównie bezchmurnie', 2: 'Częściowe zachmurzenie', 3: 'Pochmurno',
+      45: 'Mgła', 48: 'Mgła osadzająca szadź', 51: 'Słaba mżawka', 53: 'Mżawka', 55: 'Gęsta mżawka',
+      61: 'Słaby deszcz', 63: 'Deszcz', 65: 'Silny deszcz', 66: 'Marznący deszcz', 67: 'Silny marznący deszcz',
+      71: 'Słaby śnieg', 73: 'Śnieg', 75: 'Silny śnieg', 77: 'Ziarna śniegu',
+      80: 'Przelotny deszcz', 81: 'Umiarkowane przelotne opady', 82: 'Ulewa',
+      85: 'Przelotny śnieg', 86: 'Silny przelotny śnieg', 95: 'Burza', 96: 'Burza z gradem', 99: 'Silna burza z gradem'
+    };
+
+    const WMO_EN = {
+      0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+      45: 'Fog', 48: 'Rime fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Dense drizzle',
+      61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Heavy freezing rain',
+      71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains',
+      80: 'Rain showers', 81: 'Moderate showers', 82: 'Violent showers',
+      85: 'Snow showers', 86: 'Heavy snow showers', 95: 'Thunderstorm', 96: 'Storm with hail', 99: 'Severe storm'
+    };
+
     const I18N = {
       pl: {
-        title: 'MB7IYW | Zestaw operatora 2m',
-        mapTitle: 'Mapa pokrycia, kręgi zasięgu i węzły UK (IO93)',
-        mapHint: 'Kliknij dowolne miejsce na mapie lub wybierz węzeł, aby wyznaczyć profil terenu 145 MHz i strefę Fresnela.',
-        lookupTitle: 'Wyszukiwarka stacji i kalkulator QTH',
-        placeholder: 'Znak (np. G0MMM, GB3HF) lub lokator (np. IO93)',
-        btnCheck: 'Sprawdź',
+        title: 'MB7IYW | Centrum operatora VHF v6.0',
+        mapTitle: 'Mapa całego UK, kręgi zasięgu i radar ISS (IO93)',
+        lookupTitle: 'Wyszukiwarka (każdy znak, przemiennik, lokator, miasto)',
+        placeholder: 'np. G0MMM, GB3HF, M7OYW, IO93, Leeds',
+        btnCheck: 'Sprawdź + Fresnel',
         btnReset: 'Reset',
-        hint: 'Wpisz znak lub lokator Maidenhead, aby policzyć dystans, azymut i profil terenu od IO93.',
-        searching: 'Wyszukiwanie...',
-        notFound: 'Brak wpisu w lokalnej bazie UK (uk-nodes.json) oraz w HamDB.',
+        hint: 'Wpisz dowolny znak prywatny, przemiennik, bramkę, lokator lub miasto albo kliknij węzeł na mapie. Profil Fresnela policzy się automatycznie.',
+        searching: 'Wyszukiwanie i pobieranie profilu terenu...',
+        notFound: 'Brak danych w uk-nodes.json, HamDB, Callook i geokodowaniu.',
         chirpTitle: 'Eksport pamięci CHIRP (.csv)',
-        chirpDesc: 'Gotowy plik do importu w CHIRP (145.337500 MHz, FM, Tone 110.9 Hz + okoliczne przemienniki 2m).',
-        rfTitle: 'Profil terenu RF i pierwsza strefa Fresnela (145.3375 MHz, k=4/3)',
-        lblTxH: 'Antena IO93 (m):',
-        lblRxH: 'Antena cel (m):',
+        chirpDesc: 'Pliki CSV gotowe do importu w CHIRP (145.337500 MHz, FM, Tone 110.9 Hz + kanały ISS + całe pasmo 2m z bazy uk-nodes.json).',
+        rfTitle: 'Automatyczny profil terenu RF i 1. strefa Fresnela (60 punktów, k=4/3)',
+        lblFreq: 'Pasmo:',
+        lblTxH: 'IO93 (m):',
+        lblRxH: 'Cel (m):',
+        wxTitle: 'Stacja meteo QTH (IO93): wiatr, deszcz, ciśnienie i greyline',
+        lblWind: 'Wiatr i porywy (maszt)',
+        lblRain: 'Deszcz i opady',
+        lblPress: 'Ciśnienie i tropo',
+        lblTemp: 'Temperatura i greyline',
         dtmfTitle: 'Konsola i generator tonów DTMF (ITU-T Q.23)',
         thName: 'Nazwa grupy',
         thAction: 'Akcja',
@@ -631,46 +765,53 @@
         statBtn: '*# Status',
         dtmfReady: 'GOTOWY · przyłóż mikrofon radia do głośnika',
         dtmfSending: 'NADAWANIE SEKWENCJI: ',
-        propTitle: 'Telemetria propagacji VHF (NOAA + Tropo IO93)',
-        lblPressure: 'Ciśnienie i trend 6h (IO93)',
-        lblTropo: 'Potencjał inwersji tropo',
-        lblRange: 'Baza węzłów lokalnych',
-        kpChartLabel: 'Przebieg indeksu Kp (ostatnie 24h, próg zorzy dla Yorkshire: Kp 5)',
-        lblCall: 'Stacja / cel',
+        propTitle: 'Pogoda kosmiczna i propagacja VHF (NOAA SWPC)',
+        lblSwind: 'Wiatr słoneczny / Bz',
+        kpChartLabel: 'Indeks Kp (ostatnie 24h, czerwona linia = próg zorzy dla Yorkshire: Kp 5)',
+        lblCall: 'Cel / stacja',
         lblSource: 'Źródło',
         lblDetails: 'Dane / QTH',
         lblGrid: 'Lokator',
         lblGeo: 'Dystans i azymut od IO93',
-        localGrid: 'Lokalnie (kwadrat IO93)',
+        localGrid: 'Lokalnie (punkt IO93)',
         verdictClear: 'CZYSTY TOR (FRESNEL >= 60%)',
         verdictPartial: 'WIDOCZNY (FRESNEL NARUSZONY)',
         verdictBlocked: 'ZASŁONIĘTY TERENEM',
-        verdictSelect: 'WYBIERZ CEL',
-        verdictLoading: 'POBIERANIE TERENU...',
+        verdictLoading: 'LICZENIE TERENU...',
         verdictErr: 'BŁĄD ELEVATION API',
-        tropoHigh: 'WYSOKI (inwersja)',
+        tropoHigh: 'WYSOKI (ducting)',
         tropoMed: 'UMIARKOWANY',
         tropoLow: 'STANDARDOWY',
         auroraYes: 'AURORA: MOŻLIWA (N)',
         auroraWatch: 'AURORA: PODWYŻSZONE Kp',
-        auroraNo: 'AURORA: SPOKÓJ'
+        auroraNo: 'AURORA: SPOKÓJ',
+        mastOk: 'MASZT: OK',
+        mastWarn: 'MASZT: SILNY WIATR',
+        mastAlert: 'MASZT: PORYWY ALERT',
+        issAbove: 'ISS NAD HORYZONTEM',
+        issBelow: 'PONIŻEJ HORYZONTU'
       },
       en: {
-        title: 'MB7IYW | 2m Operator Toolkit',
-        mapTitle: 'Coverage map, range rings & UK nodes (IO93)',
-        mapHint: 'Click anywhere on the map or pick a node to compute the 145 MHz terrain profile and Fresnel zone.',
-        lookupTitle: 'Station lookup & QTH calculator',
-        placeholder: 'Callsign (e.g. G0MMM, GB3HF) or grid (e.g. IO93)',
-        btnCheck: 'Lookup',
+        title: 'MB7IYW | VHF Operator Hub v6.0',
+        mapTitle: 'Whole-UK map, range rings & live ISS radar (IO93)',
+        lookupTitle: 'Universal lookup (private call, repeater, grid, town)',
+        placeholder: 'e.g. G0MMM, GB3HF, M7OYW, IO93, Leeds',
+        btnCheck: 'Lookup + Fresnel',
         btnReset: 'Reset',
-        hint: 'Enter a callsign or Maidenhead locator to compute distance, bearing and terrain profile from IO93.',
-        searching: 'Searching...',
-        notFound: 'No entry found in local UK database (uk-nodes.json) or HamDB.',
+        hint: 'Enter any private callsign, repeater, gateway, grid or town, or click any map node. Fresnel profile computes automatically.',
+        searching: 'Looking up target & fetching terrain profile...',
+        notFound: 'No match in uk-nodes.json, HamDB, Callook or geocoding.',
         chirpTitle: 'CHIRP memory export (.csv)',
-        chirpDesc: 'Ready-to-import CHIRP CSV (145.337500 MHz, FM, Tone 110.9 Hz + nearby 2m repeaters).',
-        rfTitle: 'RF terrain profile & 1st Fresnel zone (145.3375 MHz, k=4/3)',
-        lblTxH: 'IO93 mast (m):',
-        lblRxH: 'Target mast (m):',
+        chirpDesc: 'Ready-to-import CHIRP CSV files (145.337500 MHz, FM, Tone 110.9 Hz + ISS channels + whole-UK 2m nodes).',
+        rfTitle: 'Automatic RF terrain profile & 1st Fresnel zone (60 pts, k=4/3)',
+        lblFreq: 'Band:',
+        lblTxH: 'IO93 (m):',
+        lblRxH: 'Target (m):',
+        wxTitle: 'QTH weather station (IO93): wind, rain, pressure & greyline',
+        lblWind: 'Wind & gusts (mast)',
+        lblRain: 'Rain & precipitation',
+        lblPress: 'Pressure & tropo',
+        lblTemp: 'Temperature & greyline',
         dtmfTitle: 'DTMF console & tone generator (ITU-T Q.23)',
         thName: 'Talkgroup',
         thAction: 'Action',
@@ -681,48 +822,59 @@
         statBtn: '*# Status',
         dtmfReady: 'READY · hold radio mic near speaker',
         dtmfSending: 'SENDING SEQUENCE: ',
-        propTitle: 'VHF propagation telemetry (NOAA + Tropo IO93)',
-        lblPressure: 'Pressure & 6h trend (IO93)',
-        lblTropo: 'Tropospheric inversion index',
-        lblRange: 'Local UK nodes database',
-        kpChartLabel: 'Kp index trend (last 24h, Yorkshire aurora threshold: Kp 5)',
-        lblCall: 'Station / target',
+        propTitle: 'Space weather & VHF propagation (NOAA SWPC)',
+        lblSwind: 'Solar wind / Bz',
+        kpChartLabel: 'Kp index (last 24h, red line = Yorkshire aurora threshold: Kp 5)',
+        lblCall: 'Target / station',
         lblSource: 'Source',
         lblDetails: 'Details / QTH',
-        lblGrid: 'Grid',
+        lblGrid: 'Locator',
         lblGeo: 'Distance & bearing from IO93',
-        localGrid: 'Local (IO93 square)',
+        localGrid: 'Local (IO93 point)',
         verdictClear: 'CLEAR LOS (FRESNEL >= 60%)',
         verdictPartial: 'LOS OK (FRESNEL INTRUDED)',
         verdictBlocked: 'TERRAIN OBSTRUCTED',
-        verdictSelect: 'SELECT TARGET',
-        verdictLoading: 'FETCHING ELEVATION...',
+        verdictLoading: 'COMPUTING TERRAIN...',
         verdictErr: 'ELEVATION API ERROR',
         tropoHigh: 'HIGH (ducting)',
         tropoMed: 'MODERATE',
         tropoLow: 'STANDARD',
         auroraYes: 'AURORA: POSSIBLE (N)',
         auroraWatch: 'AURORA: UNSETTLED Kp',
-        auroraNo: 'AURORA: QUIET'
+        auroraNo: 'AURORA: QUIET',
+        mastOk: 'MAST: OK',
+        mastWarn: 'MAST: GUSTY',
+        mastAlert: 'MAST: WIND ALERT',
+        issAbove: 'ISS ABOVE HORIZON',
+        issBelow: 'BELOW HORIZON'
       }
     };
 
     let lang = (localStorage.getItem('mb7iyw_lang_v1') === 'en') ? 'en' : 'pl';
     let ukNodes = {};
     let map = null;
+    let canvasRenderer = null;
     let ringsLayer = null;
     let nodesLayer = null;
     let targetLayer = null;
+    let issLayer = null;
+    let scopeMode = 'all';
+    let bandMode = 'all';
     let ringsVisible = true;
-    let nodesVisible = true;
+    let issVisible = true;
     let lastRfState = null;
     let lastKpSeries = [];
     let audioCtx = null;
     let dtmfPlaying = false;
+    let rfReqSeq = 0;
 
     function t() { return I18N[lang] || I18N.pl; }
     function pad2(n) { return String(n).padStart(2, '0'); }
     function esc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function degToCompass(deg) {
+      const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+      return dirs[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16];
+    }
 
     function gridToLatLon(raw) {
       const g = String(raw || '').trim().toUpperCase();
@@ -740,8 +892,8 @@
     }
 
     function latLonToGrid(lat, lon) {
-      const adjLon = lon + 180;
-      const adjLat = lat + 90;
+      const adjLon = Math.min(359.9999, Math.max(0, lon + 180));
+      const adjLat = Math.min(179.9999, Math.max(0, lat + 90));
       const A = 65;
       const f1 = String.fromCharCode(A + Math.floor(adjLon / 20));
       const f2 = String.fromCharCode(A + Math.floor(adjLat / 10));
@@ -758,15 +910,15 @@
       const lat1 = rad(HOME.lat), lat2 = rad(lat);
       const dLat = rad(lat - HOME.lat), dLon = rad(lon - HOME.lon);
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-      const kmExact = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const kmExact = EARTH_R_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       const km = Math.round(kmExact * 10) / 10;
       const mi = Math.round(kmExact * 0.621371 * 10) / 10;
       const y = Math.sin(dLon) * Math.cos(lat2);
       const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
       const bearing = Math.round((deg(Math.atan2(y, x)) + 360) % 360);
-      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      const dirs8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
       return {
-        local: kmExact < 0.3,
+        local: kmExact < 0.25,
         grid: gridOverride || latLonToGrid(lat, lon),
         lat,
         lon,
@@ -774,11 +926,11 @@
         km,
         mi,
         bearing,
-        compass: dirs[Math.round(bearing / 45) % 8]
+        compass: dirs8[Math.round(bearing / 45) % 8]
       };
     }
 
-    function buildArc(from, to, segs = 39) {
+    function buildArc(from, to, segs = 59) {
       const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
       const p1 = rad(from.lat), l1 = rad(from.lon), p2 = rad(to.lat), l2 = rad(to.lon);
       const x1 = Math.cos(p1) * Math.cos(l1), y1 = Math.cos(p1) * Math.sin(l1), z1 = Math.sin(p1);
@@ -802,7 +954,7 @@
     function setupCanvas(canvas, cssHeight) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(300, Math.floor(rect.width || 600));
+      const w = Math.max(300, Math.floor(rect.width || 620));
       const h = cssHeight;
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
@@ -811,34 +963,37 @@
       return { ctx, w, h };
     }
 
-    function drawEmptyRfCanvas() {
-      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 220);
-      ctx.fillStyle = '#040906';
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#1a3d27';
-      ctx.lineWidth = 1;
-      for (let y = 30; y < h - 25; y += 40) {
-        ctx.beginPath(); ctx.moveTo(46, y); ctx.lineTo(w - 18, y); ctx.stroke();
-      }
-      ctx.fillStyle = '#76a988';
-      ctx.font = '12px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(lang === 'en' ? 'Click on the map or search a station to plot 145.3375 MHz RF profile' : 'Kliknij mapę lub wyszukaj stację, aby narysować profil terenu 145.3375 MHz', w / 2, h / 2);
+    function setRfFrequencyForNode(freqMhz) {
+      const sel = document.getElementById('rfFreqSelect');
+      const f = Number(freqMhz);
+      if (Number.isNaN(f) || f <= 0) return;
+      if (f >= 420 && f <= 450) sel.value = '433.5000';
+      else if (f >= 50 && f <= 54) sel.value = '51.5000';
+      else sel.value = '145.3375';
     }
 
     function drawRfProfile(state) {
+      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 235);
+      ctx.fillStyle = '#040906';
+      ctx.fillRect(0, 0, w, h);
+
       if (!state || !state.elevations || state.elevations.length < 2) {
-        drawEmptyRfCanvas();
+        ctx.fillStyle = '#76a988';
+        ctx.font = '12px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Click any UK node, map point or search any callsign for Fresnel profile' : 'Kliknij węzeł na mapie lub wpisz dowolny znak, aby zobaczyć profil Fresnela', w / 2, h / 2);
         return;
       }
+
+      const freqMhz = Number(document.getElementById('rfFreqSelect').value) || 145.3375;
+      const wavelength = 299.792458 / freqMhz;
       const txH = Math.max(1, Number(document.getElementById('txHeight').value) || 10);
       const rxH = Math.max(1, Number(document.getElementById('rxHeight').value) || 5);
       const elev = state.elevations;
       const n = elev.length;
-      const totalM = Math.max(100, state.geo.kmExact * 1000);
+      const totalM = Math.max(150, state.geo.kmExact * 1000);
 
       const effTerrain = [];
-      const losLine = [];
       const fresnelLow = [];
       const fresnelHigh = [];
       const fresnel60Low = [];
@@ -857,10 +1012,9 @@
         const bulge = (d1 * d2) / (2 * EARTH_K_R);
         const terr = elev[i] + bulge;
         const los = h0 + f * (h1 - h0);
-        const r1 = Math.sqrt((WAVELENGTH_M * d1 * d2) / totalM);
+        const r1 = Math.sqrt((wavelength * d1 * d2) / totalM);
 
         effTerrain.push(terr);
-        losLine.push(los);
         fresnelLow.push(los - r1);
         fresnelHigh.push(los + r1);
         fresnel60Low.push(los - 0.6 * r1);
@@ -881,22 +1035,18 @@
       const allVals = [...effTerrain, ...fresnelLow, ...fresnelHigh, h0, h1];
       let minY = Math.min(...allVals);
       let maxY = Math.max(...allVals);
-      const span = Math.max(25, maxY - minY);
+      const span = Math.max(30, maxY - minY);
       minY = Math.floor(minY - span * 0.08);
       maxY = Math.ceil(maxY + span * 0.12);
 
-      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 220);
-      const padL = 50, padR = 18, padT = 18, padB = 28;
+      const padL = 52, padR = 18, padT = 18, padB = 28;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
       const xOf = i => padL + (i / (n - 1)) * plotW;
       const yOf = val => padT + (1 - (val - minY) / (maxY - minY)) * plotH;
 
-      ctx.fillStyle = '#040906';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = 'rgba(26, 61, 39, 0.7)';
+      ctx.strokeStyle = 'rgba(26, 61, 39, 0.72)';
       ctx.lineWidth = 1;
       ctx.font = '10px ui-monospace, monospace';
       ctx.fillStyle = '#76a988';
@@ -940,8 +1090,8 @@
       ctx.lineTo(xOf(n - 1), h - padB);
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
-      grad.addColorStop(0, 'rgba(0, 230, 118, 0.42)');
-      grad.addColorStop(1, 'rgba(10, 30, 18, 0.92)');
+      grad.addColorStop(0, 'rgba(0, 230, 118, 0.44)');
+      grad.addColorStop(1, 'rgba(10, 30, 18, 0.94)');
       ctx.fillStyle = grad;
       ctx.fill();
 
@@ -958,7 +1108,7 @@
       ctx.moveTo(xOf(0), yOf(h0));
       ctx.lineTo(xOf(n - 1), yOf(h1));
       ctx.strokeStyle = minClearance < 0 ? '#ff3b4e' : (minFresnelRatio < 0.6 ? '#f5b041' : '#5effa8');
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.7;
       ctx.setLineDash([6, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -972,11 +1122,13 @@
         ctx.fill();
       }
 
-      const fspl = (32.44 + 20 * Math.log10(FREQ_MHZ) + 20 * Math.log10(Math.max(0.05, state.geo.kmExact))).toFixed(1);
+      const fspl = (32.44 + 20 * Math.log10(freqMhz) + 20 * Math.log10(Math.max(0.05, state.geo.kmExact))).toFixed(1);
+      const rfHoriz = (4.124 * (Math.sqrt(Math.max(1, h0)) + Math.sqrt(Math.max(1, h1)))).toFixed(0);
       document.getElementById('rfTargetName').textContent = state.label + ' (' + state.geo.grid + ')';
       document.getElementById('rfDist').textContent = state.geo.km + ' km / ' + state.geo.mi + ' mi';
       document.getElementById('rfBearing').textContent = state.geo.bearing + '° ' + state.geo.compass;
-      document.getElementById('rfFspl').textContent = fspl + ' dB';
+      document.getElementById('rfFspl').textContent = fspl + ' dB @ ' + freqMhz.toFixed(1) + ' MHz';
+      document.getElementById('rfHorizon').textContent = rfHoriz + ' km';
       document.getElementById('rfClearance').textContent = (minClearance >= 0 ? '+' : '') + Math.round(minClearance) + ' m';
 
       const verdict = document.getElementById('rfVerdict');
@@ -994,11 +1146,12 @@
     }
 
     async function fetchRfProfile(label, geo) {
+      const reqId = ++rfReqSeq;
       const verdict = document.getElementById('rfVerdict');
       verdict.textContent = t().verdictLoading;
       verdict.className = 'badge cyan';
 
-      const pts = buildArc(HOME, geo, 39);
+      const pts = buildArc(HOME, geo, 59);
       const lats = pts.map(p => p[0].toFixed(4)).join(',');
       const lons = pts.map(p => p[1].toFixed(4)).join(',');
 
@@ -1006,20 +1159,23 @@
         const res = await fetch('https://api.open-meteo.com/v1/elevation?latitude=' + lats + '&longitude=' + lons);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        if (reqId !== rfReqSeq) return;
         if (!Array.isArray(data.elevation) || data.elevation.length < 2) throw new Error('Brak danych');
         lastRfState = { label, geo, elevations: data.elevation };
         drawRfProfile(lastRfState);
       } catch (_) {
+        if (reqId !== rfReqSeq) return;
         verdict.textContent = t().verdictErr;
         verdict.className = 'badge hot';
-        drawEmptyRfCanvas();
+        drawRfProfile(null);
       }
     }
 
     function initMap() {
-      map = L.map('qsoMap', { center: [HOME.lat, HOME.lon], zoom: 8 });
+      canvasRenderer = L.canvas({ padding: 0.5 });
+      map = L.map('qsoMap', { center: [54.2, -2.1], zoom: 6, preferCanvas: true });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 13, minZoom: 2, attribution: '&copy; OpenStreetMap'
+        maxZoom: 14, minZoom: 2, attribution: '&copy; OpenStreetMap'
       }).addTo(map);
 
       ringsLayer = L.layerGroup().addTo(map);
@@ -1028,7 +1184,7 @@
           radius: r,
           color: '#00e676',
           weight: 1,
-          opacity: 0.38,
+          opacity: 0.36,
           dashArray: '4, 6',
           fill: false,
           interactive: false
@@ -1037,6 +1193,7 @@
 
       nodesLayer = L.layerGroup().addTo(map);
       targetLayer = L.layerGroup().addTo(map);
+      issLayer = L.layerGroup().addTo(map);
 
       L.circleMarker([HOME.lat, HOME.lon], {
         radius: 7, color: '#00e676', fillColor: '#00e676', fillOpacity: 0.95, weight: 2
@@ -1064,56 +1221,63 @@
       if (!nodesLayer) return;
       nodesLayer.clearLayers();
       const entries = Object.entries(ukNodes);
-      let within100 = 0;
+      let shown = 0;
 
       for (const [call, n] of entries) {
         if (!n || !n.g) continue;
         const pt = gridToLatLon(n.g);
         if (!pt) continue;
         const geo = computeGeoLatLon(pt.lat, pt.lon, n.g);
-        if (geo.kmExact > 110) continue;
-        within100 += 1;
+        if (scopeMode === '100' && geo.kmExact > 105) continue;
 
         const freqNum = Number(n.f);
         const is2m = freqNum >= 144 && freqNum <= 146;
+        const is70cm = freqNum >= 430 && freqNum <= 440;
+        if (bandMode === '2m' && !is2m) continue;
+        if (bandMode === '70cm' && !is70cm) continue;
+
+        shown += 1;
         const color = is2m ? '#2dd4bf' : '#f5b041';
 
         const marker = L.circleMarker([pt.lat, pt.lon], {
-          radius: 4.5,
+          renderer: canvasRenderer,
+          radius: scopeMode === 'all' ? 3.8 : 5,
           color,
           fillColor: color,
           fillOpacity: 0.78,
-          weight: 1.5
+          weight: 1.2
         });
 
-        const info = [n.q, n.f && n.f + ' MHz', n.c && 'CTCSS ' + n.c + ' Hz'].filter(Boolean).join('<br>');
-        const popupEl = document.createElement('div');
-        popupEl.innerHTML = '<strong>' + esc(call) + '</strong> (' + esc(n.g) + ')<br>' + info + '<br>' + geo.km + ' km · ' + geo.bearing + '° ' + geo.compass;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'popup-btn';
-        btn.textContent = lang === 'en' ? 'RF Terrain Profile' : 'Profil terenu RF';
-        btn.addEventListener('click', () => {
-          plotTarget(call, [n.q, n.f && n.f + ' MHz'].filter(Boolean).join(' | '), geo, false);
+        const details = [n.q, n.f && n.f + ' MHz', n.c && 'CTCSS ' + n.c + ' Hz'].filter(Boolean).join(' | ');
+        marker.bindPopup('<strong>' + esc(call) + '</strong> (' + esc(n.g) + ')<br>' + esc(details) + '<br>' + geo.km + ' km · ' + geo.bearing + '° ' + geo.compass);
+        marker.on('click', () => {
+          const dict = t();
+          const geoTxt = geo.local ? dict.localGrid : (geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass);
+          renderLookupRows([
+            [dict.lblCall, call],
+            [dict.lblSource, 'uk-nodes.json (UK)'],
+            [dict.lblDetails, details || '--'],
+            [dict.lblGrid, n.g],
+            [dict.lblGeo, geoTxt, 'res-geo']
+          ]);
+          if (n.f) setRfFrequencyForNode(n.f);
+          plotTarget(call, details, geo, false);
           fetchRfProfile(call, geo);
         });
-        popupEl.appendChild(btn);
-        marker.bindPopup(popupEl);
         marker.addTo(nodesLayer);
       }
 
-      document.getElementById('valNodesCount').textContent = String(entries.length);
-      document.getElementById('subNodesCount').textContent = (lang === 'en' ? 'Within 110 km: ' : 'W promieniu 110 km: ') + within100;
+      document.getElementById('nodesStatsLabel').textContent = (lang === 'en' ? 'Nodes shown: ' : 'Węzły na mapie: ') + shown + ' / ' + entries.length;
     }
 
     function plotTarget(label, details, geo, fit = true) {
       if (!targetLayer || !geo) return;
       targetLayer.clearLayers();
       if (!geo.local) {
-        L.polyline(buildArc(HOME, geo, 32), { color: '#00e676', weight: 2.5, dashArray: '6, 5' }).addTo(targetLayer);
+        L.polyline(buildArc(HOME, geo, 36), { color: '#00e676', weight: 2.5, dashArray: '6, 5' }).addTo(targetLayer);
       }
       L.circleMarker([geo.lat, geo.lon], {
-        radius: 7, color: '#2dd4bf', fillColor: '#2dd4bf', fillOpacity: 0.9, weight: 2
+        radius: 7, color: '#5effa8', fillColor: '#2dd4bf', fillOpacity: 0.95, weight: 2
       }).bindPopup('<strong>' + esc(label) + '</strong>' + (details ? '<br>' + esc(details) : '')).addTo(targetLayer).openPopup();
       if (fit) {
         map.fitBounds([[HOME.lat, HOME.lon], [geo.lat, geo.lon]], { padding: [36, 36], maxZoom: 10 });
@@ -1126,12 +1290,38 @@
       ).join('');
     }
 
+    async function geocodePlace(name, countryHint) {
+      const q = String(name || '').trim();
+      if (!q) return null;
+      const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=5&language=en&format=json';
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!Array.isArray(data.results) || !data.results.length) return null;
+      if (countryHint) {
+        const ch = countryHint.toLowerCase();
+        const exact = data.results.find(r => (r.country || '').toLowerCase().includes(ch) || (ch.includes('united kingdom') && r.country_code === 'GB') || (ch.includes('england') && r.country_code === 'GB'));
+        if (exact) return exact;
+      }
+      return data.results.find(r => r.country_code === 'GB') || data.results[0];
+    }
+
     async function runLookup(rawInput) {
-      const q = String(rawInput || '').trim().toUpperCase().split(/[-/\s]+/)[0];
+      const fullQuery = String(rawInput || '').trim();
+      const q = fullQuery.toUpperCase().split(/[-/\s]+/)[0];
       if (!q) return;
       const dict = t();
       const box = document.getElementById('lookupResult');
       box.innerHTML = '<span style="color:var(--muted);">' + esc(dict.searching) + '</span>';
+
+      if (fullQuery.toUpperCase() === 'EMLEY MOOR') {
+        const geo = computeGeoLatLon(53.6122, -1.6644, 'IO93do');
+        const geoTxt = geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass;
+        renderLookupRows([[dict.lblCall, 'EMLEY MOOR'], [dict.lblSource, 'Punkt referencyjny Yorkshire'], [dict.lblDetails, 'Maszt 330m, West Yorkshire'], [dict.lblGrid, 'IO93do'], [dict.lblGeo, geoTxt, 'res-geo']]);
+        plotTarget('EMLEY MOOR', 'West Yorkshire · IO93do', geo, true);
+        fetchRfProfile('EMLEY MOOR', geo);
+        return;
+      }
 
       if (/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(q)) {
         const pt = gridToLatLon(q);
@@ -1148,8 +1338,9 @@
         const details = [n.q, n.f && n.f + ' MHz', n.c && 'CTCSS ' + n.c + ' Hz'].filter(Boolean).join(' | ');
         const pt = n.g ? gridToLatLon(n.g) : null;
         const geo = pt ? computeGeoLatLon(pt.lat, pt.lon, n.g) : null;
-        const rows = [[dict.lblCall, q], [dict.lblSource, 'uk-nodes.json'], [dict.lblDetails, details || '--']];
+        const rows = [[dict.lblCall, q], [dict.lblSource, 'uk-nodes.json (UK)'], [dict.lblDetails, details || '--']];
         if (n.g) rows.push([dict.lblGrid, n.g]);
+        if (n.f) setRfFrequencyForNode(n.f);
         if (geo) {
           const geoTxt = geo.local ? dict.localGrid : (geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass);
           rows.push([dict.lblGeo, geoTxt, 'res-geo']);
@@ -1160,35 +1351,339 @@
         return;
       }
 
+      const looksLikeCallsign = /^[A-Z0-9]{1,3}[0-9][A-Z]{1,4}$/.test(q) && !fullQuery.includes(' ');
+      if (looksLikeCallsign) {
+        try {
+          const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(q) + '/json/mb7iyw-v6');
+          const data = await res.json();
+          if (data?.hamdb?.messages?.status === 'OK' && data.hamdb.callsign) {
+            const c = data.hamdb.callsign;
+            const clean = v => (v && !['NOT_FOUND', 'UNKNOWN', 'N/A'].includes(String(v).toUpperCase())) ? String(v).trim() : '';
+            const name = [clean(c.fname), clean(c.name)].filter(Boolean).join(' ');
+            const city = clean(c.addr2);
+            const country = clean(c.country);
+            const qth = [city, clean(c.state), country].filter(Boolean).join(', ');
+            let grid = clean(c.grid).toUpperCase();
+            let geo = null;
+
+            if (grid) {
+              const pt = gridToLatLon(grid);
+              if (pt) geo = computeGeoLatLon(pt.lat, pt.lon, grid);
+            }
+            if (!geo && city) {
+              const gc = await geocodePlace(city, country);
+              if (gc) {
+                geo = computeGeoLatLon(gc.latitude, gc.longitude);
+                grid = geo.grid + ' (QTH)';
+              }
+            }
+
+            const details = [name, qth].filter(Boolean).join(' | ');
+            const rows = [[dict.lblCall, q], [dict.lblSource, 'HamDB (stacja prywatna)'], [dict.lblDetails, details || '--']];
+            if (grid) rows.push([dict.lblGrid, grid]);
+            if (geo) {
+              const geoTxt = geo.local ? dict.localGrid : (geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass);
+              rows.push([dict.lblGeo, geoTxt, 'res-geo']);
+              plotTarget(q, details, geo, true);
+              fetchRfProfile(q, geo);
+            }
+            renderLookupRows(rows);
+            return;
+          }
+        } catch (_) {}
+
+        if (/^[AKNW][A-Z0-9]{2,5}$/.test(q)) {
+          try {
+            const cr = await fetch('https://callook.info/' + encodeURIComponent(q) + '/json');
+            const cd = await cr.json();
+            if (cd && cd.status === 'VALID' && cd.location) {
+              const lat = Number(cd.location.latitude);
+              const lon = Number(cd.location.longitude);
+              const grid = cd.location.gridsquare || latLonToGrid(lat, lon);
+              const geo = computeGeoLatLon(lat, lon, grid);
+              const details = [cd.name, cd.address?.line2].filter(Boolean).join(' | ');
+              const geoTxt = geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass;
+              renderLookupRows([[dict.lblCall, q], [dict.lblSource, 'Callook (USA FCC)'], [dict.lblDetails, details], [dict.lblGrid, grid], [dict.lblGeo, geoTxt, 'res-geo']]);
+              plotTarget(q, details, geo, true);
+              fetchRfProfile(q, geo);
+              return;
+            }
+          } catch (_) {}
+        }
+      }
+
       try {
-        const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(q) + '/json/mb7iyw-v5');
-        const data = await res.json();
-        if (data?.hamdb?.messages?.status !== 'OK') {
-          box.innerHTML = '<span style="color:var(--amber);">' + esc(dict.notFound) + '</span>';
+        const place = await geocodePlace(fullQuery, '');
+        if (place) {
+          const geo = computeGeoLatLon(place.latitude, place.longitude);
+          const label = place.name;
+          const details = [place.admin1, place.country, place.elevation ? Math.round(place.elevation) + 'm n.p.m.' : ''].filter(Boolean).join(', ');
+          const geoTxt = geo.local ? dict.localGrid : (geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass);
+          renderLookupRows([[dict.lblCall, label], [dict.lblSource, 'Geokodowanie (Open-Meteo)'], [dict.lblDetails, details], [dict.lblGrid, geo.grid], [dict.lblGeo, geoTxt, 'res-geo']]);
+          plotTarget(label, details, geo, true);
+          fetchRfProfile(label, geo);
           return;
         }
-        const c = data.hamdb.callsign || {};
-        const clean = v => (v && !['NOT_FOUND', 'UNKNOWN', 'N/A'].includes(String(v).toUpperCase())) ? String(v).trim() : '';
-        const name = [clean(c.fname), clean(c.name)].filter(Boolean).join(' ');
-        const qth = [clean(c.addr2), clean(c.state), clean(c.country)].filter(Boolean).join(', ');
-        const grid = clean(c.grid).toUpperCase();
-        const details = [name, qth].filter(Boolean).join(' | ');
-        const rows = [[dict.lblCall, q], [dict.lblSource, 'HamDB'], [dict.lblDetails, details || '--']];
-        if (grid) {
-          rows.push([dict.lblGrid, grid]);
-          const pt = gridToLatLon(grid);
-          if (pt) {
-            const geo = computeGeoLatLon(pt.lat, pt.lon, grid);
-            const geoTxt = geo.local ? dict.localGrid : (geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass);
-            rows.push([dict.lblGeo, geoTxt, 'res-geo']);
-            plotTarget(q, details, geo, true);
-            fetchRfProfile(q, geo);
+      } catch (_) {}
+
+      box.innerHTML = '<span style="color:var(--amber);">' + esc(dict.notFound) + '</span>';
+    }
+
+    function computeIssLookAngles(issLat, issLon, issAltKm) {
+      const rad = d => d * Math.PI / 180;
+      const deg = r => r * 180 / Math.PI;
+      const lat1 = rad(HOME.lat), lon1 = rad(HOME.lon), r1 = EARTH_R_KM + 0.08;
+      const lat2 = rad(issLat), lon2 = rad(issLon), r2 = EARTH_R_KM + issAltKm;
+
+      const x1 = r1 * Math.cos(lat1) * Math.cos(lon1), y1 = r1 * Math.cos(lat1) * Math.sin(lon1), z1 = r1 * Math.sin(lat1);
+      const x2 = r2 * Math.cos(lat2) * Math.cos(lon2), y2 = r2 * Math.cos(lat2) * Math.sin(lon2), z2 = r2 * Math.sin(lat2);
+
+      const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+      const slantKm = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+      const east = -Math.sin(lon1) * dx + Math.cos(lon1) * dy;
+      const north = -Math.sin(lat1) * Math.cos(lon1) * dx - Math.sin(lat1) * Math.sin(lon1) * dy + Math.cos(lat1) * dz;
+      const up = Math.cos(lat1) * Math.cos(lon1) * dx + Math.cos(lat1) * Math.sin(lon1) * dy + Math.sin(lat1) * dz;
+
+      const az = Math.round((deg(Math.atan2(east, north)) + 360) % 360);
+      const el = deg(Math.atan2(up, Math.sqrt(east * east + north * north)));
+      const footRadiusM = EARTH_R_KM * Math.acos(EARTH_R_KM / (EARTH_R_KM + issAltKm)) * 1000;
+      return { az, el, slantKm, footRadiusM };
+    }
+
+    async function loadIss() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+        if (!res.ok) return;
+        const d = await res.json();
+        const look = computeIssLookAngles(d.latitude, d.longitude, d.altitude);
+        const grid = latLonToGrid(d.latitude, d.longitude);
+        const dict = t();
+
+        document.getElementById('issTelemetry').textContent =
+          'Az ' + look.az + '° (' + degToCompass(look.az) + ') · El ' + look.el.toFixed(1) + '° · Dystans ' + Math.round(look.slantKm) + ' km · Wys. ' + Math.round(d.altitude) + ' km · ' + grid;
+
+        const badge = document.getElementById('issStatusBadge');
+        if (look.el > 0) {
+          badge.textContent = dict.issAbove + ' (' + look.el.toFixed(0) + '°)';
+          badge.className = 'badge ok';
+        } else {
+          badge.textContent = dict.issBelow;
+          badge.className = 'badge purple';
+        }
+
+        if (issLayer) {
+          issLayer.clearLayers();
+          L.circle([d.latitude, d.longitude], {
+            radius: look.footRadiusM,
+            color: '#c084fc',
+            weight: 1.2,
+            dashArray: '5, 5',
+            fillColor: '#c084fc',
+            fillOpacity: 0.06,
+            interactive: false
+          }).addTo(issLayer);
+          L.circleMarker([d.latitude, d.longitude], {
+            radius: 6,
+            color: '#e9d5ff',
+            fillColor: '#c084fc',
+            fillOpacity: 0.95,
+            weight: 2
+          }).bindPopup('<strong>ISS (NA1SS / OR4ISS)</strong><br>145.800 MHz FM · 437.800 MHz RPT<br>Az ' + look.az + '° · El ' + look.el.toFixed(1) + '°').addTo(issLayer);
+        }
+      } catch (_) {}
+    }
+
+    async function loadWeather() {
+      const dict = t();
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=53.6&longitude=-1.4&current=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,rain,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=surface_pressure,precipitation_probability&daily=sunrise,sunset&past_hours=6&forecast_hours=6&timezone=Europe%2FLondon';
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const w = await res.json();
+        const cur = w.current || {};
+
+        const windKmh = Number(cur.wind_speed_10m);
+        const gustKmh = Number(cur.wind_gusts_10m);
+        const windMph = Math.round(windKmh * 0.621371);
+        const gustMph = Math.round(gustKmh * 0.621371);
+        const windDir = Number(cur.wind_direction_10m);
+        const rainMm = Number(cur.precipitation);
+        const clouds = Number(cur.cloud_cover);
+        const press = Number(cur.surface_pressure);
+        const temp = Number(cur.temperature_2m);
+        const dew = Number(cur.dew_point_2m);
+        const hum = Number(cur.relative_humidity_2m);
+        const code = Number(cur.weather_code);
+
+        const hPress = w.hourly?.surface_pressure || [];
+        const pDiff = hPress.length ? (press - Number(hPress[0])) : 0;
+        const hPop = w.hourly?.precipitation_probability || [];
+        const maxPop = hPop.length ? Math.max(...hPop.slice(-6).map(Number).filter(v => !Number.isNaN(v))) : 0;
+
+        const sunrise = (w.daily?.sunrise?.[0] || '').slice(11, 16) || '--:--';
+        const sunset = (w.daily?.sunset?.[0] || '').slice(11, 16) || '--:--';
+        const condText = (lang === 'en' ? WMO_EN[code] : WMO_PL[code]) || ('WMO ' + code);
+
+        document.getElementById('wxCondBadge').textContent = condText;
+        document.getElementById('valWind').textContent = Math.round(windKmh) + ' / ' + Math.round(gustKmh) + ' km/h';
+        document.getElementById('subWind').textContent = windMph + '/' + gustMph + ' mph · ' + Math.round(windDir) + '° ' + degToCompass(windDir);
+
+        const mastBadge = document.getElementById('mastBadge');
+        if (gustKmh >= 60) {
+          mastBadge.textContent = dict.mastAlert + ' (' + Math.round(gustKmh) + ' km/h)';
+          mastBadge.className = 'badge hot';
+        } else if (gustKmh >= 40) {
+          mastBadge.textContent = dict.mastWarn + ' (' + Math.round(gustKmh) + ' km/h)';
+          mastBadge.className = 'badge warn';
+        } else {
+          mastBadge.textContent = dict.mastOk + ' (' + Math.round(gustKmh) + ' km/h)';
+          mastBadge.className = 'badge ok';
+        }
+
+        document.getElementById('valRain').textContent = rainMm.toFixed(1) + ' mm';
+        document.getElementById('subRain').textContent = 'Pop 6h: ' + maxPop + '% · Chmury: ' + Math.round(clouds) + '%';
+
+        let tropo = dict.tropoLow;
+        if (press >= 1025 || (press >= 1020 && pDiff >= 1.5)) tropo = dict.tropoHigh;
+        else if (press >= 1018) tropo = dict.tropoMed;
+        document.getElementById('valPressure').textContent = press.toFixed(1) + ' hPa';
+        document.getElementById('subPressure').textContent = '6h: ' + (pDiff >= 0 ? '+' : '') + pDiff.toFixed(1) + ' · ' + tropo;
+
+        document.getElementById('valTemp').textContent = temp.toFixed(1) + '°C (DP ' + dew.toFixed(1) + '°C)';
+        document.getElementById('subTemp').textContent = 'RH ' + Math.round(hum) + '% · ' + sunrise + ' / ' + sunset;
+      } catch (_) {}
+    }
+
+    function drawKpChart(series) {
+      const { ctx, w, h } = setupCanvas(document.getElementById('kpCanvas'), 155);
+      ctx.fillStyle = '#040906';
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 30, padR = 12, padT = 16, padB = 24;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.strokeStyle = 'rgba(26, 61, 39, 0.72)';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillStyle = '#76a988';
+      ctx.textAlign = 'right';
+
+      [0, 3, 5, 7, 9].forEach(val => {
+        const y = padT + (1 - val / 9) * plotH;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(String(val), padL - 6, y + 3);
+      });
+
+      const auroraY = padT + (1 - 5 / 9) * plotH;
+      ctx.strokeStyle = 'rgba(255, 59, 78, 0.7)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, auroraY); ctx.lineTo(w - padR, auroraY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (!series || !series.length) return;
+      const slot = plotW / series.length;
+      const barW = Math.max(10, slot * 0.62);
+
+      series.forEach((pt, idx) => {
+        const x = padL + idx * slot + (slot - barW) / 2;
+        const barH = Math.max(2, (Math.min(9, pt.kp) / 9) * plotH);
+        const y = padT + plotH - barH;
+        ctx.fillStyle = pt.kp >= 5 ? '#ff3b4e' : (pt.kp >= 3.5 ? '#f5b041' : '#00e676');
+        ctx.fillRect(x, y, barW, barH);
+        ctx.fillStyle = '#e2fae9';
+        ctx.textAlign = 'center';
+        ctx.fillText(pt.kp.toFixed(1), x + barW / 2, Math.max(11, y - 4));
+        ctx.fillStyle = '#76a988';
+        ctx.fillText(pt.label, x + barW / 2, h - 7);
+      });
+    }
+
+    async function loadSpaceWeather() {
+      const dict = t();
+      const solarBadge = document.getElementById('solarBadge');
+      const auroraBadge = document.getElementById('auroraBadge');
+
+      try {
+        const [fRes, kRes, sRes, pRes, mRes] = await Promise.all([
+          fetch('https://services.swpc.noaa.gov/json/f107_cm_flux.json').catch(() => null),
+          fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json').catch(() => null),
+          fetch('https://services.swpc.noaa.gov/products/noaa-scales.json').catch(() => null),
+          fetch('https://services.swpc.noaa.gov/products/solar-wind/plasma-2-hour.json').catch(() => null),
+          fetch('https://services.swpc.noaa.gov/products/solar-wind/mag-2-hour.json').catch(() => null)
+        ]);
+
+        let sfi = null, kp = null;
+        if (fRes && fRes.ok) {
+          const arr = await fRes.json();
+          if (Array.isArray(arr) && arr.length) {
+            const v = Number(arr[arr.length - 1].flux ?? arr[arr.length - 1].Flux);
+            if (!Number.isNaN(v) && v > 0) sfi = Math.round(v);
           }
         }
-        renderLookupRows(rows);
-      } catch (_) {
-        box.innerHTML = '<span style="color:var(--amber);">' + esc(dict.notFound) + '</span>';
-      }
+
+        if (kRes && kRes.ok) {
+          const arr = await kRes.json();
+          if (Array.isArray(arr) && arr.length > 1) {
+            const rows = arr.slice(1).map(row => {
+              const timeStr = Array.isArray(row) ? String(row[0] || '') : String(row.time_tag || '');
+              const val = Array.isArray(row) ? Number(row[1]) : Number(row.kp ?? row.Kp);
+              return { kp: val, label: timeStr.slice(11, 16) || '--' };
+            }).filter(r => !Number.isNaN(r.kp));
+            if (rows.length) {
+              kp = rows[rows.length - 1].kp;
+              lastKpSeries = rows.slice(-8);
+              drawKpChart(lastKpSeries);
+            }
+          }
+        }
+
+        const cond = kp === null ? '' : (kp < 3.5 ? 'QUIET' : (kp < 5 ? 'UNSETTLED' : 'STORM'));
+        solarBadge.textContent = 'SFI ' + (sfi ?? '--') + ' · Kp ' + (kp !== null ? kp.toFixed(1) : '--');
+        solarBadge.className = 'badge ' + (cond === 'STORM' ? 'hot' : (cond === 'UNSETTLED' ? 'warn' : 'ok'));
+        document.getElementById('valSolar').textContent = (sfi ?? '--') + ' / ' + (kp !== null ? kp.toFixed(1) : '--');
+        document.getElementById('subSolar').textContent = cond || 'NOAA SWPC';
+
+        if (kp !== null && kp >= 5) {
+          auroraBadge.textContent = dict.auroraYes;
+          auroraBadge.className = 'badge hot';
+        } else if (kp !== null && kp >= 3.5) {
+          auroraBadge.textContent = dict.auroraWatch;
+          auroraBadge.className = 'badge warn';
+        } else {
+          auroraBadge.textContent = dict.auroraNo;
+          auroraBadge.className = 'badge ok';
+        }
+
+        if (sRes && sRes.ok) {
+          const sc = await sRes.json();
+          const cur = sc?.['0'] || {};
+          const r = cur.R?.Scale ?? '0';
+          const s = cur.S?.Scale ?? '0';
+          const g = cur.G?.Scale ?? '0';
+          document.getElementById('valScales').textContent = 'R' + r + ' · S' + s + ' · G' + g;
+          document.getElementById('subScales').textContent = cur.G?.Text || 'NOAA Scales';
+        }
+
+        let swSpeed = null, bzVal = null;
+        if (pRes && pRes.ok) {
+          const arr = await pRes.json();
+          for (let i = arr.length - 1; i >= 1; i--) {
+            const spd = Number(arr[i][2]);
+            if (!Number.isNaN(spd) && spd > 0) { swSpeed = Math.round(spd); break; }
+          }
+        }
+        if (mRes && mRes.ok) {
+          const arr = await mRes.json();
+          for (let i = arr.length - 1; i >= 1; i--) {
+            const bz = Number(arr[i][3]);
+            if (!Number.isNaN(bz)) { bzVal = bz; break; }
+          }
+        }
+        document.getElementById('valSwind').textContent = (swSpeed ? swSpeed + ' km/s' : '--');
+        document.getElementById('subSwind').textContent = 'IMF Bz: ' + (bzVal !== null ? (bzVal >= 0 ? '+' : '') + bzVal.toFixed(1) + ' nT' : '--');
+      } catch (_) {}
     }
 
     async function playDtmfSequence(seqRaw) {
@@ -1245,13 +1740,21 @@
       return /[",\n]/.test(s) ? ('"' + s.replace(/"/g, '""') + '"') : s;
     }
 
-    function downloadChirpCsv(includeArea) {
+    function downloadChirpCsv(mode) {
       const headers = ['Location', 'Name', 'Frequency', 'Duplex', 'Offset', 'Tone', 'rToneFreq', 'cToneFreq', 'DtcsCode', 'DtcsPolarity', 'Mode', 'TStep', 'Skip', 'Comment', 'URCALL', 'RPT1CALL', 'RPT2CALL', 'DVCODE'];
       const rows = [
         [1, 'MB7IYW', '145.337500', '', '0.000000', 'Tone', '110.9', '110.9', '023', 'NN', 'FM', '12.50', '', 'MB7IYW Simplex IO93 FM261', '', '', '', '']
       ];
+      let loc = 2;
 
-      if (includeArea && ukNodes && typeof ukNodes === 'object') {
+      if (mode === 'uk') {
+        rows.push([loc++, 'ISS-VOICE', '145.800000', '', '0.000000', '', '88.5', '88.5', '023', 'NN', 'FM', '12.50', '', 'ISS Downlink Voice RX', '', '', '', '']);
+        rows.push([loc++, 'ISS-APRS', '145.825000', '', '0.000000', '', '88.5', '88.5', '023', 'NN', 'FM', '12.50', '', 'ISS Packet APRS 1200bd', '', '', '', '']);
+        rows.push([loc++, 'ISS-RPT', '437.800000', '', '0.000000', 'Tone', '67.0', '67.0', '023', 'NN', 'FM', '12.50', '', 'ISS Crossband RX (TX 145.990)', '', '', '', '']);
+      }
+
+      if ((mode === 'area' || mode === 'uk') && ukNodes && typeof ukNodes === 'object') {
+        const maxKm = mode === 'area' ? 100 : 2000;
         const candidates = [];
         for (const [call, n] of Object.entries(ukNodes)) {
           if (!n || !n.g || !n.f || call.toUpperCase() === 'MB7IYW') continue;
@@ -1260,12 +1763,11 @@
           const pt = gridToLatLon(n.g);
           if (!pt) continue;
           const geo = computeGeoLatLon(pt.lat, pt.lon, n.g);
-          if (geo.kmExact > 80) continue;
+          if (geo.kmExact > maxKm) continue;
           candidates.push({ call: call.toUpperCase(), freq, ctcss: n.c ? Number(n.c) : null, qth: n.q || '', grid: n.g, km: geo.kmExact });
         }
         candidates.sort((a, b) => a.km - b.km);
-        let loc = 2;
-        for (const item of candidates.slice(0, 60)) {
+        for (const item of candidates) {
           const isRepeater = item.freq >= 145.6 && item.freq <= 145.7875 && !item.call.startsWith('MB7');
           const duplex = isRepeater ? '-' : '';
           const offset = isRepeater ? '0.600000' : '0.000000';
@@ -1281,133 +1783,10 @@
       const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = includeArea ? 'MB7IYW_IO93_2m_CHIRP.csv' : 'MB7IYW_CHIRP.csv';
+      a.download = mode === 'uk' ? 'MB7IYW_ALL_UK_2m_ISS_CHIRP.csv' : (mode === 'area' ? 'MB7IYW_100km_2m_CHIRP.csv' : 'MB7IYW_CHIRP.csv');
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    }
-
-    function drawKpChart(series) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('kpCanvas'), 145);
-      ctx.fillStyle = '#040906';
-      ctx.fillRect(0, 0, w, h);
-
-      const padL = 32, padR = 12, padT = 16, padB = 24;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-
-      ctx.strokeStyle = 'rgba(26, 61, 39, 0.7)';
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillStyle = '#76a988';
-      ctx.textAlign = 'right';
-
-      [0, 3, 5, 7, 9].forEach(val => {
-        const y = padT + (1 - val / 9) * plotH;
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-        ctx.fillText(String(val), padL - 6, y + 3);
-      });
-
-      const auroraY = padT + (1 - 5 / 9) * plotH;
-      ctx.strokeStyle = 'rgba(255, 59, 78, 0.65)';
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(padL, auroraY); ctx.lineTo(w - padR, auroraY); ctx.stroke();
-      ctx.setLineDash([]);
-
-      if (!series || !series.length) return;
-      const barSlot = plotW / series.length;
-      const barW = Math.max(10, barSlot * 0.62);
-
-      series.forEach((pt, idx) => {
-        const x = padL + idx * barSlot + (barSlot - barW) / 2;
-        const barH = Math.max(2, (Math.min(9, pt.kp) / 9) * plotH);
-        const y = padT + plotH - barH;
-        ctx.fillStyle = pt.kp >= 5 ? '#ff3b4e' : (pt.kp >= 3.5 ? '#f5b041' : '#00e676');
-        ctx.fillRect(x, y, barW, barH);
-
-        ctx.fillStyle = '#e2fae9';
-        ctx.textAlign = 'center';
-        ctx.fillText(pt.kp.toFixed(1), x + barW / 2, Math.max(11, y - 4));
-        ctx.fillStyle = '#76a988';
-        ctx.fillText(pt.label, x + barW / 2, h - 7);
-      });
-    }
-
-    async function loadTelemetry() {
-      const solarBadge = document.getElementById('solarBadge');
-      const auroraBadge = document.getElementById('auroraBadge');
-      const dict = t();
-
-      try {
-        const [fRes, kRes] = await Promise.all([
-          fetch('https://services.swpc.noaa.gov/json/f107_cm_flux.json'),
-          fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json')
-        ]);
-        let sfi = null, kp = null;
-        if (fRes.ok) {
-          const arr = await fRes.json();
-          if (Array.isArray(arr) && arr.length) {
-            const v = Number(arr[arr.length - 1].flux ?? arr[arr.length - 1].Flux);
-            if (!Number.isNaN(v) && v > 0) sfi = Math.round(v);
-          }
-        }
-        if (kRes.ok) {
-          const arr = await kRes.json();
-          if (Array.isArray(arr) && arr.length > 1) {
-            const rows = arr.slice(1).map(row => {
-              const timeStr = Array.isArray(row) ? String(row[0] || '') : String(row.time_tag || '');
-              const val = Array.isArray(row) ? Number(row[1]) : Number(row.kp ?? row.Kp);
-              const hh = timeStr.slice(11, 16) || '--';
-              return { kp: val, label: hh };
-            }).filter(r => !Number.isNaN(r.kp));
-            if (rows.length) {
-              kp = rows[rows.length - 1].kp;
-              lastKpSeries = rows.slice(-8);
-              drawKpChart(lastKpSeries);
-            }
-          }
-        }
-        const cond = kp === null ? '' : (kp < 3.5 ? 'QUIET' : (kp < 5 ? 'UNSETTLED' : 'STORM'));
-        solarBadge.textContent = 'SFI ' + (sfi ?? '--') + ' · Kp ' + (kp !== null ? kp.toFixed(1) : '--');
-        solarBadge.className = 'badge ' + (cond === 'STORM' ? 'hot' : (cond === 'UNSETTLED' ? 'warn' : 'ok'));
-        document.getElementById('valSolar').textContent = 'SFI ' + (sfi ?? '--') + ' · Kp ' + (kp !== null ? kp.toFixed(1) : '--');
-        document.getElementById('subSolar').textContent = cond || 'NOAA SWPC';
-
-        if (kp !== null && kp >= 5) {
-          auroraBadge.textContent = dict.auroraYes;
-          auroraBadge.className = 'badge hot';
-        } else if (kp !== null && kp >= 3.5) {
-          auroraBadge.textContent = dict.auroraWatch;
-          auroraBadge.className = 'badge warn';
-        } else {
-          auroraBadge.textContent = dict.auroraNo;
-          auroraBadge.className = 'badge ok';
-        }
-      } catch (_) {}
-
-      try {
-        const wRes = await fetch('https://api.open-meteo.com/v1/forecast?latitude=53.6&longitude=-1.4&current=temperature_2m,relative_humidity_2m,surface_pressure,dew_point_2m&hourly=surface_pressure&past_hours=6&forecast_hours=1');
-        if (wRes.ok) {
-          const w = await wRes.json();
-          const cur = w.current || {};
-          const p = Number(cur.surface_pressure);
-          const temp = Number(cur.temperature_2m);
-          const dew = Number(cur.dew_point_2m);
-          const hPress = w.hourly?.surface_pressure || [];
-          const pPrev = hPress.length ? Number(hPress[0]) : p;
-          const diff = !Number.isNaN(p) && !Number.isNaN(pPrev) ? (p - pPrev) : 0;
-
-          if (!Number.isNaN(p)) {
-            document.getElementById('valPressure').textContent = p.toFixed(1) + ' hPa';
-            document.getElementById('subPressure').textContent = '6h: ' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' hPa';
-
-            let tropoLabel = dict.tropoLow;
-            if (p >= 1025 || (p >= 1021 && diff >= 1.5)) tropoLabel = dict.tropoHigh;
-            else if (p >= 1018) tropoLabel = dict.tropoMed;
-            document.getElementById('valTropo').textContent = tropoLabel;
-            document.getElementById('subTropo').textContent = 'T: ' + (Number.isNaN(temp) ? '--' : temp.toFixed(1) + '°C') + ' · DP: ' + (Number.isNaN(dew) ? '--' : dew.toFixed(1) + '°C');
-          }
-        }
-      } catch (_) {}
     }
 
     function renderUi() {
@@ -1415,7 +1794,6 @@
       document.documentElement.lang = lang;
       document.title = dict.title;
       document.getElementById('mapTitle').textContent = dict.mapTitle;
-      document.getElementById('mapHint').textContent = dict.mapHint;
       document.getElementById('lookupTitle').textContent = dict.lookupTitle;
       document.getElementById('lookupInput').placeholder = dict.placeholder;
       document.getElementById('lookupBtn').textContent = dict.btnCheck;
@@ -1423,8 +1801,14 @@
       document.getElementById('chirpTitle').textContent = dict.chirpTitle;
       document.getElementById('chirpDesc').textContent = dict.chirpDesc;
       document.getElementById('rfTitle').textContent = dict.rfTitle;
+      document.getElementById('lblFreq').textContent = dict.lblFreq;
       document.getElementById('lblTxH').textContent = dict.lblTxH;
       document.getElementById('lblRxH').textContent = dict.lblRxH;
+      document.getElementById('wxTitle').textContent = dict.wxTitle;
+      document.getElementById('lblWind').textContent = dict.lblWind;
+      document.getElementById('lblRain').textContent = dict.lblRain;
+      document.getElementById('lblPress').textContent = dict.lblPress;
+      document.getElementById('lblTemp').textContent = dict.lblTemp;
       document.getElementById('dtmfTitle').textContent = dict.dtmfTitle;
       document.getElementById('thName').textContent = dict.thName;
       document.getElementById('thAction').textContent = dict.thAction;
@@ -1434,9 +1818,7 @@
       document.getElementById('dtmfStatBtn').textContent = dict.statBtn;
       if (!dtmfPlaying) document.getElementById('dtmfDisplay').textContent = dict.dtmfReady;
       document.getElementById('propTitle').textContent = dict.propTitle;
-      document.getElementById('lblPressure').textContent = dict.lblPressure;
-      document.getElementById('lblTropo').textContent = dict.lblTropo;
-      document.getElementById('lblRange').textContent = dict.lblRange;
+      document.getElementById('lblSwind').textContent = dict.lblSwind;
       document.getElementById('kpChartLabel').textContent = dict.kpChartLabel;
       document.getElementById('langPlBtn').classList.toggle('lang-active', lang === 'pl');
       document.getElementById('langEnBtn').classList.toggle('lang-active', lang === 'en');
@@ -1447,7 +1829,7 @@
       document.getElementById('tgTableBody').innerHTML = TALKGROUPS.map(tg => `
         <tr>
           <td class="tg-code">${tg.id}</td>
-          <td>${esc(tg.name)} <span style="color:var(--muted);font-size:0.7rem;">(${esc(lang === 'en' ? tg.roleEn : tg.rolePl)})</span></td>
+          <td>${esc(tg.name)} <span style="color:var(--muted);font-size:0.69rem;">(${esc(lang === 'en' ? tg.roleEn : tg.rolePl)})</span></td>
           <td class="dtmf-cmd">91${tg.id}#</td>
           <td><button type="button" data-dtmf="91${tg.id}#">${esc(dict.playTone)}</button></td>
         </tr>
@@ -1458,10 +1840,6 @@
       });
 
       if (lastRfState) drawRfProfile(lastRfState);
-      else {
-        document.getElementById('rfVerdict').textContent = dict.verdictSelect;
-        drawEmptyRfCanvas();
-      }
       if (Object.keys(ukNodes).length) plotUkNodesOnMap();
     }
 
@@ -1471,8 +1849,29 @@
         pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + ' UTC';
     }
 
-    document.getElementById('langPlBtn').addEventListener('click', () => { lang = 'pl'; localStorage.setItem('mb7iyw_lang_v1', 'pl'); renderUi(); loadTelemetry(); });
-    document.getElementById('langEnBtn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('mb7iyw_lang_v1', 'en'); renderUi(); loadTelemetry(); });
+    document.getElementById('langPlBtn').addEventListener('click', () => { lang = 'pl'; localStorage.setItem('mb7iyw_lang_v1', 'pl'); renderUi(); loadWeather(); loadSpaceWeather(); });
+    document.getElementById('langEnBtn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('mb7iyw_lang_v1', 'en'); renderUi(); loadWeather(); loadSpaceWeather(); });
+
+    document.getElementById('scopeAllBtn').addEventListener('click', () => {
+      scopeMode = 'all';
+      document.getElementById('scopeAllBtn').classList.add('active');
+      document.getElementById('scope100Btn').classList.remove('active');
+      plotUkNodesOnMap();
+      map.setView([54.2, -2.1], 6);
+    });
+
+    document.getElementById('scope100Btn').addEventListener('click', () => {
+      scopeMode = '100';
+      document.getElementById('scope100Btn').classList.add('active');
+      document.getElementById('scopeAllBtn').classList.remove('active');
+      plotUkNodesOnMap();
+      map.setView([HOME.lat, HOME.lon], 8);
+    });
+
+    document.getElementById('bandFilter').addEventListener('change', e => {
+      bandMode = e.target.value;
+      plotUkNodesOnMap();
+    });
 
     document.getElementById('toggleRingsBtn').addEventListener('click', e => {
       ringsVisible = !ringsVisible;
@@ -1480,10 +1879,10 @@
       if (ringsVisible) ringsLayer.addTo(map); else map.removeLayer(ringsLayer);
     });
 
-    document.getElementById('toggleNodesBtn').addEventListener('click', e => {
-      nodesVisible = !nodesVisible;
-      e.target.classList.toggle('active', nodesVisible);
-      if (nodesVisible) nodesLayer.addTo(map); else map.removeLayer(nodesLayer);
+    document.getElementById('toggleIssBtn').addEventListener('click', e => {
+      issVisible = !issVisible;
+      e.target.classList.toggle('active', issVisible);
+      if (issVisible) { issLayer.addTo(map); loadIss(); } else map.removeLayer(issLayer);
     });
 
     document.getElementById('lookupForm').addEventListener('submit', e => {
@@ -1491,18 +1890,25 @@
       runLookup(document.getElementById('lookupInput').value);
     });
 
+    document.querySelectorAll('#quickChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = btn.getAttribute('data-q');
+        document.getElementById('lookupInput').value = q;
+        runLookup(q);
+      });
+    });
+
     document.getElementById('clearMapBtn').addEventListener('click', () => {
       document.getElementById('lookupInput').value = '';
       if (targetLayer) targetLayer.clearLayers();
-      if (map) map.setView([HOME.lat, HOME.lon], 8);
+      if (map) map.setView([54.2, -2.1], 6);
       lastRfState = null;
-      document.getElementById('rfVerdict').textContent = t().verdictSelect;
-      document.getElementById('rfVerdict').className = 'badge';
-      ['rfTargetName', 'rfDist', 'rfBearing', 'rfFspl', 'rfClearance'].forEach(id => { document.getElementById(id).textContent = '--'; });
-      drawEmptyRfCanvas();
+      drawRfProfile(null);
+      ['rfTargetName', 'rfDist', 'rfBearing', 'rfFspl', 'rfHorizon', 'rfClearance'].forEach(id => { document.getElementById(id).textContent = '--'; });
       document.getElementById('lookupResult').innerHTML = '<span id="lookupHint" style="color:var(--muted);">' + esc(t().hint) + '</span>';
     });
 
+    document.getElementById('rfFreqSelect').addEventListener('change', () => { if (lastRfState) drawRfProfile(lastRfState); });
     document.getElementById('txHeight').addEventListener('input', () => { if (lastRfState) drawRfProfile(lastRfState); });
     document.getElementById('rxHeight').addEventListener('input', () => { if (lastRfState) drawRfProfile(lastRfState); });
 
@@ -1514,20 +1920,31 @@
     document.getElementById('dtmfDiscBtn').addEventListener('click', () => playDtmfSequence('910#'));
     document.getElementById('dtmfStatBtn').addEventListener('click', () => playDtmfSequence('*#'));
 
-    document.getElementById('chirpSingleBtn').addEventListener('click', () => downloadChirpCsv(false));
-    document.getElementById('chirpAreaBtn').addEventListener('click', () => downloadChirpCsv(true));
+    document.getElementById('chirpSingleBtn').addEventListener('click', () => downloadChirpCsv('single'));
+    document.getElementById('chirpAreaBtn').addEventListener('click', () => downloadChirpCsv('area'));
+    document.getElementById('chirpUkBtn').addEventListener('click', () => downloadChirpCsv('uk'));
 
     window.addEventListener('resize', () => {
-      if (lastRfState) drawRfProfile(lastRfState); else drawEmptyRfCanvas();
+      drawRfProfile(lastRfState);
       if (lastKpSeries.length) drawKpChart(lastKpSeries);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && issVisible) loadIss();
     });
 
     initMap();
     renderUi();
     updateClock();
-    loadTelemetry();
+    loadWeather();
+    loadSpaceWeather();
+    loadIss();
+    runLookup('EMLEY MOOR');
+
     setInterval(updateClock, 1000);
-    setInterval(loadTelemetry, 600000);
+    setInterval(loadIss, 10000);
+    setInterval(loadWeather, 600000);
+    setInterval(loadSpaceWeather, 600000);
 
     fetch('./uk-nodes.json')
       .then(r => r.ok ? r.json() : {})
