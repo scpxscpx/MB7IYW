@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <title>MB7IYW | Centrum operatora VHF v8.0</title>
+  <title>MB7IYW | Centrum operatora VHF v9.0</title>
   <style>
     :root {
       --bg: #050a07;
@@ -55,7 +55,7 @@
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1300px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -141,8 +141,8 @@
 
     button, input, select, a.btn-link {
       font-family: var(--mono);
-      font-size: 0.76rem;
-      padding: 6px 10px;
+      font-size: 0.75rem;
+      padding: 6px 9px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--surface-alt);
@@ -157,15 +157,12 @@
     button, select, a.btn-link { cursor: pointer; }
     button:hover, a.btn-link:hover { background: var(--matrix-dim); border-color: var(--matrix); color: var(--matrix-bright); }
     button.active { background: var(--matrix-dim); border-color: var(--matrix); color: var(--matrix-bright); }
+    button.cyan-active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+    button.amber-active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
     button.blue-active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+    button.purple-active { background: var(--purple-dim); border-color: var(--purple); color: var(--purple); }
     button.warn-btn:hover { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
 
-    a.btn-air { border-color: rgba(56, 189, 248, 0.55); color: var(--blue); background: var(--blue-dim); font-weight: 700; }
-    a.btn-air:hover { border-color: var(--blue); background: rgba(56, 189, 248, 0.25); color: #e0f5ff; }
-    a.btn-sea { border-color: rgba(45, 212, 191, 0.55); color: var(--cyan); background: var(--cyan-dim); font-weight: 700; }
-    a.btn-sea:hover { border-color: var(--cyan); background: rgba(45, 212, 191, 0.25); color: #e2fffb; }
-    a.btn-sdr { border-color: rgba(245, 176, 65, 0.55); color: var(--amber); background: var(--amber-dim); font-weight: 700; }
-    a.btn-sdr:hover { border-color: var(--amber); background: rgba(245, 176, 65, 0.25); color: #fff0d4; }
     button.btn-iss { border-color: rgba(192, 132, 252, 0.55); color: var(--purple); background: var(--purple-dim); font-weight: 700; }
     button.btn-iss:hover { border-color: var(--purple); background: rgba(192, 132, 252, 0.26); color: #f4e6ff; }
 
@@ -189,7 +186,7 @@
     .lang-switch button + button { border-left: 1px solid var(--border); }
     .lang-switch button.lang-active { background: var(--matrix-dim); color: var(--matrix); }
 
-    .grid-main { display: grid; grid-template-columns: 1.32fr 1fr; gap: 12px; }
+    .grid-main { display: grid; grid-template-columns: 1.42fr 1fr; gap: 12px; }
     .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-wx { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: stretch; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -202,7 +199,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .panel h2 {
@@ -216,6 +213,15 @@
       flex-wrap: wrap;
       gap: 5px;
       align-items: center;
+    }
+
+    .map-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
     .search-form {
@@ -282,14 +288,14 @@
 
     #qsoMap {
       width: 100%;
-      height: 485px;
+      height: 500px;
       border-radius: 7px;
       border: 1px solid var(--border-strong);
       background: #040906;
     }
 
     #qsoMap .leaflet-tile-pane .base-tiles {
-      filter: grayscale(100%) invert(100%) sepia(100%) hue-rotate(85deg) saturate(165%) brightness(74%) contrast(105%);
+      filter: grayscale(100%) invert(100%) sepia(100%) hue-rotate(85deg) saturate(165%) brightness(70%) contrast(106%);
     }
 
     .leaflet-control-attribution {
@@ -320,19 +326,40 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
     }
 
-    .radar-bar {
+    .timeline-bar {
       margin-top: 8px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 8px 11px;
+      padding: 9px 11px;
       font-family: var(--mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .timeline-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+    }
+
+    .timeline-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--blue);
+      cursor: pointer;
+      padding: 0;
+      border: none;
+      background: transparent;
     }
 
     .iss-panel {
@@ -479,8 +506,6 @@
     tr:last-child td { border-bottom: none; }
     .tg-code { color: var(--matrix-bright); font-weight: 700; }
     .dtmf-cmd { color: var(--cyan); font-weight: 700; }
-    .band-air { color: var(--blue); font-weight: 700; }
-    .band-sea { color: var(--cyan); font-weight: 700; }
 
     .dtmf-status {
       background: var(--bg);
@@ -515,11 +540,12 @@
     .legend-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 9px;
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--muted);
       margin-top: 7px;
+      align-items: center;
     }
 
     .dot {
@@ -529,6 +555,11 @@
       border-radius: 50%;
       margin-right: 4px;
       vertical-align: middle;
+    }
+
+    .dot-gw {
+      border: 1.5px solid #ffffff;
+      background: #00e676;
     }
 
     footer {
@@ -541,11 +572,11 @@
       color: var(--muted);
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 1000px) {
       .grid-main, .grid-equal, .grid-wx { grid-template-columns: 1fr; }
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #qsoMap { height: 340px; }
+      #qsoMap { height: 360px; }
     }
 
     @media (max-width: 540px) {
@@ -563,7 +594,7 @@
           <span id="solarBadge" class="badge">SFI -- · Kp --</span>
           <span id="mastBadge" class="badge">--</span>
           <span id="uvHeadBadge" class="badge">UV: --</span>
-          <span class="badge">v8.0.0</span>
+          <span class="badge">v9.0.0</span>
         </div>
         <div class="specs">
           <span>145.33750 MHz</span>
@@ -575,6 +606,7 @@
       </div>
       <div class="header-right">
         <a class="btn-link" href="https://s1.d4a.uk" target="_blank" rel="noopener noreferrer">FM-261</a>
+        <a id="lnkGwRef" class="btn-link" href="https://s1.d4a.uk/gateway.html" target="_blank" rel="noopener noreferrer">Mapa FM-261</a>
         <a class="btn-link" href="https://group312chicago.org/mobile.html" target="_blank" rel="noopener noreferrer">Group 312</a>
         <div id="clockLocal" class="clock">--:--:-- UTC</div>
         <div class="lang-switch" role="group" aria-label="Language">
@@ -584,37 +616,10 @@
       </div>
     </header>
 
-    <section class="panel">
-      <div class="panel-head">
-        <div>
-          <h2 id="airSeaTitle">Nasłuch lotniczy (Airband) i morski (Marine VHF)</h2>
-          <div id="airSeaNote" class="hint-small" style="margin-top:2px;">Bezpośrednie źródła audio/radar oraz lista częstotliwości pod skaner lokalny w Yorkshire (strumienie UK ATC w sieci podlegają ograniczeniom WTA 2006 s.48).</div>
-        </div>
-        <div class="toolbar">
-          <a id="lnkLiveAtc" class="btn-link btn-air" href="https://www.liveatc.net/" target="_blank" rel="noopener noreferrer">LiveATC (świat)</a>
-          <a id="lnkAdsb" class="btn-link btn-air" href="https://globe.adsbexchange.com/?lat=53.60&lon=-1.40&zoom=9" target="_blank" rel="noopener noreferrer">Radar ADS-B (IO93)</a>
-          <a id="lnkMarineAudio" class="btn-link btn-sea" href="https://www.broadcastify.com/listen/c/Marine" target="_blank" rel="noopener noreferrer">Nasłuch Marine</a>
-          <a id="lnkVessel" class="btn-link btn-sea" href="https://www.vesselfinder.com/?lat=53.65&lon=0.20&zoom=8" target="_blank" rel="noopener noreferrer">Radar AIS (Morze Płn.)</a>
-          <a id="lnkKiwi" class="btn-link btn-sdr" href="http://rx.linkfanel.net/" target="_blank" rel="noopener noreferrer">Odbiorniki KiwiSDR</a>
-        </div>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th id="thAirBand">Służba</th>
-            <th id="thAirFreq">Częstotliwość</th>
-            <th id="thAirMode">Emisja</th>
-            <th id="thAirDesc">Przeznaczenie (Yorkshire / UK)</th>
-          </tr>
-        </thead>
-        <tbody id="airSeaTableBody"></tbody>
-      </table>
-    </section>
-
     <div class="grid-main">
       <section class="panel">
         <div class="panel-head">
-          <h2 id="mapTitle">Mapa UK, radar opadów RainViewer i pozycja ISS (IO93)</h2>
+          <h2 id="mapTitle">Mapa UK: bramki, przemienniki, deszcz, chmury i wiatr (-2h / +2h)</h2>
           <div class="toolbar">
             <button id="scopeAllBtn" type="button" class="active">Całe UK</button>
             <button id="scope100Btn" type="button">&lt;= 100 km</button>
@@ -623,27 +628,56 @@
               <option value="2m" id="optBand2m">Tylko 2m (144-146)</option>
               <option value="70cm" id="optBand70cm">Tylko 70cm (430-440)</option>
             </select>
-            <button id="toggleRingsBtn" type="button" class="active">Kręgi</button>
-            <button id="toggleRainBtn" type="button" class="blue-active">Radar deszczu</button>
-            <button id="toggleIssBtn" type="button" class="active">ISS</button>
           </div>
         </div>
+
+        <div class="map-subbar">
+          <div class="toolbar">
+            <button id="toggleGwBtn" type="button" class="active">Bramki MB7</button>
+            <button id="toggleRptBtn" type="button" class="cyan-active">Przemienniki GB3</button>
+            <button id="toggleDigBtn" type="button" class="amber-active">Cyfrowe GB7</button>
+            <button id="toggleRingsBtn" type="button" class="active">Kręgi</button>
+          </div>
+          <div class="toolbar">
+            <button id="toggleRainBtn" type="button" class="blue-active">Deszcz</button>
+            <button id="toggleCloudsBtn" type="button" class="blue-active">Chmury</button>
+            <button id="toggleWindBtn" type="button" class="active">Wiatr</button>
+            <button id="toggleIssBtn" type="button" class="purple-active">ISS</button>
+          </div>
+        </div>
+
         <div id="qsoMap"></div>
+
         <div class="legend-row">
-          <span><i class="dot" style="background:#00e676;"></i><span id="legHome">MB7IYW</span></span>
-          <span><i class="dot" style="background:#2dd4bf;"></i><span id="leg2m">Węzły 2m</span></span>
-          <span><i class="dot" style="background:#f5b041;"></i><span id="leg70cm">70cm / inne</span></span>
-          <span><i class="dot" style="background:#38bdf8;"></i><span id="legRain">Radar deszczu</span></span>
-          <span><i class="dot" style="background:#c084fc;"></i><span id="legIss">ISS na żywo</span></span>
+          <span><i class="dot dot-gw"></i><span id="legGw">Bramki MB7</span></span>
+          <span><i class="dot" style="background:#2dd4bf;"></i><span id="legRpt">Przemienniki GB3</span></span>
+          <span><i class="dot" style="background:#f5b041;"></i><span id="legDig">Cyfrowe GB7</span></span>
+          <span><i class="dot" style="background:#38bdf8;"></i><span id="legRain">Deszcz</span></span>
+          <span><i class="dot" style="background:#cbd5e1;"></i><span id="legClouds">Chmury</span></span>
+          <span><i class="dot" style="background:#5effa8;"></i><span id="legWind">Wiatr (strugi)</span></span>
+          <span><i class="dot" style="background:#c084fc;"></i><span id="legIss">ISS</span></span>
           <span id="nodesStatsLabel" style="margin-left:auto; color:var(--text-soft);">--</span>
         </div>
 
-        <div class="radar-bar">
-          <div><strong id="radarPrefix" style="color:var(--blue);">RADAR OPADÓW (RainViewer):</strong> <span id="radarTime">--</span></div>
-          <div class="toolbar">
-            <button id="radarPrevBtn" type="button">&lt;</button>
-            <button id="radarPlayBtn" type="button">Animuj</button>
-            <button id="radarNextBtn" type="button">&gt;</button>
+        <div class="timeline-bar">
+          <div class="timeline-top">
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <strong id="timelinePrefix" style="color:var(--blue);">OŚ CZASU POGODY (-2h / +2h):</strong>
+              <span id="timelineClock" style="color:var(--text); font-weight:700;">--:-- UTC</span>
+              <span id="timelineOffsetBadge" class="badge blue">TERAZ</span>
+              <span id="timelineSourceBadge" class="badge">--</span>
+            </div>
+            <div class="toolbar">
+              <button id="tlPrevBtn" type="button">&lt;</button>
+              <button id="tlNowBtn" type="button">Teraz</button>
+              <button id="tlPlayBtn" type="button">Animuj</button>
+              <button id="tlNextBtn" type="button">&gt;</button>
+            </div>
+          </div>
+          <div class="timeline-slider-row">
+            <span style="color:var(--muted);">-2h</span>
+            <input id="timelineSlider" type="range" min="0" max="16" step="1" value="8" aria-label="Weather timeline">
+            <span style="color:var(--muted);">+2h</span>
           </div>
         </div>
       </section>
@@ -881,23 +915,16 @@
     const EARTH_R_KM = 6371.0;
     const EARTH_K_R = 6371000 * (4 / 3);
 
+    const GRID_LATS = [50.0, 52.0, 54.0, 56.0, 58.0];
+    const GRID_LONS = [-7.0, -5.2, -3.4, -1.6, 0.2, 2.0];
+    const TIMELINE_OFFSETS_MIN = [-120, -105, -90, -75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90, 105, 120];
+
     const TALKGROUPS = [
       { id: 26102, name: 'UK NORTH', rolePl: 'Domyślna', roleEn: 'Default' },
       { id: 26101, name: 'UK SOUTH', rolePl: 'Monitorowana', roleEn: 'Monitored' },
       { id: 26061, name: 'PL LEGNICA', rolePl: 'Monitorowana', roleEn: 'Monitored' },
       { id: 3109312, name: 'POLONIA USA', rolePl: 'Monitorowana', roleEn: 'Monitored' },
       { id: 2610, name: 'POLONIA GLOBAL', rolePl: 'Monitorowana', roleEn: 'Monitored' }
-    ];
-
-    const AIR_SEA_CHANNELS = [
-      { type: 'air', freq: '121.500 MHz', mode: 'AM', pl: 'Lotniczy kanał alarmowy (Guard, ICAO)', en: 'International Air Distress (Guard, ICAO)' },
-      { type: 'air', freq: '120.305 MHz', mode: 'AM', pl: 'Leeds Bradford (EGNM) Wieża (raster 8.33 kHz)', en: 'Leeds Bradford (EGNM) Tower (8.33 kHz)' },
-      { type: 'air', freq: '134.580 MHz', mode: 'AM', pl: 'Leeds Bradford (EGNM) Radar / Zbliżanie', en: 'Leeds Bradford (EGNM) Radar / Approach' },
-      { type: 'air', freq: '128.600 MHz', mode: 'AM', pl: 'London VOLMET North (pogoda lotnicza)', en: 'London VOLMET North (aviation weather)' },
-      { type: 'sea', freq: '156.800 MHz', mode: 'FM', pl: 'Kanał morski 16 (wzywanie i bezpieczeństwo)', en: 'Marine Ch 16 (Distress, Safety & Calling)' },
-      { type: 'sea', freq: '156.375 MHz', mode: 'FM', pl: 'Kanał morski 67 (HM Coastguard roboczy)', en: 'Marine Ch 67 (HM Coastguard Working)' },
-      { type: 'sea', freq: '156.650 MHz', mode: 'FM', pl: 'Kanał morski 13 (bezpieczeństwo żeglugi)', en: 'Marine Ch 13 (Bridge-to-Bridge Navigation)' },
-      { type: 'sea', freq: '161.975 / 162.025', mode: 'GMSK', pl: 'Marine AIS 1 i AIS 2 (pozycje statków)', en: 'Marine AIS 1 & AIS 2 (vessel telemetry)' }
     ];
 
     const DTMF_MAP = {
@@ -926,63 +953,30 @@
       ['SQ8', 51.25, 22.57, 'Polska (SQ8 Lubelskie / Podkarpacie)', 'Poland (SQ8 South-East)'],
       ['SP9', 50.06, 19.94, 'Polska (SP9 Małopolska / Śląsk)', 'Poland (SP9 Lesser Poland / Silesia)'],
       ['SQ9', 50.06, 19.94, 'Polska (SQ9 Małopolska / Śląsk)', 'Poland (SQ9 Lesser Poland / Silesia)'],
-      ['SP', 52.10, 19.40, 'Polska (SP)', 'Poland (SP)'],
-      ['SQ', 52.10, 19.40, 'Polska (SQ)', 'Poland (SQ)'],
-      ['SO', 52.10, 19.40, 'Polska (SO)', 'Poland (SO)'],
-      ['SN', 52.10, 19.40, 'Polska (SN)', 'Poland (SN)'],
-      ['HF', 52.10, 19.40, 'Polska (HF)', 'Poland (HF)'],
-      ['3Z', 52.10, 19.40, 'Polska (3Z)', 'Poland (3Z)'],
+      ['SP', 52.10, 19.40, 'Polska (SP)', 'Poland (SP)'], ['SQ', 52.10, 19.40, 'Polska (SQ)', 'Poland (SQ)'],
+      ['SO', 52.10, 19.40, 'Polska (SO)', 'Poland (SO)'], ['SN', 52.10, 19.40, 'Polska (SN)', 'Poland (SN)'],
+      ['HF', 52.10, 19.40, 'Polska (HF)', 'Poland (HF)'], ['3Z', 52.10, 19.40, 'Polska (3Z)', 'Poland (3Z)'],
       ['MB7', 52.95, -1.50, 'Wielka Brytania (Bramka MB7)', 'United Kingdom (MB7 Gateway)'],
-      ['GB', 52.95, -1.50, 'Wielka Brytania (Stacja GB)', 'United Kingdom (GB Repeater / Special)'],
-      ['GM', 56.49, -4.20, 'Szkocja (GM)', 'Scotland (GM)'],
-      ['MM', 56.49, -4.20, 'Szkocja (MM)', 'Scotland (MM)'],
-      ['2M', 56.49, -4.20, 'Szkocja (2M)', 'Scotland (2M)'],
-      ['GW', 52.13, -3.78, 'Walia (GW)', 'Wales (GW)'],
-      ['MW', 52.13, -3.78, 'Walia (MW)', 'Wales (MW)'],
-      ['2W', 52.13, -3.78, 'Walia (2W)', 'Wales (2W)'],
-      ['GI', 54.60, -5.93, 'Irlandia Północna (GI)', 'Northern Ireland (GI)'],
-      ['MI', 54.60, -5.93, 'Irlandia Północna (MI)', 'Northern Ireland (MI)'],
-      ['2I', 54.60, -5.93, 'Irlandia Północna (2I)', 'Northern Ireland (2I)'],
-      ['GD', 54.23, -4.55, 'Wyspa Man (GD)', 'Isle of Man (GD)'],
-      ['MD', 54.23, -4.55, 'Wyspa Man (MD)', 'Isle of Man (MD)'],
-      ['GJ', 49.21, -2.13, 'Jersey (GJ)', 'Jersey (GJ)'],
-      ['GU', 49.46, -2.58, 'Guernsey (GU)', 'Guernsey (GU)'],
-      ['2E', 52.70, -1.45, 'Anglia (2E)', 'England (2E)'],
-      ['M7', 52.80, -1.45, 'Anglia Foundation (M7)', 'England Foundation (M7)'],
-      ['M6', 52.80, -1.45, 'Anglia Foundation (M6)', 'England Foundation (M6)'],
-      ['M3', 52.80, -1.45, 'Anglia Foundation (M3)', 'England Foundation (M3)'],
-      ['M0', 52.80, -1.45, 'Anglia Full (M0)', 'England Full (M0)'],
-      ['M1', 52.80, -1.45, 'Anglia (M1)', 'England (M1)'],
-      ['M5', 52.80, -1.45, 'Anglia (M5)', 'England (M5)'],
-      ['M', 52.80, -1.45, 'Wielka Brytania (M)', 'United Kingdom (M)'],
-      ['G', 52.80, -1.45, 'Anglia (G)', 'England (G)'],
+      ['GB', 52.95, -1.50, 'Wielka Brytania (Przemiennik GB)', 'United Kingdom (GB Repeater)'],
+      ['GM', 56.49, -4.20, 'Szkocja (GM)', 'Scotland (GM)'], ['MM', 56.49, -4.20, 'Szkocja (MM)', 'Scotland (MM)'], ['2M', 56.49, -4.20, 'Szkocja (2M)', 'Scotland (2M)'],
+      ['GW', 52.13, -3.78, 'Walia (GW)', 'Wales (GW)'], ['MW', 52.13, -3.78, 'Walia (MW)', 'Wales (MW)'], ['2W', 52.13, -3.78, 'Walia (2W)', 'Wales (2W)'],
+      ['GI', 54.60, -5.93, 'Irlandia Północna (GI)', 'Northern Ireland (GI)'], ['MI', 54.60, -5.93, 'Irlandia Północna (MI)', 'Northern Ireland (MI)'],
+      ['GD', 54.23, -4.55, 'Wyspa Man (GD)', 'Isle of Man (GD)'], ['GJ', 49.21, -2.13, 'Jersey (GJ)', 'Jersey (GJ)'], ['GU', 49.46, -2.58, 'Guernsey (GU)', 'Guernsey (GU)'],
+      ['2E', 52.70, -1.45, 'Anglia (2E)', 'England (2E)'], ['M7', 52.80, -1.45, 'Anglia Foundation (M7)', 'England Foundation (M7)'],
+      ['M6', 52.80, -1.45, 'Anglia Foundation (M6)', 'England Foundation (M6)'], ['M3', 52.80, -1.45, 'Anglia Foundation (M3)', 'England Foundation (M3)'],
+      ['M0', 52.80, -1.45, 'Anglia Full (M0)', 'England Full (M0)'], ['M1', 52.80, -1.45, 'Anglia (M1)', 'England (M1)'],
+      ['M', 52.80, -1.45, 'Wielka Brytania (M)', 'United Kingdom (M)'], ['G', 52.80, -1.45, 'Anglia (G)', 'England (G)'],
       ['EI', 53.35, -6.26, 'Irlandia (EI)', 'Ireland (EI)'],
-      ['DL', 51.16, 10.45, 'Niemcy (DL)', 'Germany (DL)'],
-      ['DO', 51.16, 10.45, 'Niemcy (DO)', 'Germany (DO)'],
-      ['DF', 51.16, 10.45, 'Niemcy (DF)', 'Germany (DF)'],
-      ['DJ', 51.16, 10.45, 'Niemcy (DJ)', 'Germany (DJ)'],
-      ['DK', 51.16, 10.45, 'Niemcy (DK)', 'Germany (DK)'],
-      ['PA', 52.13, 5.29, 'Holandia (PA)', 'Netherlands (PA)'],
-      ['PD', 52.13, 5.29, 'Holandia (PD)', 'Netherlands (PD)'],
-      ['PE', 52.13, 5.29, 'Holandia (PE)', 'Netherlands (PE)'],
-      ['ON', 50.85, 4.35, 'Belgia (ON)', 'Belgium (ON)'],
-      ['OK', 49.82, 15.47, 'Czechy (OK)', 'Czechia (OK)'],
-      ['OM', 48.67, 19.70, 'Słowacja (OM)', 'Slovakia (OM)'],
-      ['OE', 47.52, 14.55, 'Austria (OE)', 'Austria (OE)'],
-      ['HB9', 46.82, 8.23, 'Szwajcaria (HB9)', 'Switzerland (HB9)'],
-      ['LA', 60.47, 8.47, 'Norwegia (LA)', 'Norway (LA)'],
-      ['SM', 59.33, 18.07, 'Szwecja (SM)', 'Sweden (SM)'],
-      ['OH', 61.92, 25.75, 'Finlandia (OH)', 'Finland (OH)'],
-      ['OZ', 56.26, 9.50, 'Dania (OZ)', 'Denmark (OZ)'],
-      ['EA', 40.42, -3.70, 'Hiszpania (EA)', 'Spain (EA)'],
-      ['CT', 39.40, -8.22, 'Portugalia (CT)', 'Portugal (CT)'],
-      ['F', 46.60, 2.21, 'Francja (F)', 'France (F)'],
-      ['I', 42.50, 12.57, 'Włochy (I)', 'Italy (I)'],
-      ['HA', 47.16, 19.50, 'Węgry (HA)', 'Hungary (HA)'],
-      ['YO', 45.94, 24.97, 'Rumunia (YO)', 'Romania (YO)'],
-      ['UR', 49.00, 31.17, 'Ukraina (UR)', 'Ukraine (UR)'],
-      ['US', 49.00, 31.17, 'Ukraina (US)', 'Ukraine (US)'],
-      ['UT', 49.00, 31.17, 'Ukraina (UT)', 'Ukraine (UT)'],
+      ['DL', 51.16, 10.45, 'Niemcy (DL)', 'Germany (DL)'], ['DO', 51.16, 10.45, 'Niemcy (DO)', 'Germany (DO)'], ['DF', 51.16, 10.45, 'Niemcy (DF)', 'Germany (DF)'],
+      ['PA', 52.13, 5.29, 'Holandia (PA)', 'Netherlands (PA)'], ['PD', 52.13, 5.29, 'Holandia (PD)', 'Netherlands (PD)'],
+      ['ON', 50.85, 4.35, 'Belgia (ON)', 'Belgium (ON)'], ['OK', 49.82, 15.47, 'Czechy (OK)', 'Czechia (OK)'],
+      ['OM', 48.67, 19.70, 'Słowacja (OM)', 'Slovakia (OM)'], ['OE', 47.52, 14.55, 'Austria (OE)', 'Austria (OE)'],
+      ['HB9', 46.82, 8.23, 'Szwajcaria (HB9)', 'Switzerland (HB9)'], ['LA', 60.47, 8.47, 'Norwegia (LA)', 'Norway (LA)'],
+      ['SM', 59.33, 18.07, 'Szwecja (SM)', 'Sweden (SM)'], ['OH', 61.92, 25.75, 'Finlandia (OH)', 'Finland (OH)'],
+      ['OZ', 56.26, 9.50, 'Dania (OZ)', 'Denmark (OZ)'], ['EA', 40.42, -3.70, 'Hiszpania (EA)', 'Spain (EA)'],
+      ['CT', 39.40, -8.22, 'Portugalia (CT)', 'Portugal (CT)'], ['F', 46.60, 2.21, 'Francja (F)', 'France (F)'],
+      ['I', 42.50, 12.57, 'Włochy (I)', 'Italy (I)'], ['HA', 47.16, 19.50, 'Węgry (HA)', 'Hungary (HA)'],
+      ['YO', 45.94, 24.97, 'Rumunia (YO)', 'Romania (YO)'], ['UR', 49.00, 31.17, 'Ukraina (UR)', 'Ukraine (UR)'],
       ['W9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)'],
       ['K9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)'],
       ['N9', 41.88, -87.63, 'USA Okręg 9 (Chicago / Illinois)', 'USA Call Area 9 (Chicago / IL)'],
@@ -990,13 +984,9 @@
       ['W2', 40.71, -74.01, 'USA Okręg 2 (Nowy Jork)', 'USA Call Area 2 (NY / NJ)'],
       ['W4', 33.75, -84.39, 'USA Okręg 4 (Południowy Wschód)', 'USA Call Area 4 (Southeast)'],
       ['W6', 34.05, -118.24, 'USA Okręg 6 (Kalifornia)', 'USA Call Area 6 (California)'],
-      ['W', 39.83, -98.58, 'USA (W)', 'USA (W)'],
-      ['K', 39.83, -98.58, 'USA (K)', 'USA (K)'],
-      ['N', 39.83, -98.58, 'USA (N)', 'USA (N)'],
-      ['VE', 45.42, -75.70, 'Kanada (VE)', 'Canada (VE)'],
-      ['VA', 45.42, -75.70, 'Kanada (VA)', 'Canada (VA)'],
-      ['VK', -33.87, 151.21, 'Australia (VK)', 'Australia (VK)'],
-      ['JA', 35.68, 139.69, 'Japonia (JA)', 'Japan (JA)']
+      ['W', 39.83, -98.58, 'USA (W)', 'USA (W)'], ['K', 39.83, -98.58, 'USA (K)', 'USA (K)'], ['N', 39.83, -98.58, 'USA (N)', 'USA (N)'],
+      ['VE', 45.42, -75.70, 'Kanada (VE)', 'Canada (VE)'], ['VA', 45.42, -75.70, 'Kanada (VA)', 'Canada (VA)'],
+      ['VK', -33.87, 151.21, 'Australia (VK)', 'Australia (VK)'], ['JA', 35.68, 139.69, 'Japonia (JA)', 'Japan (JA)']
     ].sort((a, b) => b[0].length - a[0].length);
 
     const WMO_PL = {
@@ -1019,26 +1009,22 @@
 
     const I18N = {
       pl: {
-        title: 'MB7IYW | Centrum operatora VHF v8.0',
+        title: 'MB7IYW | Centrum operatora VHF v9.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'SIEĆ: FM261',
-        airSeaTitle: 'Nasłuch lotniczy (Airband) i morski (Marine VHF)',
-        airSeaNote: 'Bezpośrednie źródła audio/radar oraz lista częstotliwości pod skaner lokalny w Yorkshire (strumienie UK ATC w sieci podlegają ograniczeniom WTA 2006 s.48).',
-        lnkLiveAtc: 'LiveATC (świat)',
-        lnkAdsb: 'Radar ADS-B (IO93)',
-        lnkMarineAudio: 'Nasłuch Marine',
-        lnkVessel: 'Radar AIS (Morze Płn.)',
-        lnkKiwi: 'Odbiorniki KiwiSDR',
-        thAirBand: 'Służba', thAirFreq: 'Częstotliwość', thAirMode: 'Emisja', thAirDesc: 'Przeznaczenie (Yorkshire / UK)',
-        svcAir: 'LOTNICZE', svcSea: 'MORSKIE',
-        mapTitle: 'Mapa UK, radar opadów RainViewer i pozycja ISS (IO93)',
+        lnkGwRef: 'Mapa FM-261',
+        mapTitle: 'Mapa UK: bramki, przemienniki, deszcz, chmury i wiatr (-2h / +2h)',
         scopeAll: 'Całe UK', scope100: '<= 100 km',
         optBandAll: 'Wszystkie pasma', optBand2m: 'Tylko 2m (144-146)', optBand70cm: 'Tylko 70cm (430-440)',
-        btnRings: 'Kręgi', btnRain: 'Radar deszczu', btnIss: 'ISS',
-        legHome: 'MB7IYW', leg2m: 'Węzły 2m', leg70cm: '70cm / inne', legRain: 'Radar deszczu', legIss: 'ISS na żywo',
-        nodesStat: 'Węzły: ',
-        radarPrefix: 'RADAR OPADÓW (RainViewer):', radarLoading: 'Ładowanie klatek...', radarUnavail: 'Niedostępny',
-        radarPlay: 'Animuj', radarPause: 'Pauza',
+        btnGw: 'Bramki MB7', btnRpt: 'Przemienniki GB3', btnDig: 'Cyfrowe GB7', btnRings: 'Kręgi',
+        btnRain: 'Deszcz', btnClouds: 'Chmury', btnWind: 'Wiatr', btnIss: 'ISS',
+        legGw: 'Bramki MB7', legRpt: 'Przemienniki GB3', legDig: 'Cyfrowe GB7',
+        legRain: 'Deszcz', legClouds: 'Chmury', legWind: 'Wiatr (strugi)', legIss: 'ISS',
+        typeGw: 'Bramka FM / Simplex', typeRpt: 'Przemiennik analogowy', typeDig: 'Przemiennik cyfrowy', typeOther: 'Węzeł UK',
+        shiftSimplex: 'Simplex',
+        timelinePrefix: 'OŚ CZASU POGODY (-2h / +2h):',
+        tlNow: 'TERAZ', tlPlay: 'Animuj', tlPause: 'Pauza',
+        tlSrcRadar: 'RADAR (RainViewer) + SIATKA', tlSrcForecast: 'PROGNOZA (Open-Meteo)',
         lookupTitle: 'Wyszukiwarka trasy i Fresnela (znak, miasto, lokator)',
         placeholder: 'np. G0MMM, M7OYW, SP6KCN, GB3HF, M7ABC LEEDS',
         btnCheck: 'Trasa + Fresnel', btnReset: 'Reset',
@@ -1046,7 +1032,7 @@
           ['EMLEY MOOR', 'Emley Moor'], ['G0MMM', 'G0MMM'], ['GB3HF', 'GB3HF'],
           ['MB7IMM', 'MB7IMM'], ['SP6KCN', 'SP6 Dolny Śląsk'], ['W9DX', 'Chicago (W9)'], ['EDINBURGH', 'Edynburg']
         ],
-        hint: 'Wpisz dowolny znak (także z miastem po spacji, np. M7XYZ YORK), przemiennik, lokator lub miasto. Trasa na mapie i wykres Fresnela rysują się automatycznie.',
+        hint: 'Wpisz dowolny znak (także z miastem po spacji, np. M7XYZ YORK), bramkę, przemiennik, lokator lub miasto. Trasa i profil Fresnela rysują się automatycznie.',
         searching: 'Wyznaczanie trasy i pobieranie profilu terenu...',
         notFound: 'Nie rozpoznano celu. Wpisz znak z miastem po spacji (np. M7ABC LEEDS) lub lokator (np. JO81).',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
@@ -1100,26 +1086,22 @@
         footRight: 'Źródła: OpenStreetMap, RainViewer, uk-nodes.json, HamDB, Callook, Open-Meteo, NOAA SWPC, WhereTheISS.at'
       },
       en: {
-        title: 'MB7IYW | VHF Operator Hub v8.0',
+        title: 'MB7IYW | VHF Operator Hub v9.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'NET: FM261',
-        airSeaTitle: 'Aviation (Airband) & Marine VHF Monitoring',
-        airSeaNote: 'Direct live audio/radar links plus local Yorkshire scanner reference (UK ATC online streams are restricted under UK Wireless Telegraphy Act 2006 s.48).',
-        lnkLiveAtc: 'LiveATC (Global)',
-        lnkAdsb: 'ADS-B Radar (IO93)',
-        lnkMarineAudio: 'Marine Audio Feeds',
-        lnkVessel: 'AIS Radar (North Sea)',
-        lnkKiwi: 'KiwiSDR Receivers',
-        thAirBand: 'Service', thAirFreq: 'Frequency', thAirMode: 'Mode', thAirDesc: 'Allocation (Yorkshire / UK)',
-        svcAir: 'AVIATION', svcSea: 'MARINE',
-        mapTitle: 'UK Map, RainViewer Precipitation Radar & Live ISS (IO93)',
+        lnkGwRef: 'FM-261 Map',
+        mapTitle: 'UK Map: Gateways, Repeaters, Rain, Clouds & Wind (-2h / +2h)',
         scopeAll: 'All UK', scope100: '<= 100 km',
         optBandAll: 'All bands', optBand2m: '2m only (144-146)', optBand70cm: '70cm only (430-440)',
-        btnRings: 'Rings', btnRain: 'Rain radar', btnIss: 'ISS',
-        legHome: 'MB7IYW', leg2m: '2m nodes', leg70cm: '70cm / other', legRain: 'Rain radar', legIss: 'Live ISS',
-        nodesStat: 'Nodes: ',
-        radarPrefix: 'RAIN RADAR (RainViewer):', radarLoading: 'Loading frames...', radarUnavail: 'Unavailable',
-        radarPlay: 'Play', radarPause: 'Pause',
+        btnGw: 'MB7 Gateways', btnRpt: 'GB3 Repeaters', btnDig: 'GB7 Digital', btnRings: 'Rings',
+        btnRain: 'Rain', btnClouds: 'Clouds', btnWind: 'Wind', btnIss: 'ISS',
+        legGw: 'MB7 Gateways', legRpt: 'GB3 Repeaters', legDig: 'GB7 Digital',
+        legRain: 'Rain', legClouds: 'Clouds', legWind: 'Wind flow', legIss: 'ISS',
+        typeGw: 'FM / Simplex Gateway', typeRpt: 'Analogue Repeater', typeDig: 'Digital Repeater', typeOther: 'UK Node',
+        shiftSimplex: 'Simplex',
+        timelinePrefix: 'WEATHER TIMELINE (-2h / +2h):',
+        tlNow: 'NOW', tlPlay: 'Play', tlPause: 'Pause',
+        tlSrcRadar: 'RADAR (RainViewer) + GRID', tlSrcForecast: 'FORECAST (Open-Meteo)',
         lookupTitle: 'Route & Fresnel Finder (callsign, town, grid)',
         placeholder: 'e.g. G0MMM, M7OYW, SP6KCN, GB3HF, M7ABC LEEDS',
         btnCheck: 'Route + Fresnel', btnReset: 'Reset',
@@ -1127,7 +1109,7 @@
           ['EMLEY MOOR', 'Emley Moor'], ['G0MMM', 'G0MMM'], ['GB3HF', 'GB3HF'],
           ['MB7IMM', 'MB7IMM'], ['SP6KCN', 'SP6 Lower Silesia'], ['W9DX', 'Chicago (W9)'], ['EDINBURGH', 'Edinburgh']
         ],
-        hint: 'Enter any callsign (or callsign + town, e.g. M7XYZ YORK), repeater, locator or town. Map path and Fresnel profile compute automatically.',
+        hint: 'Enter any callsign (or callsign + town, e.g. M7XYZ YORK), gateway, repeater, locator or town. Map path and Fresnel profile compute automatically.',
         searching: 'Computing path and fetching terrain elevation...',
         notFound: 'Target not recognized. Try callsign + town (e.g. M7ABC LEEDS) or grid locator (e.g. JO81).',
         issPanelTitle: 'International Space Station (ARISS Live)',
@@ -1191,15 +1173,30 @@
     let targetLayer = null;
     let issLayer = null;
     let rainLayer = null;
+    let wxFieldCanvas = null;
+    let windFlowCanvas = null;
+
     let rainFrames = [];
     let rainHost = '';
-    let rainIdx = 0;
-    let rainVisible = true;
-    let rainTimer = null;
+    let wxGrid = null;
+    let timelineIdx = 8;
+    let timelineTimer = null;
+    let timelineBaseMs = Math.floor(Date.now() / 900000) * 900000;
+
     let scopeMode = 'all';
     let bandMode = 'all';
+    let showGw = true;
+    let showRpt = true;
+    let showDig = true;
     let ringsVisible = true;
+    let rainVisible = true;
+    let cloudsVisible = true;
+    let windVisible = true;
     let issVisible = true;
+
+    let windParticles = [];
+    let windAnimId = null;
+
     let lastRfState = null;
     let lastKpSeries = [];
     let lastMeteo = null;
@@ -1303,6 +1300,24 @@
       return { ctx, w, h };
     }
 
+    function classifyUkNode(call) {
+      const c = String(call || '').toUpperCase();
+      if (c.startsWith('MB7')) return 'gw';
+      if (c.startsWith('GB3')) return 'rpt';
+      if (c.startsWith('GB7')) return 'dig';
+      return 'other';
+    }
+
+    function inferNodeShift(call, freqNum) {
+      const kind = classifyUkNode(call);
+      if (kind === 'gw') return t().shiftSimplex;
+      if (freqNum >= 145.6 && freqNum <= 145.7875) return '-0.6 MHz';
+      if (freqNum >= 433.0 && freqNum <= 433.375) return '+1.6 MHz';
+      if (freqNum >= 430.825 && freqNum <= 430.975) return '+7.6 MHz';
+      if (freqNum >= 439.4 && freqNum <= 439.9875) return '-9.0 MHz';
+      return '';
+    }
+
     function setRfFrequencyForNode(freqMhz) {
       const sel = document.getElementById('rfFreqSelect');
       const f = Number(freqMhz);
@@ -1310,6 +1325,342 @@
       if (f >= 420 && f <= 450) sel.value = '433.5000';
       else if (f >= 50 && f <= 54) sel.value = '51.5000';
       else sel.value = '145.3375';
+    }
+
+    function getActiveTargetMs() {
+      return timelineBaseMs + TIMELINE_OFFSETS_MIN[timelineIdx] * 60000;
+    }
+
+    function sampleWxGrid(lat, lon, targetMs) {
+      if (!wxGrid || !wxGrid.times.length) return null;
+      const minLat = GRID_LATS[0], maxLat = GRID_LATS[GRID_LATS.length - 1];
+      const minLon = GRID_LONS[0], maxLon = GRID_LONS[GRID_LONS.length - 1];
+      if (lat < minLat || lat > maxLat || lon < minLon || lon > maxLon) return null;
+
+      const rows = GRID_LATS.length, cols = GRID_LONS.length;
+      const rF = (lat - minLat) / (GRID_LATS[1] - GRID_LATS[0]);
+      const cF = (lon - minLon) / (GRID_LONS[1] - GRID_LONS[0]);
+      const r0 = Math.min(rows - 2, Math.max(0, Math.floor(rF)));
+      const c0 = Math.min(cols - 2, Math.max(0, Math.floor(cF)));
+      const wr = rF - r0;
+      const wc = cF - c0;
+
+      const times = wxGrid.times;
+      let t0 = 0, t1 = 0, wt = 0;
+      if (targetMs <= times[0]) { t0 = 0; t1 = 0; wt = 0; }
+      else if (targetMs >= times[times.length - 1]) { t0 = times.length - 1; t1 = t0; wt = 0; }
+      else {
+        for (let i = 0; i < times.length - 1; i++) {
+          if (targetMs >= times[i] && targetMs <= times[i + 1]) {
+            t0 = i; t1 = i + 1;
+            wt = (targetMs - times[i]) / Math.max(1, times[i + 1] - times[i]);
+            break;
+          }
+        }
+      }
+
+      const sampleCell = (r, c) => {
+        const cell = wxGrid.cells[r * cols + c];
+        const lerp = arr => arr[t0] + (arr[t1] - arr[t0]) * wt;
+        return {
+          rain: lerp(cell.rain),
+          cloud: lerp(cell.cloud),
+          u: lerp(cell.u),
+          v: lerp(cell.v)
+        };
+      };
+
+      const v00 = sampleCell(r0, c0);
+      const v01 = sampleCell(r0, c0 + 1);
+      const v10 = sampleCell(r0 + 1, c0);
+      const v11 = sampleCell(r0 + 1, c0 + 1);
+
+      const bilerp = k =>
+        (v00[k] * (1 - wc) + v01[k] * wc) * (1 - wr) +
+        (v10[k] * (1 - wc) + v11[k] * wc) * wr;
+
+      const u = bilerp('u');
+      const v = bilerp('v');
+      return {
+        rain: bilerp('rain'),
+        cloud: bilerp('cloud'),
+        u,
+        v,
+        speed: Math.sqrt(u * u + v * v)
+      };
+    }
+
+    function syncWxCanvases() {
+      if (!map || !wxFieldCanvas || !windFlowCanvas) return;
+      const size = map.getSize();
+      const topLeft = map.containerPointToLayerPoint([0, 0]);
+      [wxFieldCanvas, windFlowCanvas].forEach(cv => {
+        L.DomUtil.setPosition(cv, topLeft);
+        if (cv.width !== size.x || cv.height !== size.y) {
+          cv.width = size.x;
+          cv.height = size.y;
+        }
+      });
+    }
+
+    function findRainViewerFrame(targetMs) {
+      if (!rainFrames.length) return null;
+      const targetSec = targetMs / 1000;
+      let best = null, bestDiff = Infinity;
+      for (const f of rainFrames) {
+        const diff = Math.abs(f.time - targetSec);
+        if (diff < bestDiff) { bestDiff = diff; best = f; }
+      }
+      return bestDiff <= 960 ? best : null;
+    }
+
+    function drawWxOverlayForCurrentFrame() {
+      if (!map || !wxFieldCanvas) return;
+      syncWxCanvases();
+      const ctx = wxFieldCanvas.getContext('2d');
+      const w = wxFieldCanvas.width, h = wxFieldCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const targetMs = getActiveTargetMs();
+      const rvFrame = rainVisible ? findRainViewerFrame(targetMs) : null;
+
+      if (rainLayer) { map.removeLayer(rainLayer); rainLayer = null; }
+      if (rainVisible && rvFrame) {
+        rainLayer = L.tileLayer(rainHost + rvFrame.path + '/256/{z}/{x}/{y}/2/1_1.png', {
+          opacity: 0.56, maxNativeZoom: 7, maxZoom: 14, zIndex: 250, attribution: 'RainViewer'
+        }).addTo(map);
+      }
+
+      const drawGridRain = rainVisible && !rvFrame;
+      if (wxGrid && (cloudsVisible || drawGridRain)) {
+        const ow = 110, oh = Math.max(55, Math.round((h / Math.max(1, w)) * 110));
+        const off = document.createElement('canvas');
+        off.width = ow; off.height = oh;
+        const octx = off.getContext('2d');
+        const img = octx.createImageData(ow, oh);
+        const data = img.data;
+
+        for (let py = 0; py < oh; py++) {
+          const cy = ((py + 0.5) / oh) * h;
+          for (let px = 0; px < ow; px++) {
+            const cx = ((px + 0.5) / ow) * w;
+            const ll = map.containerPointToLatLng([cx, cy]);
+            const s = sampleWxGrid(ll.lat, ll.lng, targetMs);
+            if (!s) continue;
+
+            let r = 0, g = 0, b = 0, a = 0;
+            if (cloudsVisible && s.cloud > 15) {
+              const ca = Math.min(0.42, ((s.cloud - 15) / 85) * 0.42);
+              r = 212; g = 232; b = 244; a = ca;
+            }
+            if (drawGridRain && s.rain > 0.08) {
+              let rr = 56, rg = 189, rb = 248, ra = 0.38;
+              if (s.rain >= 4.0) { rr = 255; rg = 59; rb = 78; ra = 0.72; }
+              else if (s.rain >= 1.5) { rr = 245; rg = 176; rb = 65; ra = 0.64; }
+              else if (s.rain >= 0.5) { rr = 14; rg = 165; rb = 233; ra = 0.54; }
+              const outA = ra + a * (1 - ra);
+              if (outA > 0) {
+                r = (rr * ra + r * a * (1 - ra)) / outA;
+                g = (rg * ra + g * a * (1 - ra)) / outA;
+                b = (rb * ra + b * a * (1 - ra)) / outA;
+                a = outA;
+              }
+            }
+            if (a > 0.01) {
+              const idx = (py * ow + px) * 4;
+              data[idx] = Math.round(r);
+              data[idx + 1] = Math.round(g);
+              data[idx + 2] = Math.round(b);
+              data[idx + 3] = Math.round(a * 255);
+            }
+          }
+        }
+        octx.putImageData(img, 0, 0);
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(off, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      if (wxGrid && windVisible) {
+        for (let r = 0; r < GRID_LATS.length; r++) {
+          for (let c = 0; c < GRID_LONS.length; c++) {
+            const lat = GRID_LATS[r], lon = GRID_LONS[c];
+            const pt = map.latLngToContainerPoint([lat, lon]);
+            if (pt.x < -15 || pt.x > w + 15 || pt.y < -15 || pt.y > h + 15) continue;
+            const s = sampleWxGrid(lat, lon, targetMs);
+            if (!s || s.speed < 0.5) continue;
+
+            const angle = Math.atan2(-s.v, s.u);
+            const len = Math.min(24, Math.max(9, s.speed * 0.42));
+            const color = s.speed >= 55 ? '#ff3b4e' : (s.speed >= 35 ? '#f5b041' : (s.speed >= 20 ? '#2dd4bf' : '#5effa8'));
+
+            ctx.save();
+            ctx.translate(pt.x, pt.y);
+            ctx.rotate(angle);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.72;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-len * 0.5, 0);
+            ctx.lineTo(len * 0.5, 0);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(len * 0.5 + 3, 0);
+            ctx.lineTo(len * 0.5 - 4, -3.5);
+            ctx.lineTo(len * 0.5 - 4, 3.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+
+      const d = new Date(targetMs);
+      const offMin = TIMELINE_OFFSETS_MIN[timelineIdx];
+      const dict = t();
+      document.getElementById('timelineClock').textContent = pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ' UTC';
+      const offBadge = document.getElementById('timelineOffsetBadge');
+      if (offMin === 0) {
+        offBadge.textContent = dict.tlNow;
+        offBadge.className = 'badge ok';
+      } else {
+        const sign = offMin > 0 ? '+' : '-';
+        const absM = Math.abs(offMin);
+        const hh = Math.floor(absM / 60), mm = absM % 60;
+        offBadge.textContent = sign + (hh ? hh + 'h' : '') + (mm ? pad2(mm) + 'm' : '');
+        offBadge.className = 'badge ' + (offMin > 0 ? 'warn' : 'blue');
+      }
+      const srcBadge = document.getElementById('timelineSourceBadge');
+      srcBadge.textContent = rvFrame ? dict.tlSrcRadar : dict.tlSrcForecast;
+      srcBadge.className = 'badge ' + (rvFrame ? 'cyan' : 'warn');
+    }
+
+    function resetWindParticles() {
+      windParticles = [];
+      const minLat = GRID_LATS[0], maxLat = GRID_LATS[GRID_LATS.length - 1];
+      const minLon = GRID_LONS[0], maxLon = GRID_LONS[GRID_LONS.length - 1];
+      for (let i = 0; i < 150; i++) {
+        windParticles.push({
+          lat: minLat + Math.random() * (maxLat - minLat),
+          lon: minLon + Math.random() * (maxLon - minLon),
+          age: Math.floor(Math.random() * 55),
+          maxAge: 42 + Math.floor(Math.random() * 42)
+        });
+      }
+    }
+
+    function stepWindAnimation() {
+      windAnimId = null;
+      if (!windVisible || document.hidden || !map || !windFlowCanvas || !wxGrid) return;
+
+      const ctx = windFlowCanvas.getContext('2d');
+      const w = windFlowCanvas.width, h = windFlowCanvas.height;
+      const targetMs = getActiveTargetMs();
+      const minLat = GRID_LATS[0], maxLat = GRID_LATS[GRID_LATS.length - 1];
+      const minLon = GRID_LONS[0], maxLon = GRID_LONS[GRID_LONS.length - 1];
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+
+      const scale = 0.0014;
+      ctx.lineWidth = 1.35;
+
+      for (const p of windParticles) {
+        const s = sampleWxGrid(p.lat, p.lon, targetMs);
+        if (!s || p.age >= p.maxAge) {
+          p.lat = minLat + Math.random() * (maxLat - minLat);
+          p.lon = minLon + Math.random() * (maxLon - minLon);
+          p.age = 0;
+          continue;
+        }
+        const cosLat = Math.max(0.35, Math.cos(p.lat * Math.PI / 180));
+        const nextLat = p.lat + s.v * scale;
+        const nextLon = p.lon + (s.u * scale) / cosLat;
+
+        const pt0 = map.latLngToContainerPoint([p.lat, p.lon]);
+        const pt1 = map.latLngToContainerPoint([nextLat, nextLon]);
+
+        if (pt0.x >= 0 && pt0.x <= w && pt0.y >= 0 && pt0.y <= h) {
+          ctx.strokeStyle = s.speed >= 55 ? 'rgba(255,59,78,0.85)' : (s.speed >= 35 ? 'rgba(245,176,65,0.82)' : (s.speed >= 20 ? 'rgba(45,212,191,0.78)' : 'rgba(94,255,168,0.72)'));
+          ctx.beginPath();
+          ctx.moveTo(pt0.x, pt0.y);
+          ctx.lineTo(pt1.x, pt1.y);
+          ctx.stroke();
+        }
+
+        p.lat = nextLat;
+        p.lon = nextLon;
+        p.age += 1;
+        if (p.lat < minLat || p.lat > maxLat || p.lon < minLon || p.lon > maxLon) p.age = p.maxAge;
+      }
+
+      windAnimId = requestAnimationFrame(stepWindAnimation);
+    }
+
+    function ensureWindAnimation() {
+      if (windAnimId) { cancelAnimationFrame(windAnimId); windAnimId = null; }
+      if (windFlowCanvas) {
+        const ctx = windFlowCanvas.getContext('2d');
+        ctx.clearRect(0, 0, windFlowCanvas.width, windFlowCanvas.height);
+      }
+      if (windVisible && !document.hidden && wxGrid) {
+        if (!windParticles.length) resetWindParticles();
+        windAnimId = requestAnimationFrame(stepWindAnimation);
+      }
+    }
+
+    async function loadWxGrid() {
+      const lats = [];
+      const lons = [];
+      for (let r = 0; r < GRID_LATS.length; r++) {
+        for (let c = 0; c < GRID_LONS.length; c++) {
+          lats.push(GRID_LATS[r].toFixed(1));
+          lons.push(GRID_LONS[c].toFixed(1));
+        }
+      }
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats.join(',') + '&longitude=' + lons.join(',') +
+          '&hourly=precipitation,cloud_cover,wind_speed_10m,wind_direction_10m&past_hours=2&forecast_hours=4&timezone=GMT';
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const arr = await res.json();
+        if (!Array.isArray(arr) || arr.length !== GRID_LATS.length * GRID_LONS.length) return;
+        const times = (arr[0].hourly?.time || []).map(s => Date.parse(s + 'Z'));
+        const cells = arr.map(item => {
+          const h = item.hourly || {};
+          const spd = (h.wind_speed_10m || []).map(v => Number(v) || 0);
+          const dir = (h.wind_direction_10m || []).map(v => Number(v) || 0);
+          const u = spd.map((s, i) => -s * Math.sin((dir[i] * Math.PI) / 180));
+          const v = spd.map((s, i) => -s * Math.cos((dir[i] * Math.PI) / 180));
+          return {
+            rain: (h.precipitation || []).map(x => Number(x) || 0),
+            cloud: (h.cloud_cover || []).map(x => Number(x) || 0),
+            u, v
+          };
+        });
+        wxGrid = { times, cells };
+        timelineBaseMs = Math.floor(Date.now() / 900000) * 900000;
+        drawWxOverlayForCurrentFrame();
+        ensureWindAnimation();
+      } catch (_) {}
+    }
+
+    async function loadRainViewer() {
+      try {
+        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        rainHost = data.host || 'https://tilecache.rainviewer.com';
+        const past = Array.isArray(data.radar?.past) ? data.radar.past : [];
+        const nowcast = Array.isArray(data.radar?.nowcast) ? data.radar.nowcast : [];
+        rainFrames = [...past, ...nowcast];
+        drawWxOverlayForCurrentFrame();
+      } catch (_) {}
     }
 
     function drawRfProfile(state) {
@@ -1335,22 +1686,14 @@
       const n = elev.length;
       const totalM = Math.max(200, state.geo.kmExact * 1000);
 
-      const effTerrain = [];
-      const fresnelLow = [];
-      const fresnelHigh = [];
-      const fresnel60Low = [];
+      const effTerrain = [], fresnelLow = [], fresnelHigh = [], fresnel60Low = [];
+      const h0 = elev[0] + txH, h1 = elev[n - 1] + rxH;
 
-      const h0 = elev[0] + txH;
-      const h1 = elev[n - 1] + rxH;
-
-      let minClearance = Infinity;
-      let minFresnelRatio = Infinity;
-      let worstIdx = 0;
+      let minClearance = Infinity, minFresnelRatio = Infinity, worstIdx = 0;
 
       for (let i = 0; i < n; i++) {
         const f = i / (n - 1);
-        const d1 = totalM * f;
-        const d2 = totalM * (1 - f);
+        const d1 = totalM * f, d2 = totalM * (1 - f);
         const bulge = (d1 * d2) / (2 * EARTH_K_R);
         const terr = elev[i] + bulge;
         const los = h0 + f * (h1 - h0);
@@ -1375,16 +1718,14 @@
       if (!Number.isFinite(minFresnelRatio)) minFresnelRatio = 1;
 
       const allVals = [...effTerrain, ...fresnelLow, ...fresnelHigh, h0, h1].filter(Number.isFinite);
-      let minY = Math.min(...allVals);
-      let maxY = Math.max(...allVals);
+      let minY = Math.min(...allVals), maxY = Math.max(...allVals);
       const span = Math.max(30, maxY - minY);
       minY = Math.floor(minY - span * 0.08);
       maxY = Math.ceil(maxY + span * 0.12);
       const useKmAxis = (maxY - minY) > 4000;
 
       const padL = 56, padR = 18, padT = 18, padB = 28;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
       const xOf = i => padL + (i / (n - 1)) * plotW;
       const yOf = val => padT + (1 - (val - minY) / Math.max(1, maxY - minY)) * plotH;
 
@@ -1509,10 +1850,24 @@
 
     function initMap() {
       canvasRenderer = L.canvas({ padding: 0.5 });
-      map = L.map('qsoMap', { center: [54.2, -2.1], zoom: 6, preferCanvas: true });
+      map = L.map('qsoMap', { center: [54.1, -2.0], zoom: 6, preferCanvas: true });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 14, minZoom: 2, attribution: '&copy; OpenStreetMap', className: 'base-tiles'
       }).addTo(map);
+
+      const wxPane = map.createPane('wxPane');
+      wxPane.style.zIndex = 360;
+      wxPane.style.pointerEvents = 'none';
+
+      wxFieldCanvas = document.createElement('canvas');
+      wxFieldCanvas.style.position = 'absolute';
+      wxFieldCanvas.style.pointerEvents = 'none';
+      wxPane.appendChild(wxFieldCanvas);
+
+      windFlowCanvas = document.createElement('canvas');
+      windFlowCanvas.style.position = 'absolute';
+      windFlowCanvas.style.pointerEvents = 'none';
+      wxPane.appendChild(windFlowCanvas);
 
       ringsLayer = L.layerGroup().addTo(map);
       [10000, 25000, 50000, 100000].forEach(r => {
@@ -1526,21 +1881,25 @@
       issLayer = L.layerGroup().addTo(map);
 
       L.circleMarker([HOME.lat, HOME.lon], {
-        radius: 7, color: '#00e676', fillColor: '#00e676', fillOpacity: 0.95, weight: 2
-      }).bindPopup('<strong>MB7IYW</strong><br>145.33750 MHz · CTCSS 110.9 Hz<br>QTH: IO93').addTo(map);
+        radius: 8, color: '#ffffff', fillColor: '#00e676', fillOpacity: 0.98, weight: 2.2
+      }).bindPopup('<strong>MB7IYW</strong><br>145.33750 MHz · CTCSS 110.9 Hz<br>Simplex Gateway · IO93 · FM261').addTo(map);
+
+      map.on('moveend zoomend resize', () => {
+        drawWxOverlayForCurrentFrame();
+        if (windFlowCanvas) {
+          const ctx = windFlowCanvas.getContext('2d');
+          ctx.clearRect(0, 0, windFlowCanvas.width, windFlowCanvas.height);
+        }
+      });
 
       map.on('click', ev => {
-        const lat = ev.latlng.lat;
-        const lon = ev.latlng.lng;
+        const lat = ev.latlng.lat, lon = ev.latlng.lng;
         const geo = computeGeoLatLon(lat, lon);
         lastLookupState = {
-          kind: 'result',
-          call: geo.grid,
-          srcKey: 'srcMap',
+          kind: 'result', call: geo.grid, srcKey: 'srcMap',
           detailsPl: lat.toFixed(4) + ', ' + lon.toFixed(4),
           detailsEn: lat.toFixed(4) + ', ' + lon.toFixed(4),
-          grid: geo.grid,
-          geo
+          grid: geo.grid, geo
         };
         renderLookupState();
         plotTarget(geo.grid, lat.toFixed(4) + ', ' + lon.toFixed(4), geo, false);
@@ -1548,43 +1907,12 @@
       });
     }
 
-    function applyRainFrame(index) {
-      if (!rainFrames.length || !map) return;
-      rainIdx = ((index % rainFrames.length) + rainFrames.length) % rainFrames.length;
-      const frame = rainFrames[rainIdx];
-      if (rainLayer) map.removeLayer(rainLayer);
-      if (rainVisible) {
-        rainLayer = L.tileLayer(rainHost + frame.path + '/256/{z}/{x}/{y}/2/1_1.png', {
-          opacity: 0.56, maxNativeZoom: 7, maxZoom: 14, zIndex: 250, attribution: 'RainViewer'
-        }).addTo(map);
-      }
-      const d = new Date(frame.time * 1000);
-      document.getElementById('radarTime').textContent =
-        pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ' UTC (' + (rainIdx + 1) + '/' + rainFrames.length + ')';
-    }
-
-    async function loadRainViewer() {
-      document.getElementById('radarTime').textContent = t().radarLoading;
-      try {
-        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
-        if (!res.ok) throw new Error('HTTP');
-        const data = await res.json();
-        rainHost = data.host || 'https://tilecache.rainviewer.com';
-        const past = Array.isArray(data.radar?.past) ? data.radar.past : [];
-        const nowcast = Array.isArray(data.radar?.nowcast) ? data.radar.nowcast : [];
-        rainFrames = [...past, ...nowcast];
-        if (rainFrames.length) applyRainFrame(Math.max(0, past.length - 1));
-        else document.getElementById('radarTime').textContent = t().radarUnavail;
-      } catch (_) {
-        document.getElementById('radarTime').textContent = t().radarUnavail;
-      }
-    }
-
     function plotUkNodesOnMap() {
       if (!nodesLayer) return;
       nodesLayer.clearLayers();
+      const dict = t();
       const entries = Object.entries(ukNodes);
-      let shown = 0;
+      let cntGw = 0, cntRpt = 0, cntDig = 0;
 
       for (const [call, n] of entries) {
         if (!n || !n.g) continue;
@@ -1599,19 +1927,43 @@
         if (bandMode === '2m' && !is2m) continue;
         if (bandMode === '70cm' && !is70cm) continue;
 
-        shown += 1;
-        const color = is2m ? '#2dd4bf' : '#f5b041';
+        const kind = classifyUkNode(call);
+        if (kind === 'gw' && !showGw) continue;
+        if (kind === 'rpt' && !showRpt) continue;
+        if (kind === 'dig' && !showDig) continue;
+        if (kind === 'other' && !showGw && !showRpt) continue;
+
+        let fill = '#38bdf8', stroke = '#082f49', rad = 4.2, typeLabel = dict.typeOther;
+        if (kind === 'gw') {
+          cntGw += 1;
+          fill = '#00e676'; stroke = '#ffffff'; rad = scopeMode === 'all' ? 5.0 : 6.0; typeLabel = dict.typeGw;
+        } else if (kind === 'rpt') {
+          cntRpt += 1;
+          fill = '#2dd4bf'; stroke = '#042f2e'; rad = scopeMode === 'all' ? 4.2 : 5.2; typeLabel = dict.typeRpt;
+        } else if (kind === 'dig') {
+          cntDig += 1;
+          fill = '#f5b041'; stroke = '#451a03'; rad = scopeMode === 'all' ? 4.2 : 5.2; typeLabel = dict.typeDig;
+        }
 
         const marker = L.circleMarker([pt.lat, pt.lon], {
           renderer: canvasRenderer,
-          radius: scopeMode === 'all' ? 3.8 : 5,
-          color, fillColor: color, fillOpacity: 0.78, weight: 1.2
+          radius: rad, color: stroke, fillColor: fill, fillOpacity: 0.86, weight: kind === 'gw' ? 1.6 : 1.2
         });
 
-        const details = [n.q, n.f && n.f + ' MHz', n.c && 'CTCSS ' + n.c + ' Hz'].filter(Boolean).join(' | ');
-        marker.bindPopup('<strong>' + esc(call) + '</strong> (' + esc(n.g) + ')<br>' + esc(details) + '<br>' + geo.km + ' km · ' + geo.bearing + '° ' + geo.compass);
+        const shift = inferNodeShift(call, freqNum);
+        const details = [n.q, n.f && (n.f + ' MHz' + (shift ? ' (' + shift + ')' : '')), n.c && 'CTCSS ' + n.c + ' Hz'].filter(Boolean).join(' | ');
+        marker.bindPopup(
+          '<strong>' + esc(call) + '</strong> · ' + esc(typeLabel) + '<br>' +
+          esc(details) + '<br>' +
+          esc(n.g) + ' · ' + geo.km + ' km · ' + geo.bearing + '° ' + geo.compass
+        );
         marker.on('click', () => {
-          lastLookupState = { kind: 'result', call, srcKey: 'srcUkDb', detailsPl: details || '--', detailsEn: details || '--', grid: n.g, geo };
+          lastLookupState = {
+            kind: 'result', call, srcKey: 'srcUkDb',
+            detailsPl: typeLabel + ' | ' + (details || '--'),
+            detailsEn: typeLabel + ' | ' + (details || '--'),
+            grid: n.g, geo
+          };
           renderLookupState();
           if (n.f) setRfFrequencyForNode(n.f);
           plotTarget(call, details, geo, false);
@@ -1620,7 +1972,8 @@
         marker.addTo(nodesLayer);
       }
 
-      document.getElementById('nodesStatsLabel').textContent = t().nodesStat + shown + ' / ' + entries.length;
+      document.getElementById('nodesStatsLabel').textContent =
+        'MB7: ' + cntGw + ' · GB3: ' + cntRpt + ' · GB7: ' + cntDig;
     }
 
     function plotTarget(label, details, geo, fit = true) {
@@ -1666,10 +2019,7 @@
       }
       const s = lastLookupState;
       const details = lang === 'en' ? s.detailsEn : s.detailsPl;
-      const rows = [
-        [dict.lblCall, s.call],
-        [dict.lblSource, dict[s.srcKey] || s.srcKey]
-      ];
+      const rows = [[dict.lblCall, s.call], [dict.lblSource, dict[s.srcKey] || s.srcKey]];
       if (details) rows.push([dict.lblDetails, details]);
       if (s.grid) rows.push([dict.lblGrid, s.grid + (s.approx ? dict.approx : '')]);
       if (s.geo) {
@@ -1717,10 +2067,7 @@
 
       if (fullQuery.toUpperCase() === 'EMLEY MOOR') {
         const geo = computeGeoLatLon(53.6122, -1.6644, 'IO93do');
-        lastLookupState = {
-          kind: 'result', call: 'EMLEY MOOR', srcKey: 'srcRef',
-          detailsPl: I18N.pl.emleyDesc, detailsEn: I18N.en.emleyDesc, grid: 'IO93do', geo
-        };
+        lastLookupState = { kind: 'result', call: 'EMLEY MOOR', srcKey: 'srcRef', detailsPl: I18N.pl.emleyDesc, detailsEn: I18N.en.emleyDesc, grid: 'IO93do', geo };
         renderLookupState();
         plotTarget('EMLEY MOOR', 'West Yorkshire · IO93do', geo, true);
         fetchRfProfile('EMLEY MOOR', geo);
@@ -1739,7 +2086,8 @@
 
       const ukEntry = ukNodes[firstRaw] || ukNodes[baseCall];
       if (tokens.length === 1 && ukEntry) {
-        const details = [ukEntry.q, ukEntry.f && ukEntry.f + ' MHz', ukEntry.c && 'CTCSS ' + ukEntry.c + ' Hz'].filter(Boolean).join(' | ');
+        const shift = inferNodeShift(baseCall, Number(ukEntry.f));
+        const details = [ukEntry.q, ukEntry.f && (ukEntry.f + ' MHz' + (shift ? ' (' + shift + ')' : '')), ukEntry.c && 'CTCSS ' + ukEntry.c + ' Hz'].filter(Boolean).join(' | ');
         const pt = ukEntry.g ? gridToLatLon(ukEntry.g) : null;
         const geo = pt ? computeGeoLatLon(pt.lat, pt.lon, ukEntry.g) : null;
         if (ukEntry.f) setRfFrequencyForNode(ukEntry.f);
@@ -1777,7 +2125,7 @@
 
       if (looksLikeCallsign && !extraLocation) {
         try {
-          const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v8');
+          const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v9');
           const data = await res.json();
           if (data?.hamdb?.messages?.status === 'OK' && data.hamdb.callsign) {
             const c = data.hamdb.callsign;
@@ -1787,16 +2135,14 @@
             const country = clean(c.country);
             const qth = [city, clean(c.state), country].filter(Boolean).join(', ');
             let grid = clean(c.grid).toUpperCase();
-            let geo = null;
-            let approx = false;
+            let geo = null, approx = false;
 
             const latNum = Number(c.lat), lonNum = Number(c.lon);
             if (grid && gridToLatLon(grid)) {
               const pt = gridToLatLon(grid);
               geo = computeGeoLatLon(pt.lat, pt.lon, grid);
             } else if (Number.isFinite(latNum) && Number.isFinite(lonNum) && (latNum !== 0 || lonNum !== 0)) {
-              geo = computeGeoLatLon(latNum, lonNum);
-              grid = geo.grid;
+              geo = computeGeoLatLon(latNum, lonNum); grid = geo.grid;
             } else if (city) {
               const gc = await geocodePlace(city, country);
               if (gc) { geo = computeGeoLatLon(gc.latitude, gc.longitude); grid = geo.grid; }
@@ -1819,8 +2165,7 @@
             const cr = await fetch('https://callook.info/' + encodeURIComponent(baseCall) + '/json');
             const cd = await cr.json();
             if (cd && cd.status === 'VALID' && cd.location) {
-              const lat = Number(cd.location.latitude);
-              const lon = Number(cd.location.longitude);
+              const lat = Number(cd.location.latitude), lon = Number(cd.location.longitude);
               const grid = cd.location.gridsquare || latLonToGrid(lat, lon);
               const geo = computeGeoLatLon(lat, lon, grid);
               const details = [cd.name, cd.address?.line2].filter(Boolean).join(' | ');
@@ -1856,10 +2201,7 @@
           const baseDet = [place.admin1, place.country].filter(Boolean).join(', ');
           const elevPl = place.elevation ? (', ' + Math.round(place.elevation) + I18N.pl.elevUnit) : '';
           const elevEn = place.elevation ? (', ' + Math.round(place.elevation) + I18N.en.elevUnit) : '';
-          lastLookupState = {
-            kind: 'result', call: place.name, srcKey: 'srcGeo',
-            detailsPl: baseDet + elevPl, detailsEn: baseDet + elevEn, grid: geo.grid, geo
-          };
+          lastLookupState = { kind: 'result', call: place.name, srcKey: 'srcGeo', detailsPl: baseDet + elevPl, detailsEn: baseDet + elevEn, grid: geo.grid, geo };
           renderLookupState();
           plotTarget(place.name, baseDet, geo, true);
           fetchRfProfile(place.name, geo);
@@ -1896,24 +2238,16 @@
       const dict = t();
 
       const badge = document.getElementById('issStatusBadge');
-      if (look.el > 0) {
-        badge.textContent = dict.issAbove + ' (' + look.el.toFixed(0) + '°)';
-        badge.className = 'badge ok';
-      } else {
-        badge.textContent = dict.issBelow;
-        badge.className = 'badge purple';
-      }
+      if (look.el > 0) { badge.textContent = dict.issAbove + ' (' + look.el.toFixed(0) + '°)'; badge.className = 'badge ok'; }
+      else { badge.textContent = dict.issBelow; badge.className = 'badge purple'; }
 
       document.getElementById('issValAzEl').textContent = look.az + '° ' + degToCompass(look.az) + ' · ' + look.el.toFixed(1) + '°';
       document.getElementById('issSubAzEl').textContent = look.el > 0 ? dict.issAbove : dict.issBelow;
-
       document.getElementById('issValDistAlt').textContent = Math.round(look.slantKm) + ' km';
       document.getElementById('issSubDistAlt').textContent = Math.round(d.altitude) + ' km (' + Math.round(d.altitude * 0.621371) + ' mi)';
-
       const isDay = String(d.visibility || '').toLowerCase() === 'daylight';
       document.getElementById('issValVelVis').textContent = Math.round(d.velocity) + ' km/h';
       document.getElementById('issSubVelVis').textContent = isDay ? dict.issDay : dict.issNight;
-
       document.getElementById('issValPosFoot').textContent = grid + ' (' + d.latitude.toFixed(1) + ', ' + d.longitude.toFixed(1) + ')';
       document.getElementById('issSubPosFoot').textContent = dict.issFootSub + ': ' + Math.round(look.footRadiusKm) + ' km';
 
@@ -1979,8 +2313,7 @@
       ctx.lineTo(cx + Math.cos(toRad) * (r - 14), cy + Math.sin(toRad) * (r - 14));
       ctx.stroke();
 
-      const tipX = cx + Math.cos(toRad) * (r - 10);
-      const tipY = cy + Math.sin(toRad) * (r - 10);
+      const tipX = cx + Math.cos(toRad) * (r - 10), tipY = cy + Math.sin(toRad) * (r - 10);
       ctx.fillStyle = arrowColor;
       ctx.beginPath();
       ctx.moveTo(tipX, tipY);
@@ -2010,8 +2343,7 @@
       if (!meteo || !meteo.times || meteo.times.length < 2) return;
 
       const padL = 36, padR = 36, padT = 18, padB = 26;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
       const n = meteo.times.length;
 
       const temps = meteo.temp;
@@ -2038,8 +2370,7 @@
 
       const barW = Math.max(4, (plotW / n) * 0.55);
       for (let i = 0; i < n; i++) {
-        const pop = meteo.pop[i] || 0;
-        const mm = meteo.rain[i] || 0;
+        const pop = meteo.pop[i] || 0, mm = meteo.rain[i] || 0;
         if (pop > 0) {
           const bh = (pop / 100) * plotH;
           ctx.fillStyle = mm > 0.1 ? 'rgba(56, 189, 248, 0.42)' : 'rgba(56, 189, 248, 0.16)';
@@ -2048,39 +2379,24 @@
       }
 
       ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        if (i === 0) ctx.moveTo(xOf(i), yUv(meteo.uv[i] || 0)); else ctx.lineTo(xOf(i), yUv(meteo.uv[i] || 0));
-      }
+      for (let i = 0; i < n; i++) { if (i === 0) ctx.moveTo(xOf(i), yUv(meteo.uv[i] || 0)); else ctx.lineTo(xOf(i), yUv(meteo.uv[i] || 0)); }
       ctx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 3]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
 
       ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        if (i === 0) ctx.moveTo(xOf(i), yGust(meteo.gust[i] || 0)); else ctx.lineTo(xOf(i), yGust(meteo.gust[i] || 0));
-      }
-      ctx.strokeStyle = '#f5b041';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+      for (let i = 0; i < n; i++) { if (i === 0) ctx.moveTo(xOf(i), yGust(meteo.gust[i] || 0)); else ctx.lineTo(xOf(i), yGust(meteo.gust[i] || 0)); }
+      ctx.strokeStyle = '#f5b041'; ctx.lineWidth = 1.6; ctx.stroke();
 
       ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        if (i === 0) ctx.moveTo(xOf(i), yTemp(temps[i])); else ctx.lineTo(xOf(i), yTemp(temps[i]));
-      }
-      ctx.strokeStyle = '#00e676';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
+      for (let i = 0; i < n; i++) { if (i === 0) ctx.moveTo(xOf(i), yTemp(temps[i])); else ctx.lineTo(xOf(i), yTemp(temps[i])); }
+      ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2.2; ctx.stroke();
 
-      ctx.fillStyle = '#76a988';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#76a988'; ctx.textAlign = 'center';
       for (let i = 0; i < n; i += 3) ctx.fillText(meteo.times[i], xOf(i), h - 8);
     }
 
     function updateMoonCard() {
-      const ref = Date.UTC(2000, 0, 6, 18, 14, 0);
-      const synodic = 29.53058867;
+      const ref = Date.UTC(2000, 0, 6, 18, 14, 0), synodic = 29.53058867;
       const days = ((Date.now() - ref) / 86400000) % synodic;
       const frac = ((days + synodic) % synodic) / synodic;
       const illum = Math.round(((1 - Math.cos(2 * Math.PI * frac)) / 2) * 100);
@@ -2110,21 +2426,14 @@
       const dict = t();
       updateMoonCard();
       if (lastWeatherCache) {
-        const w = lastWeatherCache;
-        const cur = w.current || {};
-        const windKmh = Number(cur.wind_speed_10m) || 0;
-        const gustKmh = Number(cur.wind_gusts_10m) || 0;
-        const windDir = Number(cur.wind_direction_10m) || 0;
+        const w = lastWeatherCache, cur = w.current || {};
+        const windKmh = Number(cur.wind_speed_10m) || 0, gustKmh = Number(cur.wind_gusts_10m) || 0, windDir = Number(cur.wind_direction_10m) || 0;
         const rainMm = Number(cur.precipitation) || 0;
         const visKm = Number.isFinite(Number(cur.visibility)) ? (Number(cur.visibility) / 1000).toFixed(1) : '--';
         const press = Number(cur.surface_pressure) || 1013;
-        const temp = Number(cur.temperature_2m) || 0;
-        const feels = Number(cur.apparent_temperature) || temp;
-        const dew = Number(cur.dew_point_2m) || 0;
-        const hum = Number(cur.relative_humidity_2m) || 0;
-        const uvNow = Number(cur.uv_index) || 0;
-        const uvMax = Number(w.daily?.uv_index_max?.[0]) || uvNow;
-        const code = Number(cur.weather_code) || 0;
+        const temp = Number(cur.temperature_2m) || 0, feels = Number(cur.apparent_temperature) || temp, dew = Number(cur.dew_point_2m) || 0;
+        const hum = Number(cur.relative_humidity_2m) || 0, uvNow = Number(cur.uv_index) || 0;
+        const uvMax = Number(w.daily?.uv_index_max?.[0]) || uvNow, code = Number(cur.weather_code) || 0;
 
         drawWindCompass(windKmh, gustKmh, windDir);
         document.getElementById('windBeaufort').textContent = beaufortFromKmh(windKmh) + ' · ' + Math.round(windDir) + '° ' + degToCompass(windDir);
@@ -2145,7 +2454,6 @@
         const sunrise = (w.daily?.sunrise?.[0] || '').slice(11, 16) || '--:--';
         const sunset = (w.daily?.sunset?.[0] || '').slice(11, 16) || '--:--';
         document.getElementById('wxCondBadge').textContent = (lang === 'en' ? WMO_EN[code] : WMO_PL[code]) || ('WMO ' + code);
-
         document.getElementById('valWind').textContent = Math.round(windKmh) + ' / ' + Math.round(gustKmh) + ' km/h';
         document.getElementById('subWind').textContent = Math.round(windKmh * 0.621371) + '/' + Math.round(gustKmh * 0.621371) + ' mph · ' + degToCompass(windDir);
 
@@ -2179,9 +2487,7 @@
 
       if (lastAqiCache) {
         const c = lastAqiCache.current || {};
-        const aqi = Number(c.european_aqi);
-        const pm25 = Number(c.pm2_5);
-        const pm10 = Number(c.pm10);
+        const aqi = Number(c.european_aqi), pm25 = Number(c.pm2_5), pm10 = Number(c.pm10);
         const aqiIdx = aqi <= 20 ? 0 : (aqi <= 40 ? 1 : (aqi <= 60 ? 2 : (aqi <= 80 ? 3 : 4)));
         document.getElementById('valAqi').textContent = (Number.isFinite(aqi) ? Math.round(aqi) : '--') + ' · ' + dict.aqiLevels[aqiIdx];
         document.getElementById('subAqi').textContent = 'PM2.5: ' + (Number.isFinite(pm25) ? pm25.toFixed(1) : '--') + ' · PM10: ' + (Number.isFinite(pm10) ? pm10.toFixed(1) : '--');
@@ -2207,8 +2513,7 @@
       ctx.fillRect(0, 0, w, h);
 
       const padL = 30, padR = 12, padT = 16, padB = 24;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
 
       ctx.strokeStyle = 'rgba(26, 61, 39, 0.72)';
       ctx.font = '10px ui-monospace, monospace';
@@ -2228,8 +2533,7 @@
       ctx.setLineDash([]);
 
       if (!series || !series.length) return;
-      const slot = plotW / series.length;
-      const barW = Math.max(10, slot * 0.62);
+      const slot = plotW / series.length, barW = Math.max(10, slot * 0.62);
 
       series.forEach((pt, idx) => {
         const x = padL + idx * slot + (slot - barW) / 2;
@@ -2237,8 +2541,7 @@
         const y = padT + plotH - barH;
         ctx.fillStyle = pt.kp >= 5 ? '#ff3b4e' : (pt.kp >= 3.5 ? '#f5b041' : '#00e676');
         ctx.fillRect(x, y, barW, barH);
-        ctx.fillStyle = '#e2fae9';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e2fae9'; ctx.textAlign = 'center';
         ctx.fillText(pt.kp.toFixed(1), x + barW / 2, Math.max(11, y - 4));
         ctx.fillStyle = '#76a988';
         ctx.fillText(pt.label, x + barW / 2, h - 7);
@@ -2301,8 +2604,7 @@
           }
         }
         if (sRes && sRes.ok) {
-          const sc = await sRes.json();
-          const cur = sc?.['0'] || {};
+          const sc = await sRes.json(), cur = sc?.['0'] || {};
           r = cur.R?.Scale ?? '0'; s = cur.S?.Scale ?? '0'; g = cur.G?.Scale ?? '0';
         }
         if (pRes && pRes.ok) {
@@ -2343,8 +2645,7 @@
         if (!pair) continue;
         activeChar.textContent = ch;
         activeChar.className = 'badge ok';
-        const now = audioCtx.currentTime;
-        const dur = toneMs / 1000;
+        const now = audioCtx.currentTime, dur = toneMs / 1000;
         const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), gain = audioCtx.createGain();
         o1.type = 'sine'; o2.type = 'sine';
         o1.frequency.setValueAtTime(pair[0], now);
@@ -2365,33 +2666,19 @@
       dtmfPlaying = false;
     }
 
+    function setTimelineIndex(idx) {
+      timelineIdx = ((idx % TIMELINE_OFFSETS_MIN.length) + TIMELINE_OFFSETS_MIN.length) % TIMELINE_OFFSETS_MIN.length;
+      document.getElementById('timelineSlider').value = String(timelineIdx);
+      drawWxOverlayForCurrentFrame();
+    }
+
     function renderUi() {
       const dict = t();
       document.documentElement.lang = lang;
       document.title = dict.title;
       document.getElementById('modeBadge').textContent = dict.modeBadge;
       document.getElementById('specNet').textContent = dict.specNet;
-
-      document.getElementById('airSeaTitle').textContent = dict.airSeaTitle;
-      document.getElementById('airSeaNote').textContent = dict.airSeaNote;
-      document.getElementById('lnkLiveAtc').textContent = dict.lnkLiveAtc;
-      document.getElementById('lnkAdsb').textContent = dict.lnkAdsb;
-      document.getElementById('lnkMarineAudio').textContent = dict.lnkMarineAudio;
-      document.getElementById('lnkVessel').textContent = dict.lnkVessel;
-      document.getElementById('lnkKiwi').textContent = dict.lnkKiwi;
-      document.getElementById('thAirBand').textContent = dict.thAirBand;
-      document.getElementById('thAirFreq').textContent = dict.thAirFreq;
-      document.getElementById('thAirMode').textContent = dict.thAirMode;
-      document.getElementById('thAirDesc').textContent = dict.thAirDesc;
-
-      document.getElementById('airSeaTableBody').innerHTML = AIR_SEA_CHANNELS.map(ch => `
-        <tr>
-          <td class="${ch.type === 'air' ? 'band-air' : 'band-sea'}">${esc(ch.type === 'air' ? dict.svcAir : dict.svcSea)}</td>
-          <td><strong>${esc(ch.freq)}</strong></td>
-          <td>${esc(ch.mode)}</td>
-          <td>${esc(lang === 'en' ? ch.en : ch.pl)}</td>
-        </tr>
-      `).join('');
+      document.getElementById('lnkGwRef').textContent = dict.lnkGwRef;
 
       document.getElementById('mapTitle').textContent = dict.mapTitle;
       document.getElementById('scopeAllBtn').textContent = dict.scopeAll;
@@ -2399,16 +2686,25 @@
       document.getElementById('optBandAll').textContent = dict.optBandAll;
       document.getElementById('optBand2m').textContent = dict.optBand2m;
       document.getElementById('optBand70cm').textContent = dict.optBand70cm;
+      document.getElementById('toggleGwBtn').textContent = dict.btnGw;
+      document.getElementById('toggleRptBtn').textContent = dict.btnRpt;
+      document.getElementById('toggleDigBtn').textContent = dict.btnDig;
       document.getElementById('toggleRingsBtn').textContent = dict.btnRings;
       document.getElementById('toggleRainBtn').textContent = dict.btnRain;
+      document.getElementById('toggleCloudsBtn').textContent = dict.btnClouds;
+      document.getElementById('toggleWindBtn').textContent = dict.btnWind;
       document.getElementById('toggleIssBtn').textContent = dict.btnIss;
-      document.getElementById('legHome').textContent = dict.legHome;
-      document.getElementById('leg2m').textContent = dict.leg2m;
-      document.getElementById('leg70cm').textContent = dict.leg70cm;
+      document.getElementById('legGw').textContent = dict.legGw;
+      document.getElementById('legRpt').textContent = dict.legRpt;
+      document.getElementById('legDig').textContent = dict.legDig;
       document.getElementById('legRain').textContent = dict.legRain;
+      document.getElementById('legClouds').textContent = dict.legClouds;
+      document.getElementById('legWind').textContent = dict.legWind;
       document.getElementById('legIss').textContent = dict.legIss;
-      document.getElementById('radarPrefix').textContent = dict.radarPrefix;
-      document.getElementById('radarPlayBtn').textContent = rainTimer ? dict.radarPause : dict.radarPlay;
+
+      document.getElementById('timelinePrefix').textContent = dict.timelinePrefix;
+      document.getElementById('tlNowBtn').textContent = dict.tlNow;
+      document.getElementById('tlPlayBtn').textContent = timelineTimer ? dict.tlPause : dict.tlPlay;
 
       document.getElementById('lookupTitle').textContent = dict.lookupTitle;
       document.getElementById('lookupInput').placeholder = dict.placeholder;
@@ -2500,6 +2796,7 @@
       renderWeatherData();
       renderSpaceData();
       drawRfProfile(lastRfState);
+      drawWxOverlayForCurrentFrame();
       if (Object.keys(ukNodes).length) plotUkNodesOnMap();
     }
 
@@ -2517,7 +2814,7 @@
       document.getElementById('scopeAllBtn').classList.add('active');
       document.getElementById('scope100Btn').classList.remove('active');
       plotUkNodesOnMap();
-      map.setView([54.2, -2.1], 6);
+      map.setView([54.1, -2.0], 6);
     });
 
     document.getElementById('scope100Btn').addEventListener('click', () => {
@@ -2530,6 +2827,10 @@
 
     document.getElementById('bandFilter').addEventListener('change', e => { bandMode = e.target.value; plotUkNodesOnMap(); });
 
+    document.getElementById('toggleGwBtn').addEventListener('click', e => { showGw = !showGw; e.target.classList.toggle('active', showGw); plotUkNodesOnMap(); });
+    document.getElementById('toggleRptBtn').addEventListener('click', e => { showRpt = !showRpt; e.target.classList.toggle('cyan-active', showRpt); plotUkNodesOnMap(); });
+    document.getElementById('toggleDigBtn').addEventListener('click', e => { showDig = !showDig; e.target.classList.toggle('amber-active', showDig); plotUkNodesOnMap(); });
+
     document.getElementById('toggleRingsBtn').addEventListener('click', e => {
       ringsVisible = !ringsVisible;
       e.target.classList.toggle('active', ringsVisible);
@@ -2539,37 +2840,50 @@
     document.getElementById('toggleRainBtn').addEventListener('click', e => {
       rainVisible = !rainVisible;
       e.target.classList.toggle('blue-active', rainVisible);
-      if (!rainVisible && rainLayer) { map.removeLayer(rainLayer); rainLayer = null; }
-      else if (rainVisible && rainFrames.length) applyRainFrame(rainIdx);
+      drawWxOverlayForCurrentFrame();
     });
 
-    document.getElementById('radarPrevBtn').addEventListener('click', () => applyRainFrame(rainIdx - 1));
-    document.getElementById('radarNextBtn').addEventListener('click', () => applyRainFrame(rainIdx + 1));
-    document.getElementById('radarPlayBtn').addEventListener('click', e => {
-      if (rainTimer) {
-        clearInterval(rainTimer);
-        rainTimer = null;
-        e.target.textContent = t().radarPlay;
-        e.target.classList.remove('blue-active');
-      } else if (rainFrames.length) {
-        if (!rainVisible) { rainVisible = true; document.getElementById('toggleRainBtn').classList.add('blue-active'); }
-        e.target.textContent = t().radarPause;
-        e.target.classList.add('blue-active');
-        rainTimer = setInterval(() => applyRainFrame(rainIdx + 1), 650);
-      }
+    document.getElementById('toggleCloudsBtn').addEventListener('click', e => {
+      cloudsVisible = !cloudsVisible;
+      e.target.classList.toggle('blue-active', cloudsVisible);
+      drawWxOverlayForCurrentFrame();
+    });
+
+    document.getElementById('toggleWindBtn').addEventListener('click', e => {
+      windVisible = !windVisible;
+      e.target.classList.toggle('active', windVisible);
+      drawWxOverlayForCurrentFrame();
+      ensureWindAnimation();
     });
 
     document.getElementById('toggleIssBtn').addEventListener('click', e => {
       issVisible = !issVisible;
-      e.target.classList.toggle('active', issVisible);
+      e.target.classList.toggle('purple-active', issVisible);
       if (issVisible) { issLayer.addTo(map); loadIss(); } else map.removeLayer(issLayer);
+    });
+
+    document.getElementById('timelineSlider').addEventListener('input', e => setTimelineIndex(Number(e.target.value)));
+    document.getElementById('tlPrevBtn').addEventListener('click', () => setTimelineIndex(timelineIdx - 1));
+    document.getElementById('tlNextBtn').addEventListener('click', () => setTimelineIndex(timelineIdx + 1));
+    document.getElementById('tlNowBtn').addEventListener('click', () => setTimelineIndex(8));
+    document.getElementById('tlPlayBtn').addEventListener('click', e => {
+      if (timelineTimer) {
+        clearInterval(timelineTimer);
+        timelineTimer = null;
+        e.target.textContent = t().tlPlay;
+        e.target.classList.remove('blue-active');
+      } else {
+        e.target.textContent = t().tlPause;
+        e.target.classList.add('blue-active');
+        timelineTimer = setInterval(() => setTimelineIndex(timelineIdx + 1), 650);
+      }
     });
 
     document.getElementById('issCenterBtn').addEventListener('click', () => {
       if (!lastIssCache) return;
       if (!issVisible) {
         issVisible = true;
-        document.getElementById('toggleIssBtn').classList.add('active');
+        document.getElementById('toggleIssBtn').classList.add('purple-active');
         issLayer.addTo(map);
       }
       map.setView([lastIssCache.latitude, lastIssCache.longitude], 4);
@@ -2580,7 +2894,7 @@
     document.getElementById('clearMapBtn').addEventListener('click', () => {
       document.getElementById('lookupInput').value = '';
       if (targetLayer) targetLayer.clearLayers();
-      if (map) map.setView([54.2, -2.1], 6);
+      if (map) map.setView([54.1, -2.0], 6);
       lastRfState = null;
       lastLookupState = { kind: 'hint' };
       renderLookupState();
@@ -2604,9 +2918,13 @@
       drawRfProfile(lastRfState);
       if (lastMeteo) drawMeteogram(lastMeteo);
       if (lastKpSeries.length) drawKpChart(lastKpSeries);
+      drawWxOverlayForCurrentFrame();
     });
 
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && issVisible) loadIss(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && issVisible) loadIss();
+      ensureWindAnimation();
+    });
 
     initMap();
     renderUi();
@@ -2614,6 +2932,7 @@
     loadWeather();
     loadSpaceWeather();
     loadRainViewer();
+    loadWxGrid();
     loadIss();
     runLookup('EMLEY MOOR');
 
@@ -2622,6 +2941,7 @@
     setInterval(loadWeather, 600000);
     setInterval(loadSpaceWeather, 600000);
     setInterval(loadRainViewer, 600000);
+    setInterval(loadWxGrid, 900000);
 
     fetch('./uk-nodes.json')
       .then(r => r.ok ? r.json() : {})
