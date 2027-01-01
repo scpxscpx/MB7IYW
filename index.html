@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MB7IYW">
+  <meta name="theme-color" content="#0b0f14">
+  <title>MB7IYW | Monitor SVXLink</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121821;
+      --surface-alt: #18212e;
+      --border: #243244;
+      --border-strong: #344760;
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --blue: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .station-id {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .station-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .station-title h1 {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge.ok {
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.45);
+      background: var(--green-dim);
+    }
+
+    .badge.tx {
+      color: var(--red);
+      border-color: rgba(239, 68, 68, 0.55);
+      background: var(--red-dim);
+    }
+
+    .badge.warn {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--amber-dim);
+    }
+
+    .station-specs {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .dot.online {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .dot.error {
+      background: var(--red);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+    }
+
+    .dot.tx {
+      background: var(--red);
+      animation: pulse 1.1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    button {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: #223044;
+      border-color: var(--blue);
+    }
+
+    button.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-dim);
+    }
+
+    .alert-box {
+      display: none;
+      background: var(--red-dim);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.86rem;
+      color: #fecaca;
+    }
+
+    .alert-box.visible {
+      display: block;
+    }
+
+    .alert-box code {
+      font-family: var(--mono);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .tg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .tg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .tg-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .tg-card.selected {
+      border-color: var(--blue);
+    }
+
+    .tg-card.transmitting {
+      border-color: var(--red);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.12) 0%, var(--surface) 75%);
+    }
+
+    .tg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tg-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .tg-number {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--blue);
+      margin-top: 2px;
+    }
+
+    .tg-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tg-card.transmitting .tg-state {
+      background: var(--red-dim);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+
+    .tg-active-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 54px;
+    }
+
+    .tg-card.transmitting .tg-active-box {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .talker-call {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .talker-call.idle {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .talker-timer {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .tg-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nodes-line {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-row {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 10px;
+    }
+
+    .diag-box {
+      display: none;
+      background: #080b0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: #a5b4fc;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .diag-box.visible {
+      display: block;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 4px 2px;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 10px;
+      }
+      .tg-grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="station-id">
+        <div class="station-title">
+          <h1>MB7IYW</h1>
+          <span id="gwBadge" class="badge">BRAMKA: SPRAWDZANIE</span>
+          <span id="gwTgBadge" class="badge">TG: --</span>
+        </div>
+        <div class="station-specs">
+          <span>145.33750 MHz</span>
+          <span>CTCSS 110.9 Hz</span>
+          <span>OP: M7OYW</span>
+          <span>NET: FM261 (s1.d4a.uk)</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-pill">
+          <span id="apiDot" class="dot"></span>
+          <span id="apiStatus">LACZENIE</span>
+        </div>
+        <button id="demoBtn" type="button">Tryb testowy</button>
+        <button id="diagBtn" type="button">Diagnostyka</button>
+      </div>
+    </header>
+
+    <div id="alertBox" class="alert-box"></div>
+
+    <section id="tgGrid" class="tg-grid" aria-label="Monitorowane grupy"></section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 id="logTitle">Ostatnia aktywnosc (wszystkie 4 grupy)</h2>
+        <div class="header-right">
+          <button id="resetFilterBtn" type="button" style="display:none;">Pokaz wszystkie</button>
+          <button id="clearLogBtn" type="button">Wyczysc historie</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Godzina</th>
+              <th>Znak</th>
+              <th>Grupa</th>
+              <th>Nazwa</th>
+              <th>Czas</th>
+            </tr>
+          </thead>
+          <tbody id="logBody">
+            <tr><td colspan="5" class="empty-row">Brak zarejestrowanych transmisji w tej sesji.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <pre id="diagBox" class="diag-box"></pre>
+
+    <footer>
+      <span id="lastUpdate">Ostatnia aktualizacja: --:--:--</span>
+      <span>Zrodlo: https://s1.d4a.uk/reflector-status</span>
+    </footer>
+  </div>
+
+  <script>
+    const CONFIG = {
+      apiUrl: 'https://s1.d4a.uk/reflector-status',
+      gatewayCallsign: 'MB7IYW',
+      pollIntervalMs: 2000,
+      maxHistory: 50,
+      storageKey: 'mb7iyw_last_heard_v1',
+      talkgroups: [
+        { id: 26102, name: 'UK NORTH', isDefault: true },
+        { id: 26101, name: 'UK SOUTH', isDefault: false },
+        { id: 3109312, name: 'POLONIA USA', isDefault: false },
+        { id: 2610, name: 'POLONIA GLOBAL', isDefault: false }
+      ]
+    };
+
+    const TG_MAP = new Map(CONFIG.talkgroups.map(tg => [tg.id, tg]));
+    const activeSessions = new Map();
+    let historyLog = loadHistory();
+    let selectedTgFilter = null;
+    let demoMode = false;
+    let demoTimeout = null;
+    let lastRawSnippet = 'Brak danych.';
+
+    const els = {
+      tgGrid: document.getElementById('tgGrid'),
+      logBody: document.getElementById('logBody'),
+      logTitle: document.getElementById('logTitle'),
+      apiDot: document.getElementById('apiDot'),
+      apiStatus: document.getElementById('apiStatus'),
+      gwBadge: document.getElementById('gwBadge'),
+      gwTgBadge: document.getElementById('gwTgBadge'),
+      alertBox: document.getElementById('alertBox'),
+      lastUpdate: document.getElementById('lastUpdate'),
+      diagBox: document.getElementById('diagBox'),
+      diagBtn: document.getElementById('diagBtn'),
+      demoBtn: document.getElementById('demoBtn'),
+      clearLogBtn: document.getElementById('clearLogBtn'),
+      resetFilterBtn: document.getElementById('resetFilterBtn')
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatClock(date) {
+      return date.toLocaleTimeString('pl-PL', { hour12: false });
+    }
+
+    function formatDuration(seconds) {
+      const s = Math.max(0, Math.floor(seconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(historyLog.slice(0, CONFIG.maxHistory)));
+      } catch (_) {}
+    }
+
+    function extractNodes(payload) {
+      const result = [];
+      if (!payload || typeof payload !== 'object') return result;
+
+      let source = null;
+      if (payload.nodes && typeof payload.nodes === 'object') {
+        source = payload.nodes;
+      } else if (Array.isArray(payload)) {
+        source = payload;
+      } else {
+        source = payload;
+      }
+
+      if (Array.isArray(source)) {
+        for (const item of source) {
+          if (!item || typeof item !== 'object') continue;
+          const callsign = String(item.callsign || item.call || item.name || item.node || '').trim();
+          if (!callsign) continue;
+          result.push(normalizeNode(callsign, item));
+        }
+      } else {
+        for (const [key, item] of Object.entries(source)) {
+          if (!item || typeof item !== 'object') continue;
+          if (!('tg' in item || 'TG' in item || 'isTalker' in item || 'is_talker' in item || 'monitoredTGs' in item || 'monitored_tgs' in item || 'active_tg' in item)) {
+            continue;
+          }
+          result.push(normalizeNode(key.trim(), item));
+        }
+      }
+      return result;
+    }
+
+    function normalizeNode(callsign, raw) {
+      const tgVal = raw.tg ?? raw.TG ?? raw.active_tg ?? raw.activeTG ?? raw.talkgroup ?? 0;
+      const isTalker = Boolean(raw.isTalker ?? raw.is_talker ?? raw.talker ?? raw.tx ?? raw.talking ?? false);
+      const rawMon = raw.monitoredTGs ?? raw.monitored_tgs ?? raw.monitored_TGs ?? raw.tgs ?? [];
+      const monitored = Array.isArray(rawMon) ? rawMon.map(Number).filter(n => !Number.isNaN(n)) : [];
+      return {
+        callsign,
+        tg: Number(tgVal) || 0,
+        isTalker,
+        monitored
+      };
+    }
+
+    function renderGrid(nodes) {
+      const now = Date.now();
+      const gwNode = nodes.find(n => n.callsign.toUpperCase() === CONFIG.gatewayCallsign);
+
+      if (gwNode) {
+        els.gwBadge.textContent = gwNode.isTalker ? 'BRAMKA: TX' : 'BRAMKA: ONLINE';
+        els.gwBadge.className = 'badge ' + (gwNode.isTalker ? 'tx' : 'ok');
+        els.gwTgBadge.textContent = gwNode.tg ? ('TG: ' + gwNode.tg) : 'TG: STANDBY';
+        els.gwTgBadge.className = 'badge' + (gwNode.tg ? ' ok' : '');
+      } else {
+        els.gwBadge.textContent = 'BRAMKA: BRAK NA LISCIE';
+        els.gwBadge.className = 'badge warn';
+        els.gwTgBadge.textContent = 'TG: --';
+        els.gwTgBadge.className = 'badge';
+      }
+
+      const cardsHtml = CONFIG.talkgroups.map(tg => {
+        const talkers = nodes.filter(n => n.tg === tg.id && n.isTalker);
+        const listeners = nodes.filter(n => n.tg === tg.id || n.monitored.includes(tg.id));
+        const activeTalker = talkers[0] || null;
+
+        updateSession(tg.id, activeTalker, now);
+        const session = activeSessions.get(tg.id);
+        const durationText = session ? formatDuration((now - session.startedAt) / 1000) : '';
+        const isSelected = selectedTgFilter === tg.id;
+
+        const listenerNames = listeners.map(n => n.callsign).slice(0, 6);
+        const extraCount = Math.max(0, listeners.length - listenerNames.length);
+        const listenersLabel = listeners.length
+          ? listenerNames.join(', ') + (extraCount ? (' +' + extraCount) : '')
+          : 'brak wezlow';
+
+        return `
+          <article class="tg-card ${activeTalker ? 'transmitting' : ''} ${isSelected ? 'selected' : ''}" data-tg="${tg.id}">
+            <div class="tg-top">
+              <div>
+                <div class="tg-name">${escapeHtml(tg.name)}</div>
+                <div class="tg-number">TG ${tg.id}${tg.isDefault ? ' (DOMYSLNA)' : ''}</div>
+              </div>
+              <div class="tg-state">
+                <span class="dot ${activeTalker ? 'tx' : ''}"></span>
+                <span>${activeTalker ? 'NADAWANIE' : 'CISZA'}</span>
+              </div>
+            </div>
+            <div class="tg-active-box">
+              <div class="talker-call ${activeTalker ? '' : 'idle'}">
+                ${activeTalker ? escapeHtml(activeTalker.callsign) : 'Oczekiwanie na sygnal'}
+              </div>
+              <div class="talker-timer" data-timer-tg="${tg.id}">${durationText}</div>
+            </div>
+            <div class="tg-meta">
+              <span>Wezly: ${listeners.length}</span>
+              <span class="nodes-line" title="${escapeHtml(listenersLabel)}">${escapeHtml(listenersLabel)}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      els.tgGrid.innerHTML = cardsHtml;
+      renderHistory();
+    }
+
+    function updateSession(tgId, activeTalker, nowMs) {
+      const existing = activeSessions.get(tgId);
+
+      if (activeTalker) {
+        if (!existing) {
+          activeSessions.set(tgId, {
+            callsign: activeTalker.callsign,
+            tg: tgId,
+            startedAt: nowMs
+          });
+        } else if (existing.callsign !== activeTalker.callsign) {
+          pushHistory(existing, nowMs);
+          activeSessions.set(tgId, {
+            callsign: activeTalker.callsign,
+            tg: tgId,
+            startedAt: nowMs
+          });
+        }
+      } else if (existing) {
+        pushHistory(existing, nowMs);
+        activeSessions.delete(tgId);
+      }
+    }
+
+    function pushHistory(session, endedAtMs) {
+      const durationSec = Math.max(1, Math.round((endedAtMs - session.startedAt) / 1000));
+      const tgInfo = TG_MAP.get(session.tg);
+      historyLog.unshift({
+        time: formatClock(new Date(session.startedAt)),
+        callsign: session.callsign,
+        tg: session.tg,
+        name: tgInfo ? tgInfo.name : String(session.tg),
+        duration: formatDuration(durationSec)
+      });
+      if (historyLog.length > CONFIG.maxHistory) {
+        historyLog = historyLog.slice(0, CONFIG.maxHistory);
+      }
+      saveHistory();
+    }
+
+    function renderHistory() {
+      const filtered = selectedTgFilter
+        ? historyLog.filter(item => item.tg === selectedTgFilter)
+        : historyLog;
+
+      if (selectedTgFilter) {
+        const info = TG_MAP.get(selectedTgFilter);
+        els.logTitle.textContent = 'Ostatnia aktywnosc: TG ' + selectedTgFilter + ' (' + info.name + ')';
+        els.resetFilterBtn.style.display = 'inline-block';
+      } else {
+        els.logTitle.textContent = 'Ostatnia aktywnosc (wszystkie 4 grupy)';
+        els.resetFilterBtn.style.display = 'none';
+      }
+
+      if (!filtered.length) {
+        els.logBody.innerHTML = '<tr><td colspan="5" class="empty-row">Brak zarejestrowanych transmisji dla wybranego widoku.</td></tr>';
+        return;
+      }
+
+      els.logBody.innerHTML = filtered.map(row => `
+        <tr>
+          <td>${escapeHtml(row.time)}</td>
+          <td><strong>${escapeHtml(row.callsign)}</strong></td>
+          <td>${escapeHtml(row.tg)}</td>
+          <td>${escapeHtml(row.name)}</td>
+          <td>${escapeHtml(row.duration)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function updateTimers() {
+      const now = Date.now();
+      for (const [tgId, session] of activeSessions.entries()) {
+        const el = document.querySelector('[data-timer-tg="' + tgId + '"]');
+        if (el) {
+          el.textContent = formatDuration((now - session.startedAt) / 1000);
+        }
+      }
+    }
+
+    function showError(message) {
+      els.apiDot.className = 'dot error';
+      els.apiStatus.textContent = 'BLAD API';
+      els.alertBox.innerHTML = message;
+      els.alertBox.classList.add('visible');
+    }
+
+    function clearError() {
+      els.alertBox.classList.remove('visible');
+      els.alertBox.innerHTML = '';
+    }
+
+    function getDemoNodes() {
+      return [
+        { callsign: 'MB7IYW', tg: 26102, isTalker: true, monitored: [26102, 26101, 3109312, 2610] },
+        { callsign: 'MB7IMM', tg: 26102, isTalker: false, monitored: [26102, 26101] },
+        { callsign: 'G0TEST', tg: 26101, isTalker: false, monitored: [26101] },
+        { callsign: 'W9POL', tg: 3109312, isTalker: true, monitored: [3109312, 2610] },
+        { callsign: 'SP9HUB', tg: 2610, isTalker: false, monitored: [2610] }
+      ];
+    }
+
+    async function pollReflector() {
+      if (demoMode) {
+        els.apiDot.className = 'dot online';
+        els.apiStatus.textContent = 'TRYB TESTOWY';
+        clearError();
+        renderGrid(getDemoNodes());
+        els.lastUpdate.textContent = 'Ostatnia aktualizacja (test): ' + formatClock(new Date());
+        return;
+      }
+
+      try {
+        const response = await fetch(CONFIG.apiUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status + ' ' + response.statusText);
+        }
+        const data = await response.json();
+        const nodes = extractNodes(data);
+
+        lastRawSnippet = JSON.stringify(data, null, 2).slice(0, 2500);
+        if (els.diagBox.classList.contains('visible')) {
+          els.diagBox.textContent = 'Wykryte wezly: ' + nodes.length + '\n\n' + lastRawSnippet;
+        }
+
+        clearError();
+        els.apiDot.className = 'dot online';
+        els.apiStatus.textContent = 'ONLINE (' + nodes.length + ')';
+        renderGrid(nodes);
+        els.lastUpdate.textContent = 'Ostatnia aktualizacja: ' + formatClock(new Date());
+      } catch (err) {
+        lastRawSnippet = 'Blad pobierania: ' + err.message;
+        if (els.diagBox.classList.contains('visible')) {
+          els.diagBox.textContent = lastRawSnippet;
+        }
+        showError(
+          'Nie udalo sie pobrac statusu z <code>' + escapeHtml(CONFIG.apiUrl) + '</code> (' +
+          escapeHtml(err.message) + '). Najczestsza przyczyna to blokada CORS na serwerze reflektora. ' +
+          'Sprawdz przycisk <code>Diagnostyka</code> lub uruchom <code>Tryb testowy</code>.'
+        );
+      }
+    }
+
+    els.tgGrid.addEventListener('click', (event) => {
+      const card = event.target.closest('.tg-card');
+      if (!card) return;
+      const tgId = Number(card.dataset.tg);
+      selectedTgFilter = selectedTgFilter === tgId ? null : tgId;
+      document.querySelectorAll('.tg-card').forEach(el => {
+        el.classList.toggle('selected', Number(el.dataset.tg) === selectedTgFilter);
+      });
+      renderHistory();
+    });
+
+    els.resetFilterBtn.addEventListener('click', () => {
+      selectedTgFilter = null;
+      document.querySelectorAll('.tg-card').forEach(el => el.classList.remove('selected'));
+      renderHistory();
+    });
+
+    els.clearLogBtn.addEventListener('click', () => {
+      historyLog = [];
+      saveHistory();
+      renderHistory();
+    });
+
+    els.diagBtn.addEventListener('click', () => {
+      const visible = els.diagBox.classList.toggle('visible');
+      els.diagBtn.classList.toggle('active', visible);
+      if (visible) {
+        els.diagBox.textContent = lastRawSnippet;
+      }
+    });
+
+    els.demoBtn.addEventListener('click', () => {
+      demoMode = !demoMode;
+      els.demoBtn.classList.toggle('active', demoMode);
+      els.demoBtn.textContent = demoMode ? 'Zatrzymaj test' : 'Tryb testowy';
+      if (demoTimeout) {
+        clearTimeout(demoTimeout);
+        demoTimeout = null;
+      }
+      if (demoMode) {
+        pollReflector();
+        demoTimeout = setTimeout(() => {
+          demoMode = false;
+          els.demoBtn.classList.remove('active');
+          els.demoBtn.textContent = 'Tryb testowy';
+          pollReflector();
+        }, 8000);
+      } else {
+        pollReflector();
+      }
+    });
+
+    renderGrid([]);
+    pollReflector();
+    setInterval(pollReflector, CONFIG.pollIntervalMs);
+    setInterval(updateTimers, 1000);
+  </script>
+</body>
+</html>
