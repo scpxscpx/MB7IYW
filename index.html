@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <title>MB7IYW | Centrum operatora VHF v14.0</title>
+  <title>MB7IYW | Centrum operatora VHF v15.0</title>
   <style>
     :root {
       --bg: #050a07;
@@ -40,7 +40,12 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { background: var(--bg); }
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      scroll-padding-top: 52px;
+      overflow-x: clip;
+    }
 
     body {
       background-color: var(--bg);
@@ -51,6 +56,7 @@
       font-family: var(--sans);
       line-height: 1.45;
       min-height: 100vh;
+      overflow-x: clip;
       padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
 
@@ -61,6 +67,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      overflow-x: clip;
     }
 
     header, .panel, footer {
@@ -68,6 +75,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 13px 16px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     header {
@@ -153,6 +162,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      max-width: 100%;
     }
 
     button, select, a.btn-link { cursor: pointer; }
@@ -191,6 +201,46 @@
     .seg-switch button + button { border-left: 1px solid var(--border); }
     .seg-switch button.seg-active { background: var(--matrix-dim); color: var(--matrix-bright); }
 
+    .mobile-nav {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(5, 10, 7, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px;
+      gap: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mobile-nav::-webkit-scrollbar { display: none; }
+
+    .mobile-nav a {
+      flex: 1 0 auto;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+
+    .mobile-nav a:active, .mobile-nav a:hover {
+      border-color: var(--matrix);
+      background: var(--matrix-dim);
+      color: var(--matrix-bright);
+    }
+
     .grid-top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: stretch; }
     .grid-rf-viz { display: grid; grid-template-columns: 1.85fr 1fr; gap: 12px; align-items: stretch; }
     .grid-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
@@ -201,6 +251,7 @@
     .panel {
       display: flex;
       flex-direction: column;
+      scroll-margin-top: 52px;
     }
 
     .panel-head {
@@ -239,10 +290,11 @@
 
     input[type="text"] {
       flex: 1 1 200px;
+      min-width: 0;
       text-transform: uppercase;
     }
 
-    input[type="number"] { width: 56px; text-align: center; }
+    input[type="number"] { width: 58px; text-align: center; }
     input:focus, select:focus { border-color: var(--matrix); }
 
     .chips {
@@ -273,6 +325,7 @@
       gap: 5px;
       flex: 1;
       min-height: 155px;
+      min-width: 0;
     }
 
     .result-row {
@@ -300,7 +353,7 @@
 
     .res-links a {
       font-size: 0.68rem;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 4px;
       border: 1px solid var(--border-strong);
       background: var(--bg);
@@ -340,10 +393,11 @@
       border-radius: 6px;
       padding: 7px 10px;
       font-family: var(--mono);
+      min-width: 0;
     }
 
     .iss-cell-k { font-size: 0.63rem; color: var(--muted); text-transform: uppercase; }
-    .iss-cell-v { font-size: 0.84rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .iss-cell-v { font-size: 0.84rem; font-weight: 700; color: var(--text); margin-top: 2px; word-break: break-word; }
     .iss-cell-s { font-size: 0.67rem; color: var(--text-soft); margin-top: 1px; }
 
     .iss-freqs {
@@ -373,16 +427,27 @@
       font-family: var(--mono);
       font-size: 0.71rem;
       color: var(--muted);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .rf-controls-bar label {
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .rf-controls-bar select {
+      min-width: 0;
+      max-width: 100%;
+      text-overflow: ellipsis;
     }
 
     .canvas-wrap {
       width: 100%;
+      min-width: 0;
       background: #040906;
       border: 1px solid var(--border-strong);
       border-radius: 7px;
@@ -396,7 +461,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       padding: 6px 10px;
       background: var(--surface-alt);
       border-bottom: 1px solid var(--border);
@@ -428,11 +493,12 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 7px 9px;
+      min-width: 0;
     }
 
     .rf-metric-k { font-size: 0.63rem; color: var(--muted); text-transform: uppercase; }
-    .rf-metric-v { font-size: 0.84rem; font-weight: 700; color: var(--matrix-bright); margin-top: 2px; }
-    .rf-metric-s { font-size: 0.67rem; color: var(--text-soft); margin-top: 1px; }
+    .rf-metric-v { font-size: 0.84rem; font-weight: 700; color: var(--matrix-bright); margin-top: 2px; word-break: break-word; }
+    .rf-metric-s { font-size: 0.67rem; color: var(--text-soft); margin-top: 1px; word-break: break-word; }
 
     .smeter-bar {
       margin-top: 8px;
@@ -477,6 +543,7 @@
     .smeter-ticks {
       display: flex;
       justify-content: space-between;
+      gap: 4px;
       font-size: 0.65rem;
       color: var(--muted);
     }
@@ -572,6 +639,7 @@
       border-radius: 7px;
       padding: 9px 11px;
       font-family: var(--mono);
+      min-width: 0;
     }
 
     .stat-label { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
@@ -600,6 +668,11 @@
     .band-name { color: var(--muted); font-size: 0.66rem; }
     .band-cond { font-weight: 700; }
 
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -609,7 +682,7 @@
 
     th, td {
       text-align: left;
-      padding: 7px 7px;
+      padding: 7px 6px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
@@ -652,7 +725,7 @@
     .legend-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px 10px;
       font-family: var(--mono);
       font-size: 0.69rem;
       color: var(--muted);
@@ -679,27 +752,154 @@
       color: var(--muted);
     }
 
+    /* ===== TV / SHACK DISPLAY MODE (1080p / 4K, 2-3 m viewing distance) ===== */
+    body.tv-mode {
+      padding: 16px 20px;
+    }
+
+    body.tv-mode .container { gap: 14px; }
+    body.tv-mode header, body.tv-mode .panel {
+      border-width: 1.5px;
+      border-color: var(--border-strong);
+      padding: 16px 20px;
+    }
+
+    body.tv-mode .title-row h1 { font-size: 2.05rem; }
+    body.tv-mode .clock { font-size: 1.25rem; padding: 8px 14px; letter-spacing: 0.05em; }
+    body.tv-mode .specs { font-size: 0.98rem; gap: 6px 20px; }
+    body.tv-mode .badge { font-size: 0.86rem; padding: 5px 10px; }
+    body.tv-mode .panel h2 { font-size: 1.16rem; }
+    body.tv-mode button, body.tv-mode select, body.tv-mode input, body.tv-mode a.btn-link {
+      font-size: 0.92rem;
+      padding: 7px 12px;
+    }
+    body.tv-mode .mini-btn { font-size: 0.82rem; padding: 4px 8px; }
+    body.tv-mode .result-box { font-size: 0.96rem; gap: 7px; }
+    body.tv-mode .iss-over-k { font-size: 0.84rem; }
+    body.tv-mode .iss-over-v { font-size: 1.24rem; }
+    body.tv-mode .iss-cell-k, body.tv-mode .rf-metric-k, body.tv-mode .stat-label { font-size: 0.78rem; }
+    body.tv-mode .iss-cell-v, body.tv-mode .rf-metric-v { font-size: 1.16rem; }
+    body.tv-mode .stat-val { font-size: 1.24rem; }
+    body.tv-mode .iss-cell-s, body.tv-mode .rf-metric-s, body.tv-mode .stat-sub { font-size: 0.86rem; }
+    body.tv-mode .iss-freqs { font-size: 0.9rem; }
+    body.tv-mode .smeter-top { font-size: 0.98rem; }
+    body.tv-mode .smeter-track { height: 15px; }
+    body.tv-mode .smeter-ticks { font-size: 0.8rem; }
+    body.tv-mode .band-grid { font-size: 0.92rem; }
+    body.tv-mode .band-name { font-size: 0.8rem; }
+    body.tv-mode table { font-size: 0.94rem; }
+    body.tv-mode th { font-size: 0.82rem; }
+    body.tv-mode .legend-row, body.tv-mode .timeline-bar, body.tv-mode .canvas-subhead { font-size: 0.86rem; }
+    body.tv-mode #qsoMap { height: 540px; }
+    body.tv-mode .windy-frame { min-height: 635px; }
+    body.tv-mode .chips, body.tv-mode .res-links, body.tv-mode #fresnelSubLbl { display: none; }
+    body.tv-mode .mobile-nav { display: none !important; }
+
+    /* ===== LARGE DESKTOP / 4K AUTO ENHANCEMENT ===== */
+    @media (min-width: 1800px) {
+      .title-row h1 { font-size: 1.72rem; }
+      .panel h2 { font-size: 1rem; }
+      .rf-metric-v, .iss-cell-v { font-size: 0.96rem; }
+      #qsoMap { height: 520px; }
+      .windy-frame { min-height: 615px; }
+    }
+
+    /* ===== TABLET / MEDIUM ===== */
     @media (max-width: 1120px) {
       .grid-top, .grid-rf-viz, .grid-maps, .grid-equal { grid-template-columns: 1fr; }
       .rf-metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      #qsoMap { height: 390px; }
-      .windy-frame { min-height: 430px; }
+      #qsoMap { height: 380px; }
+      .windy-frame { min-height: 410px; }
     }
 
-    @media (max-width: 600px) {
-      .rf-metrics-grid, .grid-3, .grid-2, .band-grid, .iss-freqs { grid-template-columns: 1fr; }
+    /* ===== MOBILE (iPhone / Android) ===== */
+    @media (max-width: 760px) {
+      body {
+        padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      }
+
+      .container { gap: 10px; }
+      header, .panel, footer { padding: 11px 11px; border-radius: 9px; }
+      .mobile-nav { display: flex; }
+
+      .title-row h1 { font-size: 1.32rem; }
+      .header-right { width: 100%; justify-content: space-between; }
+      .specs { font-size: 0.72rem; gap: 4px 10px; }
+
+      input[type="text"], input[type="number"], select {
+        font-size: 16px;
+        min-height: 38px;
+      }
+
+      button, a.btn-link {
+        min-height: 36px;
+        padding: 6px 9px;
+      }
+
+      .mini-btn { min-height: 30px; padding: 3px 7px; font-size: 0.7rem; }
+
+      .search-form input[type="text"] { flex: 1 1 100%; width: 100%; }
+      .search-form button { flex: 1 1 auto; }
+
+      .result-row {
+        flex-direction: column;
+        gap: 2px;
+        padding-bottom: 6px;
+      }
+      .res-val { text-align: left; }
+
+      .rf-controls-bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 9px;
+      }
+
+      .rf-controls-bar label {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 3px;
+        width: 100%;
+      }
+
+      .rf-controls-bar label.ctrl-wide {
+        grid-column: 1 / -1;
+      }
+
+      .rf-controls-bar select,
+      .rf-controls-bar input[type="number"] {
+        width: 100%;
+      }
+
+      .rf-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .grid-3 .stat-card:last-child { grid-column: 1 / -1; }
+      .band-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .iss-freqs { grid-template-columns: 1fr; }
+
+      .tick-long { display: none; }
+      .smeter-ticks { font-size: 0.68rem; }
+
+      #qsoMap { height: 320px; }
+      .windy-frame { min-height: 350px; }
+
+      .dtmf-controls input[type="text"] { flex: 1 1 100%; width: 100%; }
+      .dtmf-controls button { flex: 1 1 auto; }
+      .th-dtmf-col, .td-dtmf-col { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
+    <header id="secTop">
       <div>
         <div class="title-row">
           <h1>MB7IYW</h1>
           <span id="modeBadge" class="badge ok">VHF SIMPLEX</span>
           <span id="solarBadge" class="badge">SFI -- · Kp --</span>
-          <span class="badge">v1.4</span>
+          <span class="badge">v15.0.0</span>
         </div>
         <div class="specs">
           <span>145.33750 MHz</span>
@@ -713,6 +913,8 @@
         <a class="btn-link" href="https://s1.d4a.uk" target="_blank" rel="noopener noreferrer">FM-261</a>
         <a id="lnkGwRef" class="btn-link" href="https://s1.d4a.uk/gateway.html" target="_blank" rel="noopener noreferrer">Mapa FM-261</a>
         <a class="btn-link" href="https://group312chicago.org/mobile.html" target="_blank" rel="noopener noreferrer">Group 312</a>
+        <button id="tvModeBtn" type="button">Tryb TV</button>
+        <button id="fsBtn" type="button">Pełny ekran</button>
         <div id="clockLocal" class="clock">--:--:-- UTC</div>
         <div class="seg-switch" role="group" aria-label="Language">
           <button id="langPlBtn" type="button">PL</button>
@@ -721,10 +923,19 @@
       </div>
     </header>
 
+    <nav class="mobile-nav" aria-label="Quick navigation">
+      <a href="#secLookup" id="navLookup">Szukaj</a>
+      <a href="#secIss" id="navIss">ISS</a>
+      <a href="#secRf" id="navRf">RF / 360°</a>
+      <a href="#secMaps" id="navMaps">Mapy</a>
+      <a href="#secDtmf" id="navDtmf">DTMF</a>
+      <a href="#secSpace" id="navSpace">NOAA</a>
+    </nav>
+
     <div class="grid-top">
-      <section class="panel">
+      <section class="panel" id="secLookup">
         <div class="panel-head">
-          <h2 id="lookupTitle">Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy, miasto, lokator)</h2>
+          <h2 id="lookupTitle">Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy UK, miasto, lokator)</h2>
         </div>
         <form id="lookupForm" class="search-form">
           <input id="lookupInput" type="text" maxlength="40" placeholder="" autocomplete="off">
@@ -735,7 +946,7 @@
         <div id="lookupResult" class="result-box"></div>
       </section>
 
-      <section class="panel iss-panel">
+      <section class="panel iss-panel" id="secIss">
         <div class="panel-head">
           <h2 id="issPanelTitle">Stacja Kosmiczna ISS (ARISS na żywo)</h2>
           <div class="toolbar">
@@ -775,7 +986,7 @@
       </section>
     </div>
 
-    <section class="panel">
+    <section class="panel" id="secRf">
       <div class="panel-head">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <h2 id="rfTitle">Profil terenu RF (Hata + Deygout P.526), strefa Fresnela i skalowalny radar 360°</h2>
@@ -803,7 +1014,7 @@
             <option value="55">55 W</option>
           </select>
         </label>
-        <label><span id="lblAnt">Antena:</span>
+        <label class="ctrl-wide"><span id="lblAnt">Antena:</span>
           <select id="rfAntSelect">
             <option value="v2000" selected>Diamond V2000 (6.2 / 8.4 dBi)</option>
             <option value="x50">Sharman / Diamond X50 (4.5 / 7.2 dBi)</option>
@@ -827,14 +1038,14 @@
         <label><span id="lblCoaxLen">Dł. (m):</span>
           <input id="rfCoaxLen" type="number" min="0" max="200" step="1" value="15">
         </label>
-        <label><span id="lblEnv">Teren:</span>
+        <label class="ctrl-wide"><span id="lblEnv">Teren:</span>
           <select id="rfEnvSelect">
             <option value="rural" id="optEnvRural">Wiejski / Otwarty</option>
             <option value="suburban" id="optEnvSub" selected>Podmiejski (Yorkshire)</option>
             <option value="urban" id="optEnvUrb">Miejski</option>
           </select>
         </label>
-        <label><span id="lblRxMode">Próg RX:</span>
+        <label class="ctrl-wide"><span id="lblRxMode">Próg RX:</span>
           <select id="rfRxThresh">
             <option value="-114" id="optRxBase" selected>Baza / Bramka (-114 dBm)</option>
             <option value="-108" id="optRxMob">Mobil (-108 dBm)</option>
@@ -851,7 +1062,7 @@
             <span id="fresnelSubLbl">Przekrój terenu i 1. strefa Fresnela (najedź myszą, aby wskazać punkt na mapie)</span>
             <span id="fresnelHoverHud" style="color:var(--amber);">--</span>
           </div>
-          <canvas id="rfCanvas" style="height: 295px;"></canvas>
+          <canvas id="rfCanvas"></canvas>
         </div>
 
         <div class="canvas-wrap">
@@ -865,7 +1076,7 @@
             </div>
             <span id="polarStatBadge" style="color:var(--cyan);">--</span>
           </div>
-          <canvas id="polarCanvas" style="height: 295px;"></canvas>
+          <canvas id="polarCanvas"></canvas>
         </div>
       </div>
 
@@ -909,18 +1120,18 @@
         </div>
         <div class="smeter-track"><div id="smeterFill" class="smeter-fill"></div></div>
         <div class="smeter-ticks">
-          <span>S1 (-141 dBm)</span>
-          <span>S3 (-129)</span>
-          <span>S5 (-117)</span>
-          <span>S7 (-105)</span>
-          <span>S9 (-93 dBm)</span>
-          <span>S9+20</span>
-          <span>S9+40</span>
+          <span>S1<span class="tick-long"> (-141 dBm)</span></span>
+          <span>S3<span class="tick-long"> (-129)</span></span>
+          <span>S5<span class="tick-long"> (-117)</span></span>
+          <span>S7<span class="tick-long"> (-105)</span></span>
+          <span>S9<span class="tick-long"> (-93 dBm)</span></span>
+          <span>+20<span class="tick-long"> dB</span></span>
+          <span>+40<span class="tick-long"> dB</span></span>
         </div>
       </div>
     </section>
 
-    <div class="grid-maps">
+    <div class="grid-maps" id="secMaps">
       <section class="panel">
         <div class="panel-head">
           <h2 id="mapRfTitle">Mapa RF, zasięg 360° i radar opadów RainViewer (IO93)</h2>
@@ -984,7 +1195,7 @@
     </div>
 
     <div class="grid-equal">
-      <section class="panel">
+      <section class="panel" id="secDtmf">
         <div class="panel-head">
           <h2 id="dtmfTitle">Konsola i generator tonów DTMF (ITU-T Q.23)</h2>
           <div class="toolbar">
@@ -1001,17 +1212,19 @@
           <span id="dtmfActiveChar" class="badge">--</span>
         </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>TG</th>
-              <th id="thName">Nazwa grupy</th>
-              <th>DTMF</th>
-              <th id="thAction">Akcja</th>
-            </tr>
-          </thead>
-          <tbody id="tgTableBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>TG</th>
+                <th id="thName">Nazwa grupy</th>
+                <th class="th-dtmf-col">DTMF</th>
+                <th id="thAction">Akcja</th>
+              </tr>
+            </thead>
+            <tbody id="tgTableBody"></tbody>
+          </table>
+        </div>
 
         <form id="dynTgForm" class="dtmf-controls">
           <input id="dynTgInput" type="text" maxlength="10" placeholder="" autocomplete="off">
@@ -1021,7 +1234,7 @@
         </form>
       </section>
 
-      <section class="panel">
+      <section class="panel" id="secSpace">
         <div class="panel-head">
           <h2 id="propTitle">Pogoda kosmiczna i warunki pasm (NOAA SWPC)</h2>
           <span id="auroraBadge" class="badge">--</span>
@@ -1047,7 +1260,7 @@
 
         <div class="hint-small" style="margin-top:0; margin-bottom:6px;" id="kpChartLabel">Indeks Kp (ostatnie 24h, czerwona linia = próg zorzy dla Yorkshire: Kp 5)</div>
         <div class="canvas-wrap">
-          <canvas id="kpCanvas" style="height: 145px;"></canvas>
+          <canvas id="kpCanvas"></canvas>
         </div>
 
         <div id="bandMatrix" class="band-grid"></div>
@@ -1135,7 +1348,6 @@
       '*': [941, 1209], '0': [941, 1336], '#': [941, 1477], 'D': [941, 1633]
     };
 
-    // [prefix, lat, lon, descPl, descEn, cqZone, ituZone]
     const ITU_PREFIXES = [
       ['SP1', 53.43, 14.55, 'Polska (SP1 Zachodniopomorskie)', 'Poland (SP1 West Pomerania)', 15, 28],
       ['SQ1', 53.43, 14.55, 'Polska (SQ1 Zachodniopomorskie)', 'Poland (SQ1 West Pomerania)', 15, 28],
@@ -1197,20 +1409,23 @@
 
     const I18N = {
       pl: {
-        title: 'MB7IYW | Centrum operatora VHF v14.0',
+        title: 'MB7IYW | Centrum operatora VHF v15.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'SIEĆ: FM261',
         lnkGwRef: 'Mapa FM-261',
-        lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy, miasto, lokator)',
+        tvBtn: 'Tryb TV', tvBtnOn: 'Tryb TV: WŁ',
+        fsBtn: 'Pełny ekran', fsBtnExit: 'Zamknij pełny',
+        navLookup: 'Szukaj', navIss: 'ISS', navRf: 'RF / 360°', navMaps: 'Mapy', navDtmf: 'DTMF', navSpace: 'NOAA',
+        lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy UK, miasto, lokator)',
         placeholder: 'np. MB7IMM, S72 7AA, DN1 1AA, G0MMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Trasa + Fresnel', btnReset: 'Reset',
         chips: [
           ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF'], ['G0MMM', 'G0MMM'],
           ['EMLEY MOOR', 'Emley Moor'], ['S72', 'Kod S72'], ['DN1 1AA', 'DN1 1AA'], ['SP6KCN', 'SP6'], ['W9DX', 'Chicago (W9)']
         ],
-        hint: 'Wpisz znak (także z miastem lub kodem po spacji), kod pocztowy (np. S72 7AA, 59-620), lokator (IO93kn) lub miasto albo kliknij mapę. System łączy dane z wielu baz (Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud, DEM).',
+        hint: 'Wpisz znak (także z miastem lub kodem po spacji), kod pocztowy UK (np. S72 7AA, DN1), lokator (IO93kn) lub miasto albo kliknij mapę. System łączy dane z wielu baz (Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud, DEM).',
         searching: 'Łączenie danych z baz (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
-        notFound: 'Nie rozpoznano celu. Wpisz kod pocztowy (np. S72 7AA lub 59-620), znak z miastem (np. M7ABC LEEDS) lub lokator (np. JO81).',
+        notFound: 'Nie rozpoznano celu. Wpisz kod pocztowy UK (np. S72 7AA), znak z miastem (np. M7ABC LEEDS) lub lokator (np. JO81).',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
         issCenter: 'Pokaż na mapie',
         issOverLbl: 'Aktualnie nad:',
@@ -1284,20 +1499,23 @@
         footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
       },
       en: {
-        title: 'MB7IYW | VHF Operator Hub v14.0',
+        title: 'MB7IYW | VHF Operator Hub v15.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'NET: FM261',
         lnkGwRef: 'FM-261 Map',
-        lookupTitle: 'Route & RF Link Finder (callsign, postcode, town, grid)',
+        tvBtn: 'TV Mode', tvBtnOn: 'TV Mode: ON',
+        fsBtn: 'Fullscreen', fsBtnExit: 'Exit Full',
+        navLookup: 'Finder', navIss: 'ISS', navRf: 'RF / 360°', navMaps: 'Maps', navDtmf: 'DTMF', navSpace: 'NOAA',
+        lookupTitle: 'Route & RF Link Finder (callsign, UK postcode, town, grid)',
         placeholder: 'e.g. MB7IMM, S72 7AA, DN1 1AA, G0MMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Route + Fresnel', btnReset: 'Reset',
         chips: [
           ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF'], ['G0MMM', 'G0MMM'],
           ['EMLEY MOOR', 'Emley Moor'], ['S72', 'Postcode S72'], ['DN1 1AA', 'DN1 1AA'], ['SP6KCN', 'SP6'], ['W9DX', 'Chicago (W9)']
         ],
-        hint: 'Enter a callsign (or callsign + town/postcode), postcode (e.g. S72 7AA, DN1), Maidenhead grid or town, or click the map. Multi-source fusion combines Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud & DEM.',
+        hint: 'Enter a callsign (or callsign + town/postcode), UK postcode (e.g. S72 7AA, DN1), Maidenhead grid or town, or click the map. Multi-source fusion combines Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud & DEM.',
         searching: 'Querying multi-source databases (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
-        notFound: 'Target not recognized. Try a postcode (e.g. S72 7AA), callsign + town (e.g. M7ABC LEEDS) or grid square (e.g. JO81).',
+        notFound: 'Target not recognized. Try a UK postcode (e.g. S72 7AA), callsign + town (e.g. M7ABC LEEDS) or grid square (e.g. JO81).',
         issPanelTitle: 'International Space Station (ARISS Live)',
         issCenter: 'Center map',
         issOverLbl: 'Currently over:',
@@ -1372,7 +1590,10 @@
       }
     };
 
+    const urlParams = new URLSearchParams(window.location.search);
     let lang = (localStorage.getItem('mb7iyw_lang_v1') === 'en') ? 'en' : 'pl';
+    let tvMode = urlParams.get('tv') === '1' || localStorage.getItem('mb7iyw_tv_v1') === '1';
+
     let map = null;
     let coverageLayer = null;
     let ringsLayer = null;
@@ -1422,6 +1643,46 @@
     function degToCompass(deg) {
       const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
       return dirs[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16];
+    }
+
+    function getCanvasHeight(kind) {
+      const w = window.innerWidth || 1200;
+      if (tvMode) {
+        if (kind === 'rf') return 355;
+        if (kind === 'polar') return 355;
+        return 190;
+      }
+      if (w <= 760) {
+        if (kind === 'rf') return 235;
+        if (kind === 'polar') return 260;
+        return 145;
+      }
+      if (kind === 'rf' || kind === 'polar') return 295;
+      return 145;
+    }
+
+    function applyTvMode(persist = true) {
+      document.body.classList.toggle('tv-mode', tvMode);
+      if (persist) localStorage.setItem('mb7iyw_tv_v1', tvMode ? '1' : '0');
+      const btn = document.getElementById('tvModeBtn');
+      if (btn) {
+        btn.textContent = tvMode ? t().tvBtnOn : t().tvBtn;
+        btn.classList.toggle('active', tvMode);
+      }
+      setTimeout(() => {
+        drawRfProfile(lastRfState, rfHoverIdx);
+        drawPolarAndCoverage(false);
+        if (lastKpSeries.length) drawKpChart(lastKpSeries);
+        if (map) map.invalidateSize();
+      }, 60);
+    }
+
+    function updateFsBtn() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const btn = document.getElementById('fsBtn');
+      if (!btn) return;
+      btn.textContent = fsEl ? t().fsBtnExit : t().fsBtn;
+      btn.classList.toggle('cyan-active', Boolean(fsEl));
     }
 
     async function fetchJson(url, timeoutMs = 4500) {
@@ -1550,8 +1811,9 @@
 
     function setupCanvas(canvas, cssHeight) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.style.height = cssHeight + 'px';
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(260, Math.floor(rect.width || 600));
+      const w = Math.max(240, Math.floor(rect.width || 600));
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(cssHeight * dpr);
       const ctx = canvas.getContext('2d');
@@ -1755,14 +2017,18 @@
     }
 
     function drawRfProfile(state, hoverIndex = -1) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 295);
+      const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), getCanvasHeight('rf'));
       ctx.fillStyle = '#040906';
       ctx.fillRect(0, 0, w, h);
 
       const dict = t();
+      const narrow = w < 480;
+      const axisFont = tvMode ? '13px ui-monospace, monospace' : (narrow ? '9.5px ui-monospace, monospace' : '10px ui-monospace, monospace');
+      const labelFont = tvMode ? 'bold 13px ui-monospace, monospace' : (narrow ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace');
+
       if (!state || !state.geo || !state.elevations || state.elevations.length < 2) {
         ctx.fillStyle = '#76a988';
-        ctx.font = '12px ui-monospace, monospace';
+        ctx.font = tvMode ? '15px ui-monospace, monospace' : '12px ui-monospace, monospace';
         ctx.textAlign = 'center';
         ctx.fillText(dict.rfEmpty, w / 2, h / 2);
         document.getElementById('rfVerdict').textContent = dict.verdictReady;
@@ -1815,7 +2081,10 @@
       maxY = Math.ceil(maxY + span * 0.16);
       const useKmAxis = (maxY - minY) > 4000;
 
-      const padL = 58, padR = 24, padT = 20, padB = 28;
+      const padL = narrow ? 44 : (tvMode ? 72 : 58);
+      const padR = narrow ? 14 : 24;
+      const padT = tvMode ? 26 : 20;
+      const padB = tvMode ? 34 : 26;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const xOf = i => padL + (i / (n - 1)) * plotW;
       const yOf = val => padT + (1 - (val - minY) / Math.max(1, maxY - minY)) * plotH;
@@ -1824,25 +2093,28 @@
 
       ctx.strokeStyle = 'rgba(26, 61, 39, 0.72)';
       ctx.lineWidth = 1;
-      ctx.font = '10px ui-monospace, monospace';
+      ctx.font = axisFont;
       ctx.fillStyle = '#76a988';
       ctx.textAlign = 'right';
 
-      for (let g = 0; g <= 5; g++) {
-        const yVal = minY + (g / 5) * (maxY - minY);
+      const ySteps = narrow ? 4 : 5;
+      for (let g = 0; g <= ySteps; g++) {
+        const yVal = minY + (g / ySteps) * (maxY - minY);
         const y = yOf(yVal);
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-        ctx.fillText(useKmAxis ? ((yVal / 1000).toFixed(1) + ' km') : (Math.round(yVal) + ' m'), padL - 7, y + 3);
+        ctx.fillText(useKmAxis ? ((yVal / 1000).toFixed(1) + 'k') : (Math.round(yVal) + 'm'), padL - 6, y + 3);
       }
 
+      const xSteps = narrow ? 4 : 6;
       ctx.textAlign = 'center';
-      for (let g = 0; g <= 6; g++) {
-        const kmMark = (km * g) / 6;
-        const gx = padL + (g / 6) * plotW;
+      for (let g = 0; g <= xSteps; g++) {
+        const kmMark = (km * g) / xSteps;
+        const gx = padL + (g / xSteps) * plotW;
         ctx.strokeStyle = 'rgba(26, 61, 39, 0.36)';
         ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, h - padB); ctx.stroke();
         ctx.fillStyle = '#76a988';
-        ctx.fillText(kmMark.toFixed(kmMark < 10 ? 1 : 0) + ' km', gx, h - 8);
+        const txt = kmMark.toFixed(kmMark < 10 ? 1 : 0) + (g === xSteps || !narrow ? ' km' : '');
+        ctx.fillText(txt, g === 0 ? gx + 8 : (g === xSteps ? gx - 10 : gx), h - 8);
       }
 
       ctx.beginPath();
@@ -1882,7 +2154,7 @@
         if (i === 0) ctx.moveTo(xOf(i), yOf(effTerrain[i])); else ctx.lineTo(xOf(i), yOf(effTerrain[i]));
       }
       ctx.strokeStyle = '#00e676';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = tvMode ? 2.6 : 2;
       ctx.stroke();
 
       const drawMast = (idx, gElev, mastH, label, align) => {
@@ -1892,19 +2164,21 @@
         ctx.beginPath(); ctx.moveTo(mx, gy); ctx.lineTo(mx, Math.min(gy - 8, ty)); ctx.stroke();
         ctx.fillStyle = '#5effa8';
         ctx.beginPath(); ctx.arc(mx, Math.min(gy - 8, ty), 3.6, 0, Math.PI * 2); ctx.fill();
-        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.font = labelFont;
         ctx.fillStyle = '#e2fae9';
         ctx.textAlign = align;
-        ctx.fillText(label, align === 'left' ? mx + 6 : mx - 6, Math.max(padT + 10, Math.min(gy - 12, ty - 6)));
+        ctx.fillText(label, align === 'left' ? mx + 5 : mx - 5, Math.max(padT + 11, Math.min(gy - 12, ty - 6)));
       };
-      drawMast(0, effTerrain[0], cfg.txH, 'MB7IYW (' + Math.round(elev[0]) + 'm+' + cfg.txH + 'm)', 'left');
-      drawMast(n - 1, effTerrain[n - 1], cfg.rxH, state.label + ' (' + Math.round(elev[n - 1]) + 'm+' + cfg.rxH + 'm)', 'right');
+      const txLbl = narrow ? ('IO93 (' + Math.round(elev[0]) + '+' + cfg.txH + 'm)') : ('MB7IYW (' + Math.round(elev[0]) + 'm+' + cfg.txH + 'm)');
+      const rxLbl = narrow ? (state.label.slice(0, 10) + ' (' + Math.round(elev[n - 1]) + '+' + cfg.rxH + 'm)') : (state.label + ' (' + Math.round(elev[n - 1]) + 'm+' + cfg.rxH + 'm)');
+      drawMast(0, effTerrain[0], cfg.txH, txLbl, 'left');
+      drawMast(n - 1, effTerrain[n - 1], cfg.rxH, rxLbl, 'right');
 
       ctx.beginPath();
       ctx.moveTo(xOf(0), yOf(h0));
       ctx.lineTo(xOf(n - 1), yOf(h1));
       ctx.strokeStyle = km > 200 ? '#c084fc' : (marginDb < 0 ? '#ff3b4e' : (marginDb < 10 ? '#f5b041' : '#5effa8'));
-      ctx.lineWidth = 2;
+      ctx.lineWidth = tvMode ? 2.5 : 2;
       ctx.setLineDash([7, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -1925,17 +2199,18 @@
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
 
         const tag = (deygout.minClr >= 0 ? '+' : '') + Math.round(deygout.minClr) + 'm @ ' + wKm + 'km';
-        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.font = labelFont;
         const tw = ctx.measureText(tag).width + 10;
+        const boxH = tvMode ? 21 : 17;
         const txBox = Math.min(w - padR - tw - 4, Math.max(padL + 4, wx - tw / 2));
-        const tyBox = Math.max(padT + 4, Math.min(wyTerr, wyLos) - 22);
+        const tyBox = Math.max(padT + 4, Math.min(wyTerr, wyLos) - boxH - 5);
         ctx.fillStyle = 'rgba(5, 10, 7, 0.9)';
-        ctx.fillRect(txBox, tyBox, tw, 17);
+        ctx.fillRect(txBox, tyBox, tw, boxH);
         ctx.strokeStyle = dotColor;
-        ctx.strokeRect(txBox, tyBox, tw, 17);
+        ctx.strokeRect(txBox, tyBox, tw, boxH);
         ctx.fillStyle = '#e2fae9';
         ctx.textAlign = 'left';
-        ctx.fillText(tag, txBox + 5, tyBox + 12);
+        ctx.fillText(tag, txBox + 5, tyBox + (tvMode ? 15 : 12));
       }
 
       if (hoverIndex >= 0 && hoverIndex < n) {
@@ -2012,7 +2287,7 @@
         renderLookupState();
       }
       drawRfProfile(lastRfState);
-      if (polarRawDem) drawPolarAndCoverage();
+      if (polarRawDem) drawPolarAndCoverage(false);
     }
 
     async function initPolarDemScan() {
@@ -2050,7 +2325,7 @@
       }
 
       polarRawDem = { homeElev, stepKm, maxSteps, radials };
-      drawPolarAndCoverage();
+      drawPolarAndCoverage(true);
     }
 
     function computePolarCoverage() {
@@ -2114,12 +2389,12 @@
     }
 
     function drawPolarAndCoverage(recompute = true) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('polarCanvas'), 295);
+      const { ctx, w, h } = setupCanvas(document.getElementById('polarCanvas'), getCanvasHeight('polar'));
       ctx.fillStyle = '#040906';
       ctx.fillRect(0, 0, w, h);
 
       const cx = w / 2, cy = h / 2 + 2;
-      const maxR = Math.min(w, h) * 0.41;
+      const maxR = Math.min(w, h) * 0.40;
 
       if (recompute || !lastPolarComputed) lastPolarComputed = computePolarCoverage();
       const scaleKm = lastPolarComputed ? pickRadarDisplayScaleKm(lastPolarComputed.maxKm) : 54;
@@ -2140,21 +2415,22 @@
         ctx.stroke();
       }
 
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = tvMode ? 'bold 14px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
       ctx.fillStyle = '#76a988';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('N', cx, cy - maxR - 12);
-      ctx.fillText('S', cx, cy + maxR + 12);
-      ctx.fillText('E', cx + maxR + 12, cy);
-      ctx.fillText('W', cx - maxR - 12, cy);
+      const padLbl = tvMode ? 15 : 12;
+      ctx.fillText('N', cx, cy - maxR - padLbl);
+      ctx.fillText('S', cx, cy + maxR + padLbl);
+      ctx.fillText('E', cx + maxR + padLbl, cy);
+      ctx.fillText('W', cx - maxR - padLbl, cy);
 
-      ctx.font = '9px ui-monospace, monospace';
+      ctx.font = tvMode ? '12px ui-monospace, monospace' : '9px ui-monospace, monospace';
       ctx.fillStyle = '#5f9473';
       ctx.textAlign = 'left';
       ctx.fillText(Math.round(scaleKm / 3) + '', cx + 5, cy - maxR * 0.3333 - 4);
       ctx.fillText(Math.round((scaleKm * 2) / 3) + '', cx + 5, cy - maxR * 0.6666 - 4);
-      ctx.fillText(scaleKm + 'km', cx + 5, cy - maxR + 8);
+      ctx.fillText(scaleKm + 'km', cx + 5, cy - maxR + 9);
 
       if (!lastPolarComputed) return;
 
@@ -2168,7 +2444,6 @@
           dict.polarAvg + lastPolarComputed.avgKm + ' km' + dict.polarMax + lastPolarComputed.maxKm + ' km';
       }
 
-      // Edge (squelch) polygon
       ctx.beginPath();
       lastPolarComputed.points.forEach((p, idx) => {
         const rad = (p.brg - 90) * Math.PI / 180;
@@ -2180,10 +2455,9 @@
       ctx.fillStyle = 'rgba(45, 212, 191, 0.17)';
       ctx.fill();
       ctx.strokeStyle = '#2dd4bf';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = tvMode ? 2 : 1.5;
       ctx.stroke();
 
-      // Solid (+10 dB) polygon
       ctx.beginPath();
       lastPolarComputed.points.forEach((p, idx) => {
         const rad = (p.brg - 90) * Math.PI / 180;
@@ -2195,10 +2469,9 @@
       ctx.fillStyle = 'rgba(0, 230, 118, 0.30)';
       ctx.fill();
       ctx.strokeStyle = '#00e676';
-      ctx.lineWidth = 1.7;
+      ctx.lineWidth = tvMode ? 2.2 : 1.7;
       ctx.stroke();
 
-      // Active target bearing vector
       if (lastRfState && lastRfState.geo) {
         const brgRad = (lastRfState.geo.bearing - 90) * Math.PI / 180;
         const dFrac = Math.min(1, lastRfState.geo.kmExact / scaleKm);
@@ -2217,7 +2490,6 @@
         ctx.fill();
       }
 
-      // Hovered radial highlight
       if (polarHoverAzIdx >= 0 && lastPolarComputed.points[polarHoverAzIdx]) {
         const hp = lastPolarComputed.points[polarHoverAzIdx];
         const hRad = (hp.brg - 90) * Math.PI / 180;
@@ -2536,9 +2808,7 @@
         if (bdc.countryName) {
           const loc = [bdc.city || bdc.locality, bdc.principalSubdivision, bdc.countryName].filter(Boolean);
           const summary = Array.from(new Set(loc)).join(', ');
-          if (!stateObj.detailsPl || stateObj.detailsPl.includes(', ')) {
-            if (!stateObj.detailsPl) { stateObj.detailsPl = summary; stateObj.detailsEn = summary; }
-          }
+          if (!stateObj.detailsPl) { stateObj.detailsPl = summary; stateObj.detailsEn = summary; }
           if (!stateObj.sources.includes('srcBdc')) stateObj.sources.push('srcBdc');
           renderLookupState();
         }
@@ -2641,7 +2911,6 @@
       lastLookupState = { kind: 'searching' };
       renderLookupState();
 
-      // 1. Local Yorkshire Registry
       const localHit = LOCAL_STATIONS[upperFull] || (tokens.length === 1 ? LOCAL_STATIONS[baseCall] : null);
       if (localHit) {
         const geo = computeGeoLatLon(localHit.lat, localHit.lon, localHit.grid);
@@ -2655,7 +2924,6 @@
         return;
       }
 
-      // 2. Full UK Postcode (e.g. S72 7AA, DN1 1AA) or Outcode (S72, DN1, LS1)
       const isFullPc = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(upperFull);
       const isOutcodeOnly = tokens.length === 1 && /^[A-Z]{1,2}\d[A-Z\d]?$/.test(upperFull) && !/^[A-R]{2}\d{2}$/.test(upperFull);
       if (isFullPc || isOutcodeOnly) {
@@ -2679,7 +2947,6 @@
         }
       }
 
-      // 3. Maidenhead Locator (4/6/8 char)
       if (tokens.length === 1 && gridToLatLon(baseCall)) {
         const pt = gridToLatLon(baseCall);
         const geo = computeGeoLatLon(pt.lat, pt.lon, pt.grid);
@@ -2689,7 +2956,6 @@
         return;
       }
 
-      // 4. Callsign + Explicit Location (Grid, UK Postcode, or Town)
       const looksLikeCallsign = /^[A-Z0-9]{1,3}[0-9][A-Z0-9]{1,4}$/.test(baseCall) && /[A-Z]/.test(baseCall);
       const ituBase = matchItuPrefix(baseCall);
 
@@ -2729,11 +2995,10 @@
         }
       }
 
-      // 5. Multi-source Callsign Lookup (HamDB + Callook + RadioID + ITU)
       if (looksLikeCallsign && !extraLocation) {
         const isUs = /^[AKNW][A-Z0-9]{2,5}$/.test(baseCall);
         const [hamRes, calRes, ridRes] = await Promise.all([
-          fetchJson('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v14', 4500),
+          fetchJson('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v15', 4500),
           isUs ? fetchJson('https://callook.info/' + encodeURIComponent(baseCall) + '/json', 4000) : Promise.resolve(null),
           fetchJson('https://radioid.net/api/dmr/user/?callsign=' + encodeURIComponent(baseCall), 3000)
         ]);
@@ -2821,7 +3086,6 @@
         }
       }
 
-      // 6. General Place / Landmark Geocoding (OSM Nominatim)
       const place = await geocodeNominatim(fullQuery, '');
       if (place && Number.isFinite(place.lat)) {
         const geo = computeGeoLatLon(place.lat, place.lon);
@@ -2943,15 +3207,15 @@
     }
 
     function drawKpChart(series) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('kpCanvas'), 145);
+      const { ctx, w, h } = setupCanvas(document.getElementById('kpCanvas'), getCanvasHeight('kp'));
       ctx.fillStyle = '#040906';
       ctx.fillRect(0, 0, w, h);
 
-      const padL = 28, padR = 12, padT = 14, padB = 22;
+      const padL = tvMode ? 36 : 28, padR = 12, padT = tvMode ? 20 : 14, padB = tvMode ? 28 : 22;
       const plotW = w - padL - padR, plotH = h - padT - padB;
 
       ctx.strokeStyle = 'rgba(26, 61, 39, 0.72)';
-      ctx.font = '10px ui-monospace, monospace';
+      ctx.font = tvMode ? '13px ui-monospace, monospace' : '10px ui-monospace, monospace';
       ctx.fillStyle = '#76a988';
       ctx.textAlign = 'right';
 
@@ -2977,7 +3241,7 @@
         ctx.fillStyle = pt.kp >= 5 ? '#ff3b4e' : (pt.kp >= 3.5 ? '#f5b041' : '#00e676');
         ctx.fillRect(x, y, barW, barH);
         ctx.fillStyle = '#e2fae9'; ctx.textAlign = 'center';
-        ctx.fillText(pt.kp.toFixed(1), x + barW / 2, Math.max(10, y - 3));
+        ctx.fillText(pt.kp.toFixed(1), x + barW / 2, Math.max(tvMode ? 14 : 10, y - 4));
         ctx.fillStyle = '#76a988';
         ctx.fillText(pt.label, x + barW / 2, h - 6);
       });
@@ -3114,6 +3378,17 @@
       document.getElementById('specNet').textContent = dict.specNet;
       document.getElementById('lnkGwRef').textContent = dict.lnkGwRef;
 
+      document.getElementById('tvModeBtn').textContent = tvMode ? dict.tvBtnOn : dict.tvBtn;
+      document.getElementById('tvModeBtn').classList.toggle('active', tvMode);
+      updateFsBtn();
+
+      document.getElementById('navLookup').textContent = dict.navLookup;
+      document.getElementById('navIss').textContent = dict.navIss;
+      document.getElementById('navRf').textContent = dict.navRf;
+      document.getElementById('navMaps').textContent = dict.navMaps;
+      document.getElementById('navDtmf').textContent = dict.navDtmf;
+      document.getElementById('navSpace').textContent = dict.navSpace;
+
       document.getElementById('lookupTitle').textContent = dict.lookupTitle;
       document.getElementById('lookupInput').placeholder = dict.placeholder;
       document.getElementById('lookupBtn').textContent = dict.btnCheck;
@@ -3209,7 +3484,7 @@
         <tr>
           <td class="tg-code">${tg.id}</td>
           <td>${esc(tg.name)} <span style="color:var(--muted);font-size:0.69rem;">(${esc(lang === 'en' ? tg.roleEn : tg.rolePl)})</span></td>
-          <td class="dtmf-cmd">91${tg.id}#</td>
+          <td class="dtmf-cmd td-dtmf-col">91${tg.id}#</td>
           <td><button type="button" data-dtmf="91${tg.id}#">${esc(dict.playTone)}</button></td>
         </tr>
       `).join('');
@@ -3340,6 +3615,26 @@
       btn.addEventListener('click', () => setPolarScale(btn.getAttribute('data-rscale')));
     });
 
+    document.getElementById('tvModeBtn').addEventListener('click', () => {
+      tvMode = !tvMode;
+      applyTvMode(true);
+    });
+
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFsBtn);
+    document.addEventListener('webkitfullscreenchange', updateFsBtn);
+
     document.getElementById('langPlBtn').addEventListener('click', () => { lang = 'pl'; localStorage.setItem('mb7iyw_lang_v1', 'pl'); renderUi(); });
     document.getElementById('langEnBtn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('mb7iyw_lang_v1', 'en'); renderUi(); });
 
@@ -3409,6 +3704,7 @@
         issLayer.addTo(map);
       }
       map.setView([lastIssCache.latitude, lastIssCache.longitude], 4);
+      document.getElementById('secMaps').scrollIntoView({ behavior: 'smooth' });
     });
 
     document.getElementById('lookupForm').addEventListener('submit', e => { e.preventDefault(); runLookup(document.getElementById('lookupInput').value); });
@@ -3453,6 +3749,7 @@
 
     initMap();
     updateWindyIframe(false);
+    applyTvMode(false);
     renderUi();
     updateClock();
     loadRainViewer();
