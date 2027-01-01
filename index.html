@@ -329,7 +329,6 @@
       gap: 6px;
     }
 
-    /* Pasek operacyjny NOC: telemetria, propagacja, audio + oscyloskop */
     .noc-strip {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -413,7 +412,6 @@
       font-size: 0.71rem;
     }
 
-    /* Zwijane panele narzedziowe */
     .drawer-panel {
       display: none;
       background: var(--surface);
@@ -556,7 +554,6 @@
       color: var(--muted);
     }
 
-    /* Statystyki */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -720,14 +717,12 @@
       font-size: 0.72rem;
     }
 
-    /* Glowny uklad roboczy (w trybie TV przechodzi na 2 kolumny) */
     .workspace-main {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    /* Mapa radarowa QSO */
     .map-panel {
       display: none;
       background: var(--surface);
@@ -800,7 +795,6 @@
       line-height: 1.4;
     }
 
-    /* Mobilny pasek grup */
     .mobile-tg-bar {
       display: none;
       position: sticky;
@@ -1308,7 +1302,6 @@
       user-select: none;
     }
 
-    /* Tryb SHACK TV Wallboard */
     body.tv-mode {
       padding: 12px;
     }
@@ -1352,7 +1345,6 @@
       font-size: 1.25rem;
     }
 
-    /* Modal karty stacji */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -1628,7 +1620,7 @@
           <h1><button type="button" class="title-trigger" data-station-call="MB7IYW">MB7IYW</button></h1>
           <span id="gwBadge" class="badge">BRAMKA: SPRAWDZANIE</span>
           <span id="gwTgBadge" class="badge">TG: --</span>
-          <span id="verBadge" class="badge ver">v3.0.0</span>
+          <span id="verBadge" class="badge ver">v3.1.0</span>
         </div>
         <div class="station-specs">
           <span>145.33750 MHz</span>
@@ -1663,7 +1655,6 @@
       </div>
     </header>
 
-    <!-- Pasek NOC: Propagacja NOAA, Telemetria bramki, Audio + Oscyloskop -->
     <section class="noc-strip" aria-label="Telemetria i audio">
       <div class="noc-group">
         <span id="solarChip" class="noc-chip">SFI -- · Kp --</span>
@@ -1680,7 +1671,6 @@
       </div>
     </section>
 
-    <!-- Panel Pager i Watchlist -->
     <section id="alertsPanel" class="drawer-panel" aria-label="Alerty i Watchlist">
       <div class="drawer-head">
         <h2 id="alertsPanelTitle">Pager i lista obserwowanych stacji (Watchlist)</h2>
@@ -1721,7 +1711,6 @@
       </div>
     </section>
 
-    <!-- Panel Statystyk -->
     <section id="statsPanel" class="drawer-panel" aria-label="Statystyki ruchu">
       <div class="drawer-head">
         <h2 id="statsPanelTitle">Statystyki ruchu (chmura D1 + sesja)</h2>
@@ -1747,7 +1736,6 @@
     <div id="alertBox" class="alert-box"></div>
 
     <div class="workspace-main">
-      <!-- Radarowa mapa QSO -->
       <section id="mapPanel" class="map-panel" aria-label="Mapa QSO">
         <div class="map-head">
           <h2 id="mapPanelTitle">Radarowa mapa QSO (ortodroma od IO93)</h2>
@@ -1800,12 +1788,12 @@
       <span class="footer-sep" aria-hidden="true">|</span>
       <div class="footer-item">
         <span id="footVerLabel" class="footer-label">Wersja:</span>
-        <span id="footerVer" class="footer-val">v3.0.0</span>
+        <span id="footerVer" class="footer-val">v3.1.0</span>
       </div>
       <span class="footer-sep" aria-hidden="true">|</span>
       <div class="footer-item">
         <span id="footSrcLabel" class="footer-label">Źródło:</span>
-        <span id="footerSources" class="footer-val">s1.d4a.uk + D1 + HamDB + NOAA</span>
+        <span id="footerSources" class="footer-val">s1.d4a.uk + D1 + RSGB API + HamDB + NOAA</span>
       </div>
     </footer>
   </div>
@@ -1824,7 +1812,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const CONFIG = {
-      version: 'v3.0.0',
+      version: 'v3.1.0',
       workerBase: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
       audioStreamUrl: 'https://audio.szczepanik.uk/mb7iyw.mp3',
       ukNodesUrl: './uk-nodes.json',
@@ -1841,6 +1829,7 @@
       storageKey: 'mb7iyw_last_heard_v1',
       langKey: 'mb7iyw_lang_v1',
       lookupCacheKey: 'mb7iyw_call_cache_v2',
+      rsgbCacheKey: 'mb7iyw_rsgb_cache_v1',
       alertsKey: 'mb7iyw_alerts_v1',
       hideBeforeKey: 'mb7iyw_hide_before_v1',
       talkgroups: [
@@ -1965,9 +1954,15 @@
         footSrcLabel: 'Źródło:',
         errorBanner: (msg) => 'Brak połączenia z reflektorem (' + msg + '). Ponowna próba automatycznie.',
         modalType: 'Typ stacji',
-        modalFreq: 'Częstotliwość',
+        modalFreq: 'Częstotliwość TX',
         modalRxFreq: 'Częstotliwość RX',
         modalCtcss: 'Ton CTCSS',
+        modalStatus: 'Status ETCC',
+        modalMode: 'Tryb / pasmo',
+        modalKeeper: 'Opiekun (Keeper)',
+        modalEtccSrc: 'Źródło UK',
+        modalSrcLive: 'RSGB API (na żywo)',
+        modalSrcCsv: 'uk-nodes.json (ETCC CSV)',
         modalOp: 'Operator',
         modalRegion: 'Region / QTH',
         modalNet: 'Sieć',
@@ -2093,9 +2088,15 @@
         footSrcLabel: 'Source:',
         errorBanner: (msg) => 'Reflector connection error (' + msg + '). Retrying automatically.',
         modalType: 'Station type',
-        modalFreq: 'Frequency',
+        modalFreq: 'TX frequency',
         modalRxFreq: 'RX frequency',
         modalCtcss: 'CTCSS tone',
+        modalStatus: 'ETCC status',
+        modalMode: 'Mode / band',
+        modalKeeper: 'Keeper',
+        modalEtccSrc: 'UK data source',
+        modalSrcLive: 'RSGB API (live)',
+        modalSrcCsv: 'uk-nodes.json (ETCC CSV)',
         modalOp: 'Operator',
         modalRegion: 'Region / QTH',
         modalNet: 'Network',
@@ -2126,7 +2127,9 @@
     const TG_MAP = new Map(CONFIG.talkgroups.map(tg => [tg.id, tg]));
     const activeSessions = new Map();
     const pendingLookups = new Set();
-    let callCache = loadCallCache();
+    const pendingRsgbLookups = new Set();
+    let callCache = loadJsonStorage(CONFIG.lookupCacheKey, {});
+    let rsgbCache = loadJsonStorage(CONFIG.rsgbCacheKey, {});
     let ukNodesDb = {};
     let historyLog = loadHistory();
     let alertSettings = loadAlertSettings();
@@ -2302,7 +2305,6 @@
       els.clockLocal.textContent = formatDateIso(now) + ' ' + formatTime24(now);
     }
 
-    /* Maidenhead + ortodroma */
     function gridToLatLon(rawGrid) {
       const g = String(rawGrid || '').trim().toUpperCase();
       if (!/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(g)) return null;
@@ -2386,7 +2388,26 @@
       return geo.km + ' km / ' + geo.mi + ' mi · ' + geo.bearing + '° ' + geo.compass;
     }
 
-    /* Pamiec lokalna */
+    function loadJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : fallback;
+        return (parsed && typeof parsed === 'object') ? parsed : fallback;
+      } catch (_) { return fallback; }
+    }
+
+    function savePrunedCache(key, mapObj) {
+      try {
+        const now = Date.now();
+        const pruned = {};
+        for (const [k, v] of Object.entries(mapObj)) {
+          if (v && v.ts && (now - v.ts) < CONFIG.lookupTtlMs) pruned[k] = v;
+        }
+        localStorage.setItem(key, JSON.stringify(pruned));
+        return pruned;
+      } catch (_) { return mapObj; }
+    }
+
     function loadLanguage() {
       try {
         const saved = localStorage.getItem(CONFIG.langKey);
@@ -2425,26 +2446,6 @@
       } catch (_) {}
     }
 
-    function loadCallCache() {
-      try {
-        const raw = localStorage.getItem(CONFIG.lookupCacheKey);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return parsed && typeof parsed === 'object' ? parsed : {};
-      } catch (_) { return {}; }
-    }
-
-    function saveCallCache() {
-      try {
-        const now = Date.now();
-        const pruned = {};
-        for (const [k, v] of Object.entries(callCache)) {
-          if (v && v.ts && (now - v.ts) < CONFIG.lookupTtlMs) pruned[k] = v;
-        }
-        callCache = pruned;
-        localStorage.setItem(CONFIG.lookupCacheKey, JSON.stringify(callCache));
-      } catch (_) {}
-    }
-
     function loadAlertSettings() {
       const defaults = { sound: false, notify: false, mode: 'all', watchlist: [] };
       try {
@@ -2466,7 +2467,6 @@
       try { localStorage.setItem(CONFIG.alertsKey, JSON.stringify(alertSettings)); } catch (_) {}
     }
 
-    /* Audio pager i oscyloskop strumienia */
     function ensureAudioContext() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -2586,12 +2586,8 @@
 
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx && !streamAudioCtx) {
-          streamAudioCtx = new Ctx();
-        }
-        if (streamAudioCtx && streamAudioCtx.state === 'suspended') {
-          await streamAudioCtx.resume();
-        }
+        if (Ctx && !streamAudioCtx) streamAudioCtx = new Ctx();
+        if (streamAudioCtx && streamAudioCtx.state === 'suspended') await streamAudioCtx.resume();
         if (streamAudioCtx && !streamSourceConnected) {
           const srcNode = streamAudioCtx.createMediaElementSource(els.liveAudioEl);
           streamAnalyser = streamAudioCtx.createAnalyser();
@@ -2644,7 +2640,7 @@
       }
     }
 
-    /* Klasyfikacja stacji, ETCC JSON i HamDB */
+    /* Klasyfikacja stacji, RSGB API live, ETCC CSV i HamDB */
     function inferOpCountry(base) {
       if (/^(M[0-9]|2[E-W][0-9]|G[0-9])/.test(base)) return 'UK';
       if (/^(SP|SQ|SO|SN|HF|3Z)[0-9]/.test(base)) return 'PL';
@@ -2667,22 +2663,22 @@
         || /^\d+$/.test(base);
 
       if (isSystemWord || !/^[A-Z0-9]{3,10}$/.test(base) || !/[A-Z]/.test(base) || !/[0-9]/.test(base)) {
-        return { kind: 'sys', badge: /^TRUNK/.test(full) ? 'TRUNK' : 'BRIDGE', badgeClass: 'sys', base: full, useHamDb: false };
+        return { kind: 'sys', badge: /^TRUNK/.test(full) ? 'TRUNK' : 'BRIDGE', badgeClass: 'sys', base: full, useHamDb: false, useRsgb: false };
       }
       if (/^MB[67][A-Z0-9]{2,4}$/.test(base)) {
-        return { kind: 'uk_gw', badge: 'GW UK', badgeClass: 'infra', base, useHamDb: false };
+        return { kind: 'uk_gw', badge: 'GW UK', badgeClass: 'infra', base, useHamDb: false, useRsgb: true };
       }
       if (/^GB[37][A-Z0-9]{2,4}$/.test(base)) {
-        return { kind: 'uk_rpt', badge: 'RPT UK', badgeClass: 'infra', base, useHamDb: false };
+        return { kind: 'uk_rpt', badge: 'RPT UK', badgeClass: 'infra', base, useHamDb: false, useRsgb: true };
       }
       if (/^SR[0-9][A-Z0-9]{1,4}$/.test(base)) {
-        return { kind: 'pl_rpt', badge: 'RPT PL', badgeClass: 'infra', base, useHamDb: true };
+        return { kind: 'pl_rpt', badge: 'RPT PL', badgeClass: 'infra', base, useHamDb: true, useRsgb: false };
       }
       if (suffix === 'L' || suffix === 'R') {
-        return { kind: 'link_node', badge: suffix === 'R' ? 'RPT' : 'LINK', badgeClass: 'infra', base, useHamDb: true };
+        return { kind: 'link_node', badge: suffix === 'R' ? 'RPT' : 'LINK', badgeClass: 'infra', base, useHamDb: true, useRsgb: false };
       }
       const cc = inferOpCountry(base);
-      return { kind: 'op', badge: cc ? ('OP ' + cc) : 'OP', badgeClass: 'op', base, useHamDb: true };
+      return { kind: 'op', badge: cc ? ('OP ' + cc) : 'OP', badgeClass: 'op', base, useHamDb: true, useRsgb: false };
     }
 
     function renderStationElement(rawCall, showBadge) {
@@ -2728,11 +2724,32 @@
       return { summary: parts.join(' | '), grid };
     }
 
+    function getUkNodeData(base) {
+      if (!base) return null;
+      const csvRec = ukNodesDb[base] || null;
+      const now = Date.now();
+      const rawLive = rsgbCache[base];
+      const liveRec = (rawLive && rawLive.ts && (now - rawLive.ts) < CONFIG.lookupTtlMs && rawLive.found) ? rawLive : null;
+
+      if (!csvRec && !liveRec) return null;
+      return {
+        f: (liveRec && liveRec.f) || (csvRec && csvRec.f) || '',
+        r: (liveRec && liveRec.r) || (csvRec && csvRec.r) || '',
+        c: (liveRec && liveRec.c) || (csvRec && csvRec.c) || '',
+        q: (liveRec && liveRec.q) || (csvRec && csvRec.q) || '',
+        g: (liveRec && liveRec.g) || (csvRec && csvRec.g) || '',
+        s: (liveRec && liveRec.s) || '',
+        m: (liveRec && liveRec.m) || '',
+        k: (liveRec && liveRec.k) || '',
+        isLive: Boolean(liveRec)
+      };
+    }
+
     function getStationGrid(rawCall, reflectorGrid) {
       const cls = classifyStation(rawCall);
       const localEntry = CONFIG.localDirectory[cls.base];
       if (localEntry && localEntry.grid) return localEntry.grid;
-      const ukNode = ukNodesDb[cls.base];
+      const ukNode = getUkNodeData(cls.base);
       if (ukNode && ukNode.g) return ukNode.g;
       if (reflectorGrid) return reflectorGrid;
       const cached = cls.base ? callCache[cls.base] : null;
@@ -2745,7 +2762,7 @@
       const localEntry = CONFIG.localDirectory[cls.base];
       if (localEntry) return localEntry.region + ' | ' + localEntry.freq;
 
-      const ukNode = ukNodesDb[cls.base];
+      const ukNode = getUkNodeData(cls.base);
       if (ukNode) {
         const parts = [];
         if (ukNode.q) parts.push(ukNode.q);
@@ -2765,16 +2782,54 @@
           : validCached.summary;
       }
       if (reflectorInfo) return reflectorInfo;
-      if (cls.useHamDb && pendingLookups.has(cls.base)) return t().loadingInfo;
+      if ((cls.useHamDb && pendingLookups.has(cls.base)) || (cls.useRsgb && pendingRsgbLookups.has(cls.base))) {
+        return t().loadingInfo;
+      }
       if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') return t().etccHint;
       if (cls.kind === 'pl_rpt') return t().plRptHint;
       if (cls.kind === 'sys') return t().bridgeHint;
       return '';
     }
 
+    async function ensureRsgbLookup(base) {
+      if (!base) return;
+      const now = Date.now();
+      const existing = rsgbCache[base];
+      if (existing && existing.ts && (now - existing.ts) < CONFIG.lookupTtlMs) return;
+      if (pendingRsgbLookups.has(base)) return;
+
+      pendingRsgbLookups.add(base);
+      try {
+        const url = CONFIG.workerBase + '/api/rsgb/' + encodeURIComponent(base);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.ok && data.found && data.normalized) {
+          rsgbCache[base] = { ...data.normalized, found: true, ts: Date.now() };
+        } else {
+          rsgbCache[base] = { found: false, ts: Date.now() - (CONFIG.lookupTtlMs - 6 * 60 * 60 * 1000) };
+        }
+        rsgbCache = savePrunedCache(CONFIG.rsgbCacheKey, rsgbCache);
+      } catch (_) {
+        rsgbCache[base] = { found: false, ts: Date.now() - (CONFIG.lookupTtlMs - 15 * 60 * 1000) };
+      } finally {
+        pendingRsgbLookups.delete(base);
+        renderGrid();
+        renderMapMarkers(false);
+        if (activeModalCall) renderModalContent(activeModalCall);
+      }
+    }
+
     async function ensureLiveLookup(rawCall) {
       const cls = classifyStation(rawCall);
-      if (!cls.useHamDb || !cls.base) return;
+      if (!cls.base) return;
+
+      if (cls.useRsgb) {
+        ensureRsgbLookup(cls.base);
+        return;
+      }
+
+      if (!cls.useHamDb) return;
 
       const now = Date.now();
       const existing = callCache[cls.base];
@@ -2792,13 +2847,13 @@
         const parsed = status === 'OK' ? parseHamDbRecord(callData) : { summary: '', grid: '' };
 
         callCache[cls.base] = { summary: parsed.summary, grid: parsed.grid, ts: Date.now() };
-        saveCallCache();
+        callCache = savePrunedCache(CONFIG.lookupCacheKey, callCache);
       } catch (_) {
         callCache[cls.base] = { summary: '', grid: '', ts: Date.now() - (CONFIG.lookupTtlMs - 15 * 60 * 1000) };
       } finally {
         pendingLookups.delete(cls.base);
         renderGrid();
-        renderMapMarkers();
+        renderMapMarkers(false);
         if (activeModalCall) renderModalContent(activeModalCall);
       }
     }
@@ -2811,7 +2866,7 @@
         if (data && typeof data === 'object') {
           ukNodesDb = data;
           renderGrid();
-          renderMapMarkers();
+          renderMapMarkers(false);
         }
       } catch (_) {}
     }
@@ -2859,7 +2914,6 @@
       const trackedIds = CONFIG.talkgroups.map(tg => tg.id);
       if (appState.dynamicTg) trackedIds.push(appState.dynamicTg);
 
-      /* Aktywni nadawcy na czerwono + luk ortodromy */
       for (const tgId of trackedIds) {
         const talker = appState.nodes.find(n => n.tg === tgId && n.isTalker);
         if (!talker) continue;
@@ -2894,7 +2948,6 @@
         }).bindPopup(popupHtml).addTo(mapDynamicLayer);
       }
 
-      /* Ostatnie stacje z historii na turkusowo */
       const visibleHist = getVisibleHistory().slice(0, 25);
       for (const row of visibleHist) {
         const up = String(row.callsign || '').toUpperCase();
@@ -2971,7 +3024,7 @@
       const dict = t();
       const cls = classifyStation(rawCall);
       const localEntry = CONFIG.localDirectory[cls.base] || null;
-      const ukNode = ukNodesDb[cls.base] || null;
+      const ukNode = getUkNodeData(cls.base);
       const liveNode = appState.nodes.find(n => n.callsign.toUpperCase() === rawCall.toUpperCase()) || null;
       const grid = getStationGrid(rawCall, liveNode ? liveNode.grid : '');
       const geo = computeGeoFromGrid(grid);
@@ -2995,17 +3048,32 @@
         addRow(dict.modalOp, '<button type="button" class="station-btn" data-station-call="' + escapeHtml(localEntry.operator) + '">' + escapeHtml(localEntry.operator) + '</button>');
         addRow(dict.modalRegion, escapeHtml(localEntry.region));
         addRow(dict.modalNet, escapeHtml(localEntry.network));
+        if (ukNode && ukNode.s) addRow(dict.modalStatus, escapeHtml(ukNode.s));
       } else {
         let typeDesc = cls.badge;
         if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') typeDesc = dict.etccHint;
         if (cls.kind === 'pl_rpt') typeDesc = dict.plRptHint;
         if (cls.kind === 'sys') typeDesc = dict.bridgeHint;
         addRow(dict.modalType, escapeHtml(typeDesc));
+
+        if (cls.useRsgb && pendingRsgbLookups.has(cls.base) && !ukNode) {
+          addRow(dict.modalEtccSrc, escapeHtml(dict.loadingInfo));
+        }
+
         if (ukNode) {
           if (ukNode.f) addRow(dict.modalFreq, escapeHtml(ukNode.f + ' MHz'));
           if (ukNode.r) addRow(dict.modalRxFreq, escapeHtml(ukNode.r + ' MHz'));
           if (ukNode.c) addRow(dict.modalCtcss, escapeHtml(ukNode.c + ' Hz'));
           if (ukNode.q) addRow(dict.modalRegion, escapeHtml(ukNode.q));
+          if (ukNode.m) addRow(dict.modalMode, escapeHtml(ukNode.m));
+          if (ukNode.s) addRow(dict.modalStatus, escapeHtml(ukNode.s));
+          if (ukNode.k) {
+            const keeperHtml = /^[A-Z0-9]{3,10}$/.test(ukNode.k)
+              ? '<button type="button" class="station-btn" data-station-call="' + escapeHtml(ukNode.k) + '">' + escapeHtml(ukNode.k) + '</button>'
+              : escapeHtml(ukNode.k);
+            addRow(dict.modalKeeper, keeperHtml);
+          }
+          addRow(dict.modalEtccSrc, escapeHtml(ukNode.isLive ? dict.modalSrcLive : dict.modalSrcCsv));
         }
       }
 
@@ -3052,7 +3120,6 @@
       els.modalActions.innerHTML = actions.join('');
     }
 
-    /* Strumien reflektora, D1, NOAA i telemetria */
     function extractNodes(payload) {
       const result = [];
       if (!payload || typeof payload !== 'object') return result;
@@ -3251,7 +3318,6 @@
 
     function renderNocStrip() {
       const dict = t();
-      /* NOAA Solar */
       if (appState.solar && (appState.solar.sfi !== null || appState.solar.kp !== null)) {
         const sfi = appState.solar.sfi !== null ? Math.round(appState.solar.sfi) : '--';
         const kp = appState.solar.kp !== null ? Number(appState.solar.kp).toFixed(1) : '--';
@@ -3263,7 +3329,6 @@
         els.solarChip.className = 'noc-chip';
       }
 
-      /* Hardware Telemetry */
       const tel = appState.telemetry;
       if (tel && tel.available) {
         if (tel.stale) {
@@ -3287,12 +3352,10 @@
         els.rfChip.style.display = 'none';
       }
 
-      /* D1 Cloud Status */
       els.dbChip.textContent = appState.dbConnected ? dict.dbCloud(historyLog.length) : dict.dbLocal;
       els.dbChip.className = 'noc-chip ' + (appState.dbConnected ? 'ok' : '');
     }
 
-    /* Panele alertow i statystyk */
     function renderAlertsPanel() {
       const dict = t();
       const armed = alertSettings.sound || alertSettings.notify;
@@ -3473,7 +3536,6 @@
           ).join('');
     }
 
-    /* Eksport CSV */
     function escapeCsvCell(value) {
       let str = String(value ?? '');
       if (/^[=+\-@]/.test(str)) str = "'" + str;
@@ -3508,7 +3570,6 @@
       URL.revokeObjectURL(url);
     }
 
-    /* Glowny render UI */
     function renderStaticChrome() {
       const dict = t();
       document.documentElement.lang = currentLang;
@@ -3832,7 +3893,6 @@
       }
     }
 
-    /* Zdarzenia UI */
     els.langPlBtn.addEventListener('click', () => setLanguage('pl'));
     els.langEnBtn.addEventListener('click', () => setLanguage('en'));
     els.tvToggleBtn.addEventListener('click', toggleTvMode);
@@ -3992,8 +4052,8 @@
     loadUkNodesDb();
     pollReflector();
     syncCloudHistory();
-    pollSolar();
     pollTelemetry();
+    pollSolar();
     setInterval(pollReflector, CONFIG.pollIntervalMs);
     setInterval(syncCloudHistory, CONFIG.dbSyncIntervalMs);
     setInterval(pollTelemetry, CONFIG.telemetryIntervalMs);
