@@ -1083,4 +1083,1030 @@
           <button id="clearLogBtn" type="button">Wyczyść historię</button>
         </div>
       </div>
-      <div class="table-
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="thDateTime">Data i godzina</th>
+              <th id="thCall">Stacja</th>
+              <th id="thInfo">Dane na żywo</th>
+              <th id="thGroup">Grupa</th>
+              <th id="thDuration" class="th-dur">Czas</th>
+            </tr>
+          </thead>
+          <tbody id="logBody">
+            <tr class="empty-tr"><td colspan="5" class="empty-row">Brak zarejestrowanych transmisji w tej sesji.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-item">
+        <span id="footUpdLabel" class="footer-label">Aktualizacja:</span>
+        <span id="lastUpdate" class="footer-val">--:--:--</span>
+      </div>
+      <span class="footer-sep" aria-hidden="true">|</span>
+      <div class="footer-item">
+        <span id="footVerLabel" class="footer-label">Wersja:</span>
+        <span id="footerVer" class="footer-val">v2.2.0</span>
+      </div>
+      <span class="footer-sep" aria-hidden="true">|</span>
+      <div class="footer-item">
+        <span id="footSrcLabel" class="footer-label">Źródło:</span>
+        <span class="footer-val">s1.d4a.uk + HamDB</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="stationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalCallTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div id="modalCallTitle" class="modal-title"></div>
+        <button id="modalCloseBtn" type="button" class="modal-close">X</button>
+      </div>
+      <div id="modalRows" class="modal-rows"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      version: 'v2.2.0',
+      apiUrl: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
+      hamDbBase: 'https://api.hamdb.org',
+      hamDbApp: 'mb7iyw-monitor',
+      gatewayCallsign: 'MB7IYW',
+      pollIntervalMs: 2000,
+      maxHistory: 50,
+      lookupTtlMs: 7 * 24 * 60 * 60 * 1000,
+      storageKey: 'mb7iyw_last_heard_v1',
+      langKey: 'mb7iyw_lang_v1',
+      lookupCacheKey: 'mb7iyw_call_cache_v1',
+      talkgroups: [
+        { id: 26102, name: 'UK NORTH', isDefault: true },
+        { id: 26101, name: 'UK SOUTH', isDefault: false },
+        { id: 3109312, name: 'POLONIA USA', isDefault: false },
+        { id: 2610, name: 'POLONIA GLOBAL', isDefault: false }
+      ],
+      localDirectory: {
+        MB7IYW: {
+          typePl: 'Bramka Simplex VHF (SVXLink)',
+          typeEn: 'VHF Simplex Gateway (SVXLink)',
+          freq: '145.33750 MHz',
+          ctcss: '110.9 Hz',
+          operator: 'M7OYW',
+          region: 'South Yorkshire, UK',
+          network: 'FM261 (s1.d4a.uk)'
+        }
+      }
+    };
+
+    const I18N = {
+      pl: {
+        pageTitle: 'MB7IYW | Monitor SVXLink',
+        gridAria: 'Monitorowane grupy',
+        gwChecking: 'BRAMKA: SPRAWDZANIE',
+        gwOnline: 'BRAMKA: ONLINE',
+        gwTx: 'BRAMKA: TX',
+        gwNotListed: 'BRAMKA: BRAK NA LIŚCIE',
+        tgStandby: 'TG: STANDBY',
+        apiConnecting: 'ŁĄCZENIE',
+        apiError: 'BŁĄD API',
+        apiOnline: (count) => 'ONLINE (' + count + ')',
+        defaultTag: ' (DOMYŚLNA)',
+        txActive: 'NADAWANIE',
+        idleState: 'CISZA',
+        waitingSignal: 'Oczekiwanie na sygnał',
+        nodesLabel: 'Węzły:',
+        noNodes: 'brak węzłów',
+        allShort: 'Wszystkie',
+        loadingInfo: 'Pobieranie danych...',
+        etccHint: 'Bramka / przemiennik UK',
+        plRptHint: 'Przemiennik PL',
+        bridgeHint: 'Mostek / łącze sieciowe',
+        logTitleAll: 'Ostatnia aktywność (wszystkie 4 grupy)',
+        logTitleFiltered: (id, name) => 'Ostatnia aktywność: TG ' + id + ' (' + name + ')',
+        showAll: 'Pokaż wszystkie',
+        clearLog: 'Wyczyść historię',
+        thDateTime: 'Data i godzina',
+        thCall: 'Stacja',
+        thInfo: 'Dane na żywo',
+        thGroup: 'Grupa',
+        thDuration: 'Czas',
+        emptyLog: 'Brak zarejestrowanych transmisji dla wybranego widoku.',
+        footUpdLabel: 'Aktualizacja:',
+        footVerLabel: 'Wersja:',
+        footSrcLabel: 'Źródło:',
+        errorBanner: (msg) => 'Brak połączenia z reflektorem (' + msg + '). Ponowna próba automatycznie.',
+        modalType: 'Typ stacji',
+        modalFreq: 'Częstotliwość',
+        modalCtcss: 'Ton CTCSS',
+        modalOp: 'Operator',
+        modalRegion: 'Region',
+        modalNet: 'Sieć',
+        modalRefState: 'Status w reflektorze',
+        modalRefTg: 'Aktywna grupa',
+        modalRefMon: 'Monitorowane TG',
+        modalRefMeta: 'Opis z reflektora',
+        modalHamDb: 'Baza HamDB',
+        modalStateTx: 'NADAWANIE (TX)',
+        modalStateOnline: 'POŁĄCZONY (ONLINE)',
+        modalStateOffline: 'Poza listą aktywnych węzłów',
+        modalNoHamDb: 'Brak wpisu w publicznej bazie HamDB',
+        btnFindEtcc: 'Znajdź w ukrepeater.net',
+        btnOpenEtcc: 'Portal ukrepeater.net',
+        btnFindPl: 'Znajdź w przemienniki.eu',
+        btnOpenPl: 'Portal przemienniki.eu',
+        btnQrz: 'Profil QRZ.com',
+        btnClose: 'Zamknij'
+      },
+      en: {
+        pageTitle: 'MB7IYW | SVXLink Monitor',
+        gridAria: 'Monitored talkgroups',
+        gwChecking: 'GATEWAY: CHECKING',
+        gwOnline: 'GATEWAY: ONLINE',
+        gwTx: 'GATEWAY: TX',
+        gwNotListed: 'GATEWAY: NOT LISTED',
+        tgStandby: 'TG: STANDBY',
+        apiConnecting: 'CONNECTING',
+        apiError: 'API ERROR',
+        apiOnline: (count) => 'ONLINE (' + count + ')',
+        defaultTag: ' (DEFAULT)',
+        txActive: 'TX ACTIVE',
+        idleState: 'IDLE',
+        waitingSignal: 'Waiting for signal',
+        nodesLabel: 'Nodes:',
+        noNodes: 'no nodes',
+        allShort: 'All',
+        loadingInfo: 'Fetching details...',
+        etccHint: 'UK gateway / repeater',
+        plRptHint: 'PL repeater',
+        bridgeHint: 'Network bridge / trunk',
+        logTitleAll: 'Recent activity (all 4 talkgroups)',
+        logTitleFiltered: (id, name) => 'Recent activity: TG ' + id + ' (' + name + ')',
+        showAll: 'Show all',
+        clearLog: 'Clear history',
+        thDateTime: 'Date & time',
+        thCall: 'Station',
+        thInfo: 'Live details',
+        thGroup: 'Talkgroup',
+        thDuration: 'Duration',
+        emptyLog: 'No transmissions recorded for the selected view.',
+        footUpdLabel: 'Updated:',
+        footVerLabel: 'Version:',
+        footSrcLabel: 'Source:',
+        errorBanner: (msg) => 'Reflector connection error (' + msg + '). Retrying automatically.',
+        modalType: 'Station type',
+        modalFreq: 'Frequency',
+        modalCtcss: 'CTCSS tone',
+        modalOp: 'Operator',
+        modalRegion: 'Region',
+        modalNet: 'Network',
+        modalRefState: 'Reflector status',
+        modalRefTg: 'Active TG',
+        modalRefMon: 'Monitored TGs',
+        modalRefMeta: 'Reflector info',
+        modalHamDb: 'HamDB record',
+        modalStateTx: 'TRANSMITTING (TX)',
+        modalStateOnline: 'CONNECTED (ONLINE)',
+        modalStateOffline: 'Not on active node list',
+        modalNoHamDb: 'No record in public HamDB database',
+        btnFindEtcc: 'Find on ukrepeater.net',
+        btnOpenEtcc: 'Open ukrepeater.net',
+        btnFindPl: 'Find on przemienniki.eu',
+        btnOpenPl: 'Open przemienniki.eu',
+        btnQrz: 'QRZ.com profile',
+        btnClose: 'Close'
+      }
+    };
+
+    const TG_MAP = new Map(CONFIG.talkgroups.map(tg => [tg.id, tg]));
+    const activeSessions = new Map();
+    const pendingLookups = new Set();
+    let callCache = loadCallCache();
+    let historyLog = loadHistory();
+    let currentLang = loadLanguage();
+    let selectedTgFilter = null;
+    let activeModalCall = null;
+
+    let appState = {
+      status: 'connecting',
+      nodes: [],
+      nodeCount: 0,
+      hasLoaded: false,
+      lastUpdateDate: null,
+      errorMessage: null
+    };
+
+    const els = {
+      tgGrid: document.getElementById('tgGrid'),
+      mobileTgBar: document.getElementById('mobileTgBar'),
+      logBody: document.getElementById('logBody'),
+      logTitle: document.getElementById('logTitle'),
+      apiDot: document.getElementById('apiDot'),
+      apiStatus: document.getElementById('apiStatus'),
+      gwBadge: document.getElementById('gwBadge'),
+      gwTgBadge: document.getElementById('gwTgBadge'),
+      verBadge: document.getElementById('verBadge'),
+      alertBox: document.getElementById('alertBox'),
+      lastUpdate: document.getElementById('lastUpdate'),
+      footerVer: document.getElementById('footerVer'),
+      footUpdLabel: document.getElementById('footUpdLabel'),
+      footVerLabel: document.getElementById('footVerLabel'),
+      footSrcLabel: document.getElementById('footSrcLabel'),
+      clockLocal: document.getElementById('clockLocal'),
+      clearLogBtn: document.getElementById('clearLogBtn'),
+      resetFilterBtn: document.getElementById('resetFilterBtn'),
+      langPlBtn: document.getElementById('langPlBtn'),
+      langEnBtn: document.getElementById('langEnBtn'),
+      thDateTime: document.getElementById('thDateTime'),
+      thCall: document.getElementById('thCall'),
+      thInfo: document.getElementById('thInfo'),
+      thGroup: document.getElementById('thGroup'),
+      thDuration: document.getElementById('thDuration'),
+      stationModal: document.getElementById('stationModal'),
+      modalCallTitle: document.getElementById('modalCallTitle'),
+      modalRows: document.getElementById('modalRows'),
+      modalActions: document.getElementById('modalActions'),
+      modalCloseBtn: document.getElementById('modalCloseBtn')
+    };
+
+    function t() {
+      return I18N[currentLang] || I18N.pl;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateIso(date) {
+      return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+    }
+
+    function formatTime24(date) {
+      return pad2(date.getHours()) + ':' + pad2(date.getMinutes()) + ':' + pad2(date.getSeconds());
+    }
+
+    function formatDuration(seconds) {
+      const s = Math.max(0, Math.floor(seconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return pad2(mins) + ':' + pad2(secs);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      els.clockLocal.textContent = formatDateIso(now) + ' ' + formatTime24(now);
+    }
+
+    function loadLanguage() {
+      try {
+        const saved = localStorage.getItem(CONFIG.langKey);
+        if (saved === 'pl' || saved === 'en') return saved;
+      } catch (_) {}
+      return 'pl';
+    }
+
+    function saveLanguage(lang) {
+      try {
+        localStorage.setItem(CONFIG.langKey, lang);
+      } catch (_) {}
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(historyLog.slice(0, CONFIG.maxHistory)));
+      } catch (_) {}
+    }
+
+    function loadCallCache() {
+      try {
+        const raw = localStorage.getItem(CONFIG.lookupCacheKey);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveCallCache() {
+      try {
+        const now = Date.now();
+        const pruned = {};
+        for (const [k, v] of Object.entries(callCache)) {
+          if (v && v.ts && (now - v.ts) < CONFIG.lookupTtlMs) {
+            pruned[k] = v;
+          }
+        }
+        callCache = pruned;
+        localStorage.setItem(CONFIG.lookupCacheKey, JSON.stringify(callCache));
+      } catch (_) {}
+    }
+
+    function inferOpCountry(base) {
+      if (/^(M[0-9]|2[E-W][0-9]|G[0-9])/.test(base)) return 'UK';
+      if (/^(SP|SQ|SO|SN|HF|3Z)[0-9]/.test(base)) return 'PL';
+      if (/^(A[A-L]|[KNW])[0-9]/.test(base)) return 'US';
+      if (/^(D[A-R])[0-9]/.test(base)) return 'DE';
+      if (/^(V[AE-GY])[0-9]/.test(base)) return 'CA';
+      if (/^(E[I-J])[0-9]/.test(base)) return 'IE';
+      return '';
+    }
+
+    function classifyStation(rawCall) {
+      const full = String(rawCall || '').trim().toUpperCase();
+      const parts = full.split(/[-/\s]+/);
+      const base = parts[0] || '';
+      const suffix = parts.length > 1 ? parts[1] : '';
+
+      const isSystemWord = /^(TRUNK|BRIDGE|XLX|DMR|FM261|FM\d|SVX|HUB|REF|ECHO|ALLSTAR|ASL|YSF|BM|TG\d|NODE|CONF|LINK|ZELLO|M17)/.test(full)
+        || /_(TRUNK|BRIDGE|LINK)$/.test(full)
+        || /^(B|T|BRIDGE|TRUNK)$/.test(suffix)
+        || /^\d+$/.test(base);
+
+      if (isSystemWord || !/^[A-Z0-9]{3,10}$/.test(base) || !/[A-Z]/.test(base) || !/[0-9]/.test(base)) {
+        return {
+          kind: 'sys',
+          badge: /^TRUNK/.test(full) ? 'TRUNK' : 'BRIDGE',
+          badgeClass: 'sys',
+          base: full,
+          useHamDb: false
+        };
+      }
+
+      if (/^MB[67][A-Z0-9]{2,4}$/.test(base)) {
+        return {
+          kind: 'uk_gw',
+          badge: 'GW UK',
+          badgeClass: 'infra',
+          base,
+          useHamDb: false
+        };
+      }
+
+      if (/^GB[37][A-Z0-9]{2,4}$/.test(base)) {
+        return {
+          kind: 'uk_rpt',
+          badge: 'RPT UK',
+          badgeClass: 'infra',
+          base,
+          useHamDb: false
+        };
+      }
+
+      if (/^SR[0-9][A-Z0-9]{1,4}$/.test(base)) {
+        return {
+          kind: 'pl_rpt',
+          badge: 'RPT PL',
+          badgeClass: 'infra',
+          base,
+          useHamDb: true
+        };
+      }
+
+      if (suffix === 'L' || suffix === 'R') {
+        return {
+          kind: 'link_node',
+          badge: suffix === 'R' ? 'RPT' : 'LINK',
+          badgeClass: 'infra',
+          base,
+          useHamDb: true
+        };
+      }
+
+      const cc = inferOpCountry(base);
+      return {
+        kind: 'op',
+        badge: cc ? ('OP ' + cc) : 'OP',
+        badgeClass: 'op',
+        base,
+        useHamDb: true
+      };
+    }
+
+    function renderStationElement(rawCall, showBadge) {
+      const cls = classifyStation(rawCall);
+      const display = escapeHtml(rawCall);
+      const badgeHtml = showBadge
+        ? '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>'
+        : '';
+
+      let btnClass = 'station-btn';
+      if (cls.badgeClass === 'infra') btnClass += ' infra-btn';
+      if (cls.badgeClass === 'sys') btnClass += ' sys-btn';
+
+      return '<span class="entity-wrap">' + badgeHtml +
+        '<button type="button" class="' + btnClass + '" data-station-call="' + escapeHtml(rawCall) + '">' +
+        display + '</button></span>';
+    }
+
+    function cleanField(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      const up = s.toUpperCase();
+      if (up === 'NOT_FOUND' || up === 'UNKNOWN' || up === 'N/A') return '';
+      return s;
+    }
+
+    function formatHamDbSummary(record) {
+      if (!record || typeof record !== 'object') return '';
+      const fname = cleanField(record.fname);
+      const lname = cleanField(record.name);
+      const fullName = [fname, lname].filter(Boolean).join(' ');
+      const city = cleanField(record.addr2);
+      const state = cleanField(record.state);
+      const country = cleanField(record.country);
+      const grid = cleanField(record.grid);
+
+      const qth = [city, state].filter(Boolean).join(', ');
+      const parts = [];
+      if (fullName) parts.push(fullName);
+      if (qth) parts.push(qth);
+      if (country && !qth.toLowerCase().includes(country.toLowerCase())) parts.push(country);
+      if (grid) parts.push(grid.toUpperCase());
+      return parts.join(' | ');
+    }
+
+    function getCachedSummary(rawCall, reflectorInfo) {
+      const cls = classifyStation(rawCall);
+      const localEntry = CONFIG.localDirectory[cls.base];
+      if (localEntry) {
+        return localEntry.region + ' | ' + localEntry.freq;
+      }
+
+      const now = Date.now();
+      const cached = cls.base ? callCache[cls.base] : null;
+      const validCached = cached && cached.ts && (now - cached.ts) < CONFIG.lookupTtlMs ? cached : null;
+
+      if (validCached && validCached.summary) {
+        return reflectorInfo && !validCached.summary.includes(reflectorInfo)
+          ? validCached.summary + ' | ' + reflectorInfo
+          : validCached.summary;
+      }
+      if (reflectorInfo) return reflectorInfo;
+      if (cls.useHamDb && pendingLookups.has(cls.base)) return t().loadingInfo;
+      if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') return t().etccHint;
+      if (cls.kind === 'pl_rpt') return t().plRptHint;
+      if (cls.kind === 'sys') return t().bridgeHint;
+      return '';
+    }
+
+    async function ensureLiveLookup(rawCall) {
+      const cls = classifyStation(rawCall);
+      if (!cls.useHamDb || !cls.base) return;
+
+      const now = Date.now();
+      const existing = callCache[cls.base];
+      if (existing && existing.ts && (now - existing.ts) < CONFIG.lookupTtlMs) return;
+      if (pendingLookups.has(cls.base)) return;
+
+      pendingLookups.add(cls.base);
+      try {
+        const url = CONFIG.hamDbBase + '/' + encodeURIComponent(cls.base) + '/json/' + encodeURIComponent(CONFIG.hamDbApp);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const status = data && data.hamdb && data.hamdb.messages && data.hamdb.messages.status;
+        const callData = data && data.hamdb && data.hamdb.callsign;
+        const summary = status === 'OK' ? formatHamDbSummary(callData) : '';
+
+        callCache[cls.base] = { summary, ts: Date.now() };
+        saveCallCache();
+      } catch (_) {
+        callCache[cls.base] = { summary: '', ts: Date.now() - (CONFIG.lookupTtlMs - 15 * 60 * 1000) };
+      } finally {
+        pendingLookups.delete(cls.base);
+        renderGrid();
+        if (activeModalCall) {
+          renderModalContent(activeModalCall);
+        }
+      }
+    }
+
+    function openStationModal(rawCall) {
+      activeModalCall = String(rawCall || '').trim();
+      if (!activeModalCall) return;
+      ensureLiveLookup(activeModalCall);
+      renderModalContent(activeModalCall);
+      els.stationModal.classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeStationModal() {
+      activeModalCall = null;
+      els.stationModal.classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
+
+    function renderModalContent(rawCall) {
+      const dict = t();
+      const cls = classifyStation(rawCall);
+      const localEntry = CONFIG.localDirectory[cls.base] || null;
+      const liveNode = appState.nodes.find(n => n.callsign.toUpperCase() === rawCall.toUpperCase()) || null;
+
+      els.modalCallTitle.innerHTML =
+        '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>' +
+        '<span>' + escapeHtml(rawCall) + '</span>';
+
+      const rows = [];
+      const addRow = (k, v) => {
+        if (!v) return;
+        rows.push(
+          '<div class="modal-row"><span class="modal-key">' + escapeHtml(k) +
+          '</span><span class="modal-val">' + v + '</span></div>'
+        );
+      };
+
+      if (localEntry) {
+        addRow(dict.modalType, escapeHtml(currentLang === 'en' ? localEntry.typeEn : localEntry.typePl));
+        addRow(dict.modalFreq, escapeHtml(localEntry.freq));
+        addRow(dict.modalCtcss, escapeHtml(localEntry.ctcss));
+        addRow(dict.modalOp, '<button type="button" class="station-btn" data-station-call="' + escapeHtml(localEntry.operator) + '">' + escapeHtml(localEntry.operator) + '</button>');
+        addRow(dict.modalRegion, escapeHtml(localEntry.region));
+        addRow(dict.modalNet, escapeHtml(localEntry.network));
+      } else {
+        let typeDesc = cls.badge;
+        if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') typeDesc = dict.etccHint;
+        if (cls.kind === 'pl_rpt') typeDesc = dict.plRptHint;
+        if (cls.kind === 'sys') typeDesc = dict.bridgeHint;
+        addRow(dict.modalType, escapeHtml(typeDesc));
+      }
+
+      if (liveNode) {
+        addRow(dict.modalRefState, escapeHtml(liveNode.isTalker ? dict.modalStateTx : dict.modalStateOnline));
+        addRow(dict.modalRefTg, escapeHtml(liveNode.tg ? ('TG ' + liveNode.tg) : 'STANDBY'));
+        if (liveNode.monitored.length) {
+          addRow(dict.modalRefMon, escapeHtml(liveNode.monitored.join(', ')));
+        }
+        if (liveNode.info) {
+          addRow(dict.modalRefMeta, escapeHtml(liveNode.info));
+        }
+      } else {
+        addRow(dict.modalRefState, escapeHtml(dict.modalStateOffline));
+      }
+
+      if (cls.useHamDb) {
+        const cached = callCache[cls.base];
+        if (pendingLookups.has(cls.base)) {
+          addRow(dict.modalHamDb, escapeHtml(dict.loadingInfo));
+        } else if (cached && cached.summary) {
+          addRow(dict.modalHamDb, escapeHtml(cached.summary));
+        } else {
+          addRow(dict.modalHamDb, escapeHtml(dict.modalNoHamDb));
+        }
+      }
+
+      els.modalRows.innerHTML = rows.join('');
+
+      const actions = [];
+      if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') {
+        const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent('site:ukrepeater.net "' + cls.base + '"');
+        actions.push('<a class="modal-link" href="' + searchUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnFindEtcc) + '</a>');
+        actions.push('<a class="modal-link" href="https://ukrepeater.net/" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnOpenEtcc) + '</a>');
+      } else if (cls.kind === 'pl_rpt') {
+        const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent('site:przemienniki.eu "' + cls.base + '"');
+        actions.push('<a class="modal-link" href="' + searchUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnFindPl) + '</a>');
+        actions.push('<a class="modal-link" href="https://przemienniki.eu/" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnOpenPl) + '</a>');
+      } else if (cls.kind === 'op' || cls.kind === 'link_node') {
+        const qrzUrl = 'https://www.qrz.com/db/' + encodeURIComponent(cls.base);
+        actions.push('<a class="modal-link" href="' + qrzUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.btnQrz) + '</a>');
+      }
+      els.modalActions.innerHTML = actions.join('');
+    }
+
+    function extractNodes(payload) {
+      const result = [];
+      if (!payload || typeof payload !== 'object') return result;
+
+      let source = null;
+      if (payload.nodes && typeof payload.nodes === 'object') {
+        source = payload.nodes;
+      } else if (Array.isArray(payload)) {
+        source = payload;
+      } else {
+        source = payload;
+      }
+
+      if (Array.isArray(source)) {
+        for (const item of source) {
+          if (!item || typeof item !== 'object') continue;
+          const callsign = String(item.callsign || item.call || item.name || item.node || '').trim();
+          if (!callsign) continue;
+          result.push(normalizeNode(callsign, item));
+        }
+      } else {
+        for (const [key, item] of Object.entries(source)) {
+          if (!item || typeof item !== 'object') continue;
+          if (!('tg' in item || 'TG' in item || 'isTalker' in item || 'is_talker' in item || 'monitoredTGs' in item || 'monitored_tgs' in item || 'active_tg' in item)) {
+            continue;
+          }
+          result.push(normalizeNode(key.trim(), item));
+        }
+      }
+      return result;
+    }
+
+    function normalizeNode(callsign, raw) {
+      const tgVal = raw.tg ?? raw.TG ?? raw.active_tg ?? raw.activeTG ?? raw.talkgroup ?? 0;
+      const isTalker = Boolean(raw.isTalker ?? raw.is_talker ?? raw.talker ?? raw.tx ?? raw.talking ?? false);
+      const rawMon = raw.monitoredTGs ?? raw.monitored_tgs ?? raw.monitored_TGs ?? raw.tgs ?? [];
+      const monitored = Array.isArray(rawMon) ? rawMon.map(Number).filter(n => !Number.isNaN(n)) : [];
+
+      const locParts = [];
+      const location = raw.nodeLocation ?? raw.location ?? raw.qth ?? raw.QTH ?? '';
+      const locator = raw.locator ?? raw.grid ?? '';
+      if (typeof location === 'string' && location.trim()) locParts.push(location.trim());
+      if (typeof locator === 'string' && locator.trim() && !String(location).includes(locator.trim())) {
+        locParts.push(locator.trim().toUpperCase());
+      }
+
+      return {
+        callsign,
+        tg: Number(tgVal) || 0,
+        isTalker,
+        monitored,
+        info: locParts.join(' | ')
+      };
+    }
+
+    function processSessions(nodes, nowMs) {
+      for (const tg of CONFIG.talkgroups) {
+        const activeTalker = nodes.find(n => n.tg === tg.id && n.isTalker) || null;
+        const existing = activeSessions.get(tg.id);
+
+        if (activeTalker) {
+          ensureLiveLookup(activeTalker.callsign);
+          if (!existing) {
+            activeSessions.set(tg.id, {
+              callsign: activeTalker.callsign,
+              info: activeTalker.info,
+              tg: tg.id,
+              startedAt: nowMs
+            });
+          } else if (existing.callsign !== activeTalker.callsign) {
+            pushHistory(existing, nowMs);
+            activeSessions.set(tg.id, {
+              callsign: activeTalker.callsign,
+              info: activeTalker.info,
+              tg: tg.id,
+              startedAt: nowMs
+            });
+          }
+        } else if (existing) {
+          pushHistory(existing, nowMs);
+          activeSessions.delete(tg.id);
+        }
+      }
+    }
+
+    function pushHistory(session, endedAtMs) {
+      const durationSec = Math.max(1, Math.round((endedAtMs - session.startedAt) / 1000));
+      const tgInfo = TG_MAP.get(session.tg);
+      const startDate = new Date(session.startedAt);
+      historyLog.unshift({
+        date: formatDateIso(startDate),
+        time: formatTime24(startDate),
+        callsign: session.callsign,
+        refInfo: session.info || '',
+        tg: session.tg,
+        name: tgInfo ? tgInfo.name : String(session.tg),
+        duration: formatDuration(durationSec)
+      });
+      if (historyLog.length > CONFIG.maxHistory) {
+        historyLog = historyLog.slice(0, CONFIG.maxHistory);
+      }
+      saveHistory();
+    }
+
+    function renderStaticChrome() {
+      const dict = t();
+      document.documentElement.lang = currentLang;
+      document.title = dict.pageTitle;
+      els.tgGrid.setAttribute('aria-label', dict.gridAria);
+      els.verBadge.textContent = CONFIG.version;
+      els.footerVer.textContent = CONFIG.version;
+      els.footUpdLabel.textContent = dict.footUpdLabel;
+      els.footVerLabel.textContent = dict.footVerLabel;
+      els.footSrcLabel.textContent = dict.footSrcLabel;
+      els.modalCloseBtn.setAttribute('aria-label', dict.btnClose);
+
+      els.langPlBtn.classList.toggle('lang-active', currentLang === 'pl');
+      els.langEnBtn.classList.toggle('lang-active', currentLang === 'en');
+      els.resetFilterBtn.textContent = dict.showAll;
+      els.clearLogBtn.textContent = dict.clearLog;
+      els.thDateTime.textContent = dict.thDateTime;
+      els.thCall.textContent = dict.thCall;
+      els.thInfo.textContent = dict.thInfo;
+      els.thGroup.textContent = dict.thGroup;
+      els.thDuration.textContent = dict.thDuration;
+
+      renderApiStatus();
+      renderFooterTime();
+    }
+
+    function renderApiStatus() {
+      const dict = t();
+      if (appState.status === 'online') {
+        els.apiDot.className = 'dot online';
+        els.apiStatus.textContent = dict.apiOnline(appState.nodeCount);
+        els.alertBox.classList.remove('visible');
+        els.alertBox.textContent = '';
+      } else if (appState.status === 'error') {
+        els.apiDot.className = 'dot error';
+        els.apiStatus.textContent = dict.apiError;
+        els.alertBox.textContent = dict.errorBanner(appState.errorMessage || 'Error');
+        els.alertBox.classList.add('visible');
+      } else {
+        els.apiDot.className = 'dot';
+        els.apiStatus.textContent = dict.apiConnecting;
+      }
+    }
+
+    function renderFooterTime() {
+      if (!appState.lastUpdateDate) {
+        els.lastUpdate.textContent = '--:--:--';
+        return;
+      }
+      els.lastUpdate.textContent = formatDateIso(appState.lastUpdateDate) + ' ' + formatTime24(appState.lastUpdateDate);
+    }
+
+    function renderMobileTgBar() {
+      const dict = t();
+      const nodes = appState.nodes;
+      const allBtn =
+        '<button type="button" class="tg-pill-btn ' + (selectedTgFilter === null ? 'selected' : '') + '" data-pill-tg="all">' +
+        escapeHtml(dict.allShort) + '</button>';
+
+      const tgBtns = CONFIG.talkgroups.map(tg => {
+        const isTx = nodes.some(n => n.tg === tg.id && n.isTalker);
+        const isSel = selectedTgFilter === tg.id;
+        return '<button type="button" class="tg-pill-btn ' + (isSel ? 'selected ' : '') + (isTx ? 'is-tx' : '') + '" data-pill-tg="' + tg.id + '">' +
+          (isTx ? '<span class="dot tx"></span>' : '') +
+          '<span>' + tg.id + '</span></button>';
+      }).join('');
+
+      els.mobileTgBar.innerHTML = allBtn + tgBtns;
+    }
+
+    function renderGrid() {
+      const dict = t();
+      const now = Date.now();
+      const nodes = appState.nodes;
+      const gwNode = nodes.find(n => n.callsign.toUpperCase() === CONFIG.gatewayCallsign);
+
+      if (!appState.hasLoaded) {
+        els.gwBadge.textContent = dict.gwChecking;
+        els.gwBadge.className = 'badge';
+        els.gwTgBadge.textContent = 'TG: --';
+        els.gwTgBadge.className = 'badge';
+      } else if (gwNode) {
+        els.gwBadge.textContent = gwNode.isTalker ? dict.gwTx : dict.gwOnline;
+        els.gwBadge.className = 'badge ' + (gwNode.isTalker ? 'tx' : 'ok');
+        els.gwTgBadge.textContent = gwNode.tg ? ('TG: ' + gwNode.tg) : dict.tgStandby;
+        els.gwTgBadge.className = 'badge' + (gwNode.tg ? ' ok' : '');
+      } else {
+        els.gwBadge.textContent = dict.gwNotListed;
+        els.gwBadge.className = 'badge warn';
+        els.gwTgBadge.textContent = 'TG: --';
+        els.gwTgBadge.className = 'badge';
+      }
+
+      const cardsHtml = CONFIG.talkgroups.map(tg => {
+        const activeTalker = nodes.find(n => n.tg === tg.id && n.isTalker) || null;
+        const listeners = nodes.filter(n => n.tg === tg.id || n.monitored.includes(tg.id));
+        const session = activeSessions.get(tg.id);
+        const durationText = session ? formatDuration((now - session.startedAt) / 1000) : '';
+        const isSelected = selectedTgFilter === tg.id;
+
+        const shownListeners = listeners.slice(0, 8);
+        const extraCount = Math.max(0, listeners.length - shownListeners.length);
+        const listenersHtml = listeners.length
+          ? shownListeners.map(n => renderStationElement(n.callsign, false)).join('') + (extraCount ? ('<span>+' + extraCount + '</span>') : '')
+          : '<span>' + escapeHtml(dict.noNodes) + '</span>';
+
+        const activeInfo = activeTalker ? getCachedSummary(activeTalker.callsign, activeTalker.info) : '';
+
+        return `
+          <article class="tg-card ${activeTalker ? 'transmitting' : ''} ${isSelected ? 'selected' : ''}" data-tg="${tg.id}">
+            <div class="tg-top">
+              <div>
+                <div class="tg-name">${escapeHtml(tg.name)}</div>
+                <div class="tg-number">TG ${tg.id}${tg.isDefault ? dict.defaultTag : ''}</div>
+              </div>
+              <div class="tg-state">
+                <span class="dot ${activeTalker ? 'tx' : ''}"></span>
+                <span>${activeTalker ? dict.txActive : dict.idleState}</span>
+              </div>
+            </div>
+            <div class="tg-active-box">
+              <div class="talker-wrap">
+                <div class="talker-call ${activeTalker ? '' : 'idle'}">
+                  ${activeTalker ? renderStationElement(activeTalker.callsign, true) : escapeHtml(dict.waitingSignal)}
+                </div>
+                ${activeInfo ? '<div class="talker-info">' + escapeHtml(activeInfo) + '</div>' : ''}
+              </div>
+              <div class="talker-timer" data-timer-tg="${tg.id}">${durationText}</div>
+            </div>
+            <div class="tg-meta">
+              <span class="nodes-count">${dict.nodesLabel} ${listeners.length}</span>
+              <span class="nodes-line">${listenersHtml}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      els.tgGrid.innerHTML = cardsHtml;
+      renderMobileTgBar();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const dict = t();
+      const filtered = selectedTgFilter
+        ? historyLog.filter(item => item.tg === selectedTgFilter)
+        : historyLog;
+
+      if (selectedTgFilter) {
+        const info = TG_MAP.get(selectedTgFilter);
+        els.logTitle.textContent = dict.logTitleFiltered(selectedTgFilter, info.name);
+        els.resetFilterBtn.style.display = 'inline-block';
+      } else {
+        els.logTitle.textContent = dict.logTitleAll;
+        els.resetFilterBtn.style.display = 'none';
+      }
+
+      if (!filtered.length) {
+        els.logBody.innerHTML = '<tr class="empty-tr"><td colspan="5" class="empty-row">' + escapeHtml(dict.emptyLog) + '</td></tr>';
+        return;
+      }
+
+      filtered.slice(0, 10).forEach(row => ensureLiveLookup(row.callsign));
+
+      els.logBody.innerHTML = filtered.map(row => {
+        const stamp = row.date ? (row.date + ' ' + row.time) : row.time;
+        const details = getCachedSummary(row.callsign, row.refInfo || '');
+        const tgLabel = row.tg + ' · ' + row.name;
+        return `
+          <tr>
+            <td class="col-time">${escapeHtml(stamp)}</td>
+            <td class="col-station">${renderStationElement(row.callsign, true)}</td>
+            <td class="col-info">${escapeHtml(details || '--')}</td>
+            <td class="col-tg"><span class="tg-chip">${escapeHtml(tgLabel)}</span></td>
+            <td class="col-dur">${escapeHtml(row.duration)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateTimers() {
+      const now = Date.now();
+      for (const [tgId, session] of activeSessions.entries()) {
+        const el = document.querySelector('[data-timer-tg="' + tgId + '"]');
+        if (el) {
+          el.textContent = formatDuration((now - session.startedAt) / 1000);
+        }
+      }
+    }
+
+    function setLanguage(lang) {
+      if (lang !== 'pl' && lang !== 'en') return;
+      currentLang = lang;
+      saveLanguage(lang);
+      renderStaticChrome();
+      renderGrid();
+      if (activeModalCall) {
+        renderModalContent(activeModalCall);
+      }
+    }
+
+    function toggleTgFilter(tgId) {
+      selectedTgFilter = (tgId === null || selectedTgFilter === tgId) ? null : tgId;
+      renderGrid();
+    }
+
+    async function pollReflector() {
+      if (document.hidden) return;
+      const nowMs = Date.now();
+
+      try {
+        const response = await fetch(CONFIG.apiUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        const data = await response.json();
+        const nodes = extractNodes(data);
+
+        appState.status = 'online';
+        appState.nodes = nodes;
+        appState.nodeCount = nodes.length;
+        appState.hasLoaded = true;
+        appState.errorMessage = null;
+        appState.lastUpdateDate = new Date(nowMs);
+
+        processSessions(nodes, nowMs);
+        renderApiStatus();
+        renderFooterTime();
+        renderGrid();
+        if (activeModalCall) {
+          renderModalContent(activeModalCall);
+        }
+      } catch (err) {
+        appState.status = 'error';
+        appState.errorMessage = err.message;
+        renderApiStatus();
+      }
+    }
+
+    els.langPlBtn.addEventListener('click', () => setLanguage('pl'));
+    els.langEnBtn.addEventListener('click', () => setLanguage('en'));
+
+    document.body.addEventListener('click', (event) => {
+      const stationBtn = event.target.closest('[data-station-call]');
+      if (stationBtn) {
+        event.stopPropagation();
+        openStationModal(stationBtn.dataset.stationCall);
+        return;
+      }
+
+      const pillBtn = event.target.closest('[data-pill-tg]');
+      if (pillBtn) {
+        const val = pillBtn.dataset.pillTg;
+        if (val === 'all') {
+          toggleTgFilter(null);
+        } else {
+          const id = Number(val);
+          toggleTgFilter(id);
+          const targetCard = document.querySelector('.tg-card[data-tg="' + id + '"]');
+          if (targetCard && selectedTgFilter === id) {
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+        return;
+      }
+
+      const card = event.target.closest('.tg-card');
+      if (card) {
+        toggleTgFilter(Number(card.dataset.tg));
+      }
+    });
+
+    els.resetFilterBtn.addEventListener('click', () => toggleTgFilter(null));
+
+    els.clearLogBtn.addEventListener('click', () => {
+      historyLog = [];
+      saveHistory();
+      renderHistory();
+    });
+
+    els.modalCloseBtn.addEventListener('click', closeStationModal);
+
+    els.stationModal.addEventListener('click', (event) => {
+      if (event.target === els.stationModal) {
+        closeStationModal();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && activeModalCall) {
+        closeStationModal();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        pollReflector();
+      }
+    });
+
+    updateClock();
+    renderStaticChrome();
+    renderGrid();
+    pollReflector();
+    setInterval(pollReflector, CONFIG.pollIntervalMs);
+    setInterval(() => {
+      updateClock();
+      updateTimers();
+    }, 1000);
+  </script>
+</body>
+</html>
