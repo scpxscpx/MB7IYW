@@ -145,6 +145,12 @@
       background: var(--matrix-dim);
     }
 
+    .badge.dyn {
+      color: var(--cyan);
+      border-color: rgba(45, 212, 191, 0.55);
+      background: var(--cyan-dim);
+    }
+
     .badge.tx {
       color: #ff8a95;
       border-color: rgba(255, 59, 78, 0.6);
@@ -218,6 +224,11 @@
     .dot.online {
       background: var(--matrix);
       box-shadow: 0 0 8px var(--matrix);
+    }
+
+    .dot.cyan {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
     }
 
     .dot.error {
@@ -589,6 +600,10 @@
       background: var(--matrix);
     }
 
+    .bar-fill.dyn-fill {
+      background: var(--cyan);
+    }
+
     .top-list {
       display: flex;
       flex-direction: column;
@@ -651,6 +666,12 @@
       border-color: var(--matrix);
       background: var(--matrix-dim);
       color: var(--matrix-bright);
+    }
+
+    .tg-pill-btn.is-dyn {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      color: var(--cyan);
     }
 
     .tg-pill-btn.is-tx {
@@ -778,7 +799,35 @@
       box-shadow: 0 0 14px rgba(0, 230, 118, 0.14);
     }
 
+    .tg-card.dynamic-idle {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      background: rgba(10, 20, 14, 0.72);
+      cursor: default;
+    }
+
+    .tg-card.dynamic-idle:hover {
+      border-color: var(--border-strong);
+    }
+
+    .tg-card.dynamic-active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(45, 212, 191, 0.18);
+      background: linear-gradient(180deg, rgba(45, 212, 191, 0.1) 0%, var(--surface) 75%);
+    }
+
+    .tg-card.dynamic-active .tg-number {
+      color: var(--cyan);
+    }
+
+    .tg-card.dynamic-active .tg-state {
+      border-color: rgba(45, 212, 191, 0.5);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
     .tg-card.transmitting {
+      border-style: solid;
       border-color: var(--red);
       box-shadow: 0 0 18px rgba(255, 59, 78, 0.24);
       background: linear-gradient(180deg, rgba(255, 59, 78, 0.14) 0%, var(--surface) 75%);
@@ -1021,6 +1070,12 @@
       color: var(--matrix-bright);
       font-size: 0.73rem;
       font-weight: 600;
+    }
+
+    .tg-chip.dyn-chip {
+      border-color: rgba(45, 212, 191, 0.55);
+      background: var(--cyan-dim);
+      color: var(--cyan);
     }
 
     td.col-dur {
@@ -1405,7 +1460,7 @@
           <h1><button type="button" class="title-trigger" data-station-call="MB7IYW">MB7IYW</button></h1>
           <span id="gwBadge" class="badge">BRAMKA: SPRAWDZANIE</span>
           <span id="gwTgBadge" class="badge">TG: --</span>
-          <span id="verBadge" class="badge ver">v2.3.0</span>
+          <span id="verBadge" class="badge ver">v2.4.0</span>
         </div>
         <div class="station-specs">
           <span>145.33750 MHz</span>
@@ -1463,7 +1518,7 @@
         <div class="control-box">
           <span id="lblAlertMode" class="control-label">Wyzwalanie alertu</span>
           <select id="alertModeSelect">
-            <option value="all">Wszystkie 4 grupy</option>
+            <option value="all">Wszystkie monitorowane grupy</option>
             <option value="selected">Tylko wybrana grupa</option>
             <option value="watchlist">Tylko znaki z Watchlist</option>
           </select>
@@ -1510,7 +1565,7 @@
 
     <section class="panel">
       <div class="panel-header">
-        <h2 id="logTitle">Ostatnia aktywność (wszystkie 4 grupy)</h2>
+        <h2 id="logTitle">Ostatnia aktywność (wszystkie grupy)</h2>
         <div class="header-right">
           <button id="resetFilterBtn" type="button" style="display:none;">Pokaż wszystkie</button>
           <button id="exportCsvBtn" type="button">Eksport CSV</button>
@@ -1543,7 +1598,7 @@
       <span class="footer-sep" aria-hidden="true">|</span>
       <div class="footer-item">
         <span id="footVerLabel" class="footer-label">Wersja:</span>
-        <span id="footerVer" class="footer-val">v2.3.0</span>
+        <span id="footerVer" class="footer-val">v2.4.0</span>
       </div>
       <span class="footer-sep" aria-hidden="true">|</span>
       <div class="footer-item">
@@ -1566,7 +1621,7 @@
 
   <script>
     const CONFIG = {
-      version: 'v2.3.0',
+      version: 'v2.4.0',
       apiUrl: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
       hamDbBase: 'https://api.hamdb.org',
       hamDbApp: 'mb7iyw-monitor',
@@ -1582,6 +1637,7 @@
       talkgroups: [
         { id: 26102, name: 'UK NORTH', isDefault: true },
         { id: 26101, name: 'UK SOUTH', isDefault: false },
+        { id: 235175, name: 'UK NWAG', isDefault: false },
         { id: 3109312, name: 'POLONIA USA', isDefault: false },
         { id: 2610, name: 'POLONIA GLOBAL', isDefault: false }
       ],
@@ -1626,7 +1682,7 @@
         notifyUnsupported: 'NIEOBSŁUGIWANE',
         notifyHint: 'Wymaga zgody przeglądarki (iOS: w trybie aplikacji).',
         lblAlertMode: 'Wyzwalanie alertu',
-        modeAll: 'Wszystkie 4 grupy',
+        modeAll: 'Wszystkie monitorowane grupy',
         modeSelected: 'Tylko wybrana grupa',
         modeWatchlist: 'Tylko znaki z Watchlist',
         modeHint: 'Znaki z Watchlist zawsze wywołują podwójny ton.',
@@ -1643,8 +1699,18 @@
         statsHourTitle: 'Rozkład godzinowy (00-23)',
         statsTgTitle: 'Udział grup TG',
         statsTopTitle: 'Top 5 stacji',
+        statsDynBucket: 'DTMF (INNE GRUPY)',
         statsNoData: 'Brak danych w historii.',
         defaultTag: ' (DOMYŚLNA)',
+        dynCardTitle: 'GRUPA DYNAMICZNA',
+        dynActiveTitle: 'DTMF · DYNAMICZNA',
+        dynActiveSub: (id) => 'TG ' + id + ' (WYBRANA PRZEZ MB7IYW)',
+        dynIdleSub: 'AUTO-WYKRYWANIE DTMF',
+        dynLastUsed: (id) => 'OSTATNIA DTMF: TG ' + id,
+        dynWaiting: 'Wklep grupę spoza listy na bramce',
+        dynHint: 'Aktywuje się automatycznie po zmianie TG przez MB7IYW',
+        dynStateIdle: 'STANDBY',
+        dynStateActive: 'DTMF ON',
         txActive: 'NADAWANIE',
         idleState: 'CISZA',
         waitingSignal: 'Oczekiwanie na sygnał',
@@ -1656,7 +1722,7 @@
         plRptHint: 'Przemiennik PL',
         bridgeHint: 'Mostek / łącze sieciowe',
         localGrid: (g) => 'Lokalnie (' + g + ')',
-        logTitleAll: 'Ostatnia aktywność (wszystkie 4 grupy)',
+        logTitleAll: 'Ostatnia aktywność (wszystkie grupy)',
         logTitleFiltered: (id, name) => 'Ostatnia aktywność: TG ' + id + ' (' + name + ')',
         showAll: 'Pokaż wszystkie',
         exportCsv: 'Eksport CSV',
@@ -1725,7 +1791,7 @@
         notifyUnsupported: 'UNSUPPORTED',
         notifyHint: 'Requires browser permission (iOS: installed web app).',
         lblAlertMode: 'Alert trigger',
-        modeAll: 'All 4 talkgroups',
+        modeAll: 'All monitored talkgroups',
         modeSelected: 'Selected talkgroup only',
         modeWatchlist: 'Watchlist callsigns only',
         modeHint: 'Watchlist hits always play a double tone.',
@@ -1742,8 +1808,18 @@
         statsHourTitle: 'Hourly activity (00-23)',
         statsTgTitle: 'Talkgroup share',
         statsTopTitle: 'Top 5 stations',
+        statsDynBucket: 'DTMF (OTHER TGS)',
         statsNoData: 'No history recorded yet.',
         defaultTag: ' (DEFAULT)',
+        dynCardTitle: 'DYNAMIC TALKGROUP',
+        dynActiveTitle: 'DTMF · DYNAMIC',
+        dynActiveSub: (id) => 'TG ' + id + ' (KEYED ON MB7IYW)',
+        dynIdleSub: 'DTMF AUTO-DETECT',
+        dynLastUsed: (id) => 'LAST DTMF: TG ' + id,
+        dynWaiting: 'Key any non-listed TG via DTMF',
+        dynHint: 'Activates automatically when MB7IYW joins another TG',
+        dynStateIdle: 'STANDBY',
+        dynStateActive: 'DTMF ON',
         txActive: 'TX ACTIVE',
         idleState: 'IDLE',
         waitingSignal: 'Waiting for signal',
@@ -1755,7 +1831,7 @@
         plRptHint: 'PL repeater',
         bridgeHint: 'Network bridge / trunk',
         localGrid: (g) => 'Local (' + g + ')',
-        logTitleAll: 'Recent activity (all 4 talkgroups)',
+        logTitleAll: 'Recent activity (all talkgroups)',
         logTitleFiltered: (id, name) => 'Recent activity: TG ' + id + ' (' + name + ')',
         showAll: 'Show all',
         exportCsv: 'Export CSV',
@@ -1817,6 +1893,8 @@
       status: 'connecting',
       nodes: [],
       nodeCount: 0,
+      dynamicTg: null,
+      lastDynamicTg: null,
       hasLoaded: false,
       lastUpdateDate: null,
       errorMessage: null
@@ -2148,8 +2226,9 @@
       if (alertSettings.notify && 'Notification' in window && Notification.permission === 'granted') {
         try {
           const tgObj = TG_MAP.get(tgId);
+          const tgLabel = tgObj ? tgObj.name : 'DTMF';
           const prefix = watched ? t().notifWatchPrefix : '';
-          const title = prefix + t().notifTitle(callsign, tgId + (tgObj ? (' ' + tgObj.name) : ''));
+          const title = prefix + t().notifTitle(callsign, tgId + ' ' + tgLabel);
           const body = infoText || 'MB7IYW SVXLink Monitor';
           new Notification(title, { body, tag: 'mb7iyw-tx-' + tgId });
         } catch (_) {}
@@ -2442,7 +2521,7 @@
       els.modalActions.innerHTML = actions.join('');
     }
 
-    /* Parsowanie strumienia reflektora */
+    /* Parsowanie strumienia reflektora i wykrywanie DTMF */
     function extractNodes(payload) {
       const result = [];
       if (!payload || typeof payload !== 'object') return result;
@@ -2503,43 +2582,65 @@
       };
     }
 
+    function detectDynamicTg(nodes) {
+      const gwNode = nodes.find(n => n.callsign.toUpperCase() === CONFIG.gatewayCallsign);
+      if (gwNode && gwNode.tg > 0 && !TG_MAP.has(gwNode.tg)) {
+        return gwNode.tg;
+      }
+      return null;
+    }
+
     function processSessions(nodes, nowMs, allowAlerts) {
       let historyChanged = false;
-      for (const tg of CONFIG.talkgroups) {
-        const activeTalker = nodes.find(n => n.tg === tg.id && n.isTalker) || null;
-        const existing = activeSessions.get(tg.id);
+      const trackedIds = CONFIG.talkgroups.map(tg => tg.id);
+      if (appState.dynamicTg) {
+        trackedIds.push(appState.dynamicTg);
+      }
+      const trackedSet = new Set(trackedIds);
+
+      for (const [sessionTg, existing] of Array.from(activeSessions.entries())) {
+        if (!trackedSet.has(sessionTg)) {
+          pushHistory(existing, nowMs);
+          historyChanged = true;
+          activeSessions.delete(sessionTg);
+        }
+      }
+
+      for (const tgId of trackedIds) {
+        const activeTalker = nodes.find(n => n.tg === tgId && n.isTalker) || null;
+        const existing = activeSessions.get(tgId);
 
         if (activeTalker) {
           ensureLiveLookup(activeTalker.callsign);
           if (!existing) {
-            activeSessions.set(tg.id, {
+            activeSessions.set(tgId, {
               callsign: activeTalker.callsign,
               info: activeTalker.info,
               grid: activeTalker.grid,
-              tg: tg.id,
+              tg: tgId,
               startedAt: nowMs
             });
             if (allowAlerts) {
-              triggerTxAlert(activeTalker.callsign, tg.id, getCachedSummary(activeTalker.callsign, activeTalker.info));
+              triggerTxAlert(activeTalker.callsign, tgId, getCachedSummary(activeTalker.callsign, activeTalker.info));
             }
           } else if (existing.callsign !== activeTalker.callsign) {
             pushHistory(existing, nowMs);
             historyChanged = true;
-            activeSessions.set(tg.id, {
+            activeSessions.set(tgId, {
               callsign: activeTalker.callsign,
               info: activeTalker.info,
               grid: activeTalker.grid,
-              tg: tg.id,
+              tg: tgId,
               startedAt: nowMs
             });
             if (allowAlerts) {
-              triggerTxAlert(activeTalker.callsign, tg.id, getCachedSummary(activeTalker.callsign, activeTalker.info));
+              triggerTxAlert(activeTalker.callsign, tgId, getCachedSummary(activeTalker.callsign, activeTalker.info));
             }
           }
         } else if (existing) {
           pushHistory(existing, nowMs);
           historyChanged = true;
-          activeSessions.delete(tg.id);
+          activeSessions.delete(tgId);
         }
       }
       if (historyChanged && statsOpen) {
@@ -2559,7 +2660,7 @@
         refInfo: session.info || '',
         refGrid: session.grid || '',
         tg: session.tg,
-        name: tgInfo ? tgInfo.name : String(session.tg),
+        name: tgInfo ? tgInfo.name : 'DTMF',
         duration: formatDuration(durationSec),
         durationSec
       });
@@ -2670,6 +2771,8 @@
       let totalSec = 0;
       const hours = new Array(24).fill(0);
       const tgCounts = new Map(CONFIG.talkgroups.map(tg => [tg.id, { count: 0, sec: 0, name: tg.name }]));
+      const allTgActivity = new Map();
+      const dynBucket = { count: 0, sec: 0 };
       const stationCounts = new Map();
 
       for (const row of historyLog) {
@@ -2684,10 +2787,18 @@
         }
         if (hr >= 0 && hr < 24) hours[hr] += 1;
 
-        const tgRec = tgCounts.get(Number(row.tg));
+        const tgIdNum = Number(row.tg);
+        if (tgIdNum > 0) {
+          allTgActivity.set(tgIdNum, (allTgActivity.get(tgIdNum) || 0) + 1);
+        }
+
+        const tgRec = tgCounts.get(tgIdNum);
         if (tgRec) {
           tgRec.count += 1;
           tgRec.sec += sec;
+        } else if (tgIdNum > 0) {
+          dynBucket.count += 1;
+          dynBucket.sec += sec;
         }
 
         const key = String(row.callsign || '').toUpperCase();
@@ -2699,8 +2810,8 @@
         }
       }
 
-      const sortedTgs = Array.from(tgCounts.entries()).sort((a, b) => b[1].count - a[1].count);
-      const topTg = sortedTgs.length && sortedTgs[0][1].count > 0 ? ('TG ' + sortedTgs[0][0]) : '--';
+      const sortedAllTgs = Array.from(allTgActivity.entries()).sort((a, b) => b[1] - a[1]);
+      const topTg = sortedAllTgs.length ? ('TG ' + sortedAllTgs[0][0]) : '--';
 
       const sortedStations = Array.from(stationCounts.values()).sort((a, b) => b.count - a.count || b.sec - a.sec);
       const topStation = sortedStations.length ? sortedStations[0].call : '--';
@@ -2724,13 +2835,24 @@
           '<span class="hour-lbl">' + showLbl + '</span></div>';
       }).join('');
 
-      els.tgShareBars.innerHTML = CONFIG.talkgroups.map(tg => {
+      const barRows = CONFIG.talkgroups.map(tg => {
         const rec = tgCounts.get(tg.id);
         const pct = totalTx ? Math.round((rec.count / totalTx) * 100) : 0;
         return '<div class="bar-item"><div class="bar-item-head"><span>' + tg.id + ' ' + escapeHtml(tg.name) + '</span>' +
           '<span>' + rec.count + ' (' + pct + '%) · ' + formatDuration(rec.sec) + '</span></div>' +
           '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
-      }).join('');
+      });
+
+      if (dynBucket.count > 0) {
+        const dynPct = totalTx ? Math.round((dynBucket.count / totalTx) * 100) : 0;
+        barRows.push(
+          '<div class="bar-item"><div class="bar-item-head"><span>' + escapeHtml(dict.statsDynBucket) + '</span>' +
+          '<span>' + dynBucket.count + ' (' + dynPct + '%) · ' + formatDuration(dynBucket.sec) + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill dyn-fill" style="width:' + dynPct + '%;"></div></div></div>'
+        );
+      }
+
+      els.tgShareBars.innerHTML = barRows.join('');
 
       if (!sortedStations.length) {
         els.topStationsList.innerHTML = '<span class="hint-text">' + escapeHtml(dict.statsNoData) + '</span>';
@@ -2856,9 +2978,113 @@
         return '<button type="button" class="tg-pill-btn ' + (isSel ? 'selected ' : '') + (isTx ? 'is-tx' : '') + '" data-pill-tg="' + tg.id + '">' +
           (isTx ? '<span class="dot tx"></span>' : '') +
           '<span>' + tg.id + '</span></button>';
-      }).join('');
+      });
 
-      els.mobileTgBar.innerHTML = allBtn + tgBtns;
+      if (appState.dynamicTg) {
+        const dynId = appState.dynamicTg;
+        const isTx = nodes.some(n => n.tg === dynId && n.isTalker);
+        const isSel = selectedTgFilter === dynId;
+        tgBtns.push(
+          '<button type="button" class="tg-pill-btn is-dyn ' + (isSel ? 'selected ' : '') + (isTx ? 'is-tx' : '') + '" data-pill-tg="' + dynId + '">' +
+          (isTx ? '<span class="dot tx"></span>' : '<span class="dot cyan"></span>') +
+          '<span>DTMF ' + dynId + '</span></button>'
+        );
+      }
+
+      els.mobileTgBar.innerHTML = allBtn + tgBtns.join('');
+    }
+
+    function renderTgCardHtml(cardConfig, nodes, now, isDynamic) {
+      const dict = t();
+      const tgId = cardConfig.id;
+      const activeTalker = nodes.find(n => n.tg === tgId && n.isTalker) || null;
+      const listeners = nodes.filter(n => n.tg === tgId || n.monitored.includes(tgId));
+      const session = activeSessions.get(tgId);
+      const durationText = session ? formatDuration((now - session.startedAt) / 1000) : '';
+      const isSelected = selectedTgFilter === tgId;
+      const isWatchedHit = activeTalker ? isCallWatched(activeTalker.callsign) : false;
+
+      const shownListeners = listeners.slice(0, 8);
+      const extraCount = Math.max(0, listeners.length - shownListeners.length);
+      const listenersHtml = listeners.length
+        ? shownListeners.map(n => renderStationElement(n.callsign, false)).join('') + (extraCount ? ('<span>+' + extraCount + '</span>') : '')
+        : '<span>' + escapeHtml(dict.noNodes) + '</span>';
+
+      const activeInfo = activeTalker ? getCachedSummary(activeTalker.callsign, activeTalker.info) : '';
+      const activeGrid = activeTalker ? getStationGrid(activeTalker.callsign, activeTalker.grid) : '';
+      const activeGeo = activeGrid ? computeGeoFromGrid(activeGrid) : null;
+      const geoLine = activeGeo ? formatGeoShort(activeGeo) : '';
+
+      const classes = ['tg-card'];
+      if (isDynamic) classes.push('dynamic-active');
+      if (activeTalker) classes.push('transmitting');
+      if (isWatchedHit) classes.push('watched-hit');
+      if (isSelected) classes.push('selected');
+
+      const stateDotClass = activeTalker ? 'tx' : (isDynamic ? 'cyan' : '');
+      const stateLabel = activeTalker ? dict.txActive : (isDynamic ? dict.dynStateActive : dict.idleState);
+      const subLine = isDynamic
+        ? dict.dynActiveSub(tgId)
+        : ('TG ' + tgId + (cardConfig.isDefault ? dict.defaultTag : ''));
+
+      return `
+        <article class="${classes.join(' ')}" data-tg="${tgId}">
+          <div class="tg-top">
+            <div>
+              <div class="tg-name">${escapeHtml(cardConfig.name)}</div>
+              <div class="tg-number">${escapeHtml(subLine)}</div>
+            </div>
+            <div class="tg-state">
+              <span class="dot ${stateDotClass}"></span>
+              <span>${escapeHtml(stateLabel)}</span>
+            </div>
+          </div>
+          <div class="tg-active-box">
+            <div class="talker-wrap">
+              <div class="talker-call ${activeTalker ? '' : 'idle'}">
+                ${activeTalker ? renderStationElement(activeTalker.callsign, true) : escapeHtml(dict.waitingSignal)}
+              </div>
+              ${activeInfo ? '<div class="talker-info">' + escapeHtml(activeInfo) + '</div>' : ''}
+              ${geoLine ? '<div class="talker-geo">' + escapeHtml(geoLine) + '</div>' : ''}
+            </div>
+            <div class="talker-timer" data-timer-tg="${tgId}">${durationText}</div>
+          </div>
+          <div class="tg-meta">
+            <span class="nodes-count">${dict.nodesLabel} ${listeners.length}</span>
+            <span class="nodes-line">${listenersHtml}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderDynamicIdleCardHtml() {
+      const dict = t();
+      const subText = appState.lastDynamicTg
+        ? dict.dynLastUsed(appState.lastDynamicTg)
+        : dict.dynIdleSub;
+
+      return `
+        <article class="tg-card dynamic-idle">
+          <div class="tg-top">
+            <div>
+              <div class="tg-name">${escapeHtml(dict.dynCardTitle)}</div>
+              <div class="tg-number">${escapeHtml(subText)}</div>
+            </div>
+            <div class="tg-state">
+              <span class="dot"></span>
+              <span>${escapeHtml(dict.dynStateIdle)}</span>
+            </div>
+          </div>
+          <div class="tg-active-box">
+            <div class="talker-wrap">
+              <div class="talker-call idle">${escapeHtml(dict.dynWaiting)}</div>
+            </div>
+          </div>
+          <div class="tg-meta">
+            <span class="hint-text">${escapeHtml(dict.dynHint)}</span>
+          </div>
+        </article>
+      `;
     }
 
     function renderGrid() {
@@ -2873,10 +3099,13 @@
         els.gwTgBadge.textContent = 'TG: --';
         els.gwTgBadge.className = 'badge';
       } else if (gwNode) {
+        const isGwOnDyn = Boolean(appState.dynamicTg && gwNode.tg === appState.dynamicTg);
         els.gwBadge.textContent = gwNode.isTalker ? dict.gwTx : dict.gwOnline;
         els.gwBadge.className = 'badge ' + (gwNode.isTalker ? 'tx' : 'ok');
-        els.gwTgBadge.textContent = gwNode.tg ? ('TG: ' + gwNode.tg) : dict.tgStandby;
-        els.gwTgBadge.className = 'badge' + (gwNode.tg ? ' ok' : '');
+        els.gwTgBadge.textContent = gwNode.tg
+          ? ('TG: ' + gwNode.tg + (isGwOnDyn ? ' DTMF' : ''))
+          : dict.tgStandby;
+        els.gwTgBadge.className = 'badge' + (isGwOnDyn ? ' dyn' : (gwNode.tg ? ' ok' : ''));
       } else {
         els.gwBadge.textContent = dict.gwNotListed;
         els.gwBadge.className = 'badge warn';
@@ -2884,56 +3113,12 @@
         els.gwTgBadge.className = 'badge';
       }
 
-      const cardsHtml = CONFIG.talkgroups.map(tg => {
-        const activeTalker = nodes.find(n => n.tg === tg.id && n.isTalker) || null;
-        const listeners = nodes.filter(n => n.tg === tg.id || n.monitored.includes(tg.id));
-        const session = activeSessions.get(tg.id);
-        const durationText = session ? formatDuration((now - session.startedAt) / 1000) : '';
-        const isSelected = selectedTgFilter === tg.id;
-        const isWatchedHit = activeTalker ? isCallWatched(activeTalker.callsign) : false;
+      const staticCardsHtml = CONFIG.talkgroups.map(tg => renderTgCardHtml(tg, nodes, now, false));
+      const dynamicCardHtml = appState.dynamicTg
+        ? renderTgCardHtml({ id: appState.dynamicTg, name: dict.dynActiveTitle, isDefault: false }, nodes, now, true)
+        : renderDynamicIdleCardHtml();
 
-        const shownListeners = listeners.slice(0, 8);
-        const extraCount = Math.max(0, listeners.length - shownListeners.length);
-        const listenersHtml = listeners.length
-          ? shownListeners.map(n => renderStationElement(n.callsign, false)).join('') + (extraCount ? ('<span>+' + extraCount + '</span>') : '')
-          : '<span>' + escapeHtml(dict.noNodes) + '</span>';
-
-        const activeInfo = activeTalker ? getCachedSummary(activeTalker.callsign, activeTalker.info) : '';
-        const activeGrid = activeTalker ? getStationGrid(activeTalker.callsign, activeTalker.grid) : '';
-        const activeGeo = activeGrid ? computeGeoFromGrid(activeGrid) : null;
-        const geoLine = activeGeo ? formatGeoShort(activeGeo) : '';
-
-        return `
-          <article class="tg-card ${activeTalker ? 'transmitting' : ''} ${isWatchedHit ? 'watched-hit' : ''} ${isSelected ? 'selected' : ''}" data-tg="${tg.id}">
-            <div class="tg-top">
-              <div>
-                <div class="tg-name">${escapeHtml(tg.name)}</div>
-                <div class="tg-number">TG ${tg.id}${tg.isDefault ? dict.defaultTag : ''}</div>
-              </div>
-              <div class="tg-state">
-                <span class="dot ${activeTalker ? 'tx' : ''}"></span>
-                <span>${activeTalker ? dict.txActive : dict.idleState}</span>
-              </div>
-            </div>
-            <div class="tg-active-box">
-              <div class="talker-wrap">
-                <div class="talker-call ${activeTalker ? '' : 'idle'}">
-                  ${activeTalker ? renderStationElement(activeTalker.callsign, true) : escapeHtml(dict.waitingSignal)}
-                </div>
-                ${activeInfo ? '<div class="talker-info">' + escapeHtml(activeInfo) + '</div>' : ''}
-                ${geoLine ? '<div class="talker-geo">' + escapeHtml(geoLine) + '</div>' : ''}
-              </div>
-              <div class="talker-timer" data-timer-tg="${tg.id}">${durationText}</div>
-            </div>
-            <div class="tg-meta">
-              <span class="nodes-count">${dict.nodesLabel} ${listeners.length}</span>
-              <span class="nodes-line">${listenersHtml}</span>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      els.tgGrid.innerHTML = cardsHtml;
+      els.tgGrid.innerHTML = staticCardsHtml.join('') + dynamicCardHtml;
       renderMobileTgBar();
       renderHistory();
     }
@@ -2946,7 +3131,8 @@
 
       if (selectedTgFilter) {
         const info = TG_MAP.get(selectedTgFilter);
-        els.logTitle.textContent = dict.logTitleFiltered(selectedTgFilter, info.name);
+        const filterName = info ? info.name : 'DTMF';
+        els.logTitle.textContent = dict.logTitleFiltered(selectedTgFilter, filterName);
         els.resetFilterBtn.style.display = 'inline-block';
       } else {
         els.logTitle.textContent = dict.logTitleAll;
@@ -2969,13 +3155,14 @@
         const geoHtml = geo && !geo.local
           ? '<span class="geo-inline">[' + escapeHtml(geo.km + ' km · ' + geo.bearing + '° ' + geo.compass) + ']</span>'
           : '';
-        const tgLabel = row.tg + ' · ' + row.name;
+        const isDynRow = !TG_MAP.has(Number(row.tg));
+        const tgLabel = row.tg + ' · ' + (row.name || (isDynRow ? 'DTMF' : ''));
         return `
           <tr>
             <td class="col-time">${escapeHtml(stamp)}</td>
             <td class="col-station">${renderStationElement(row.callsign, true)}</td>
             <td class="col-info">${escapeHtml(details || '--')}${geoHtml}</td>
-            <td class="col-tg"><span class="tg-chip">${escapeHtml(tgLabel)}</span></td>
+            <td class="col-tg"><span class="tg-chip ${isDynRow ? 'dyn-chip' : ''}">${escapeHtml(tgLabel)}</span></td>
             <td class="col-dur">${escapeHtml(row.duration)}</td>
           </tr>
         `;
@@ -3020,10 +3207,15 @@
         }
         const data = await response.json();
         const nodes = extractNodes(data);
+        const dynTg = detectDynamicTg(nodes);
 
         appState.status = 'online';
         appState.nodes = nodes;
         appState.nodeCount = nodes.length;
+        appState.dynamicTg = dynTg;
+        if (dynTg) {
+          appState.lastDynamicTg = dynTg;
+        }
         appState.hasLoaded = true;
         appState.errorMessage = null;
         appState.lastUpdateDate = new Date(nowMs);
@@ -3151,7 +3343,7 @@
         return;
       }
 
-      const card = event.target.closest('.tg-card');
+      const card = event.target.closest('.tg-card[data-tg]');
       if (card) {
         toggleTgFilter(Number(card.dataset.tg));
       }
