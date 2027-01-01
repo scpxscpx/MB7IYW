@@ -7,6 +7,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MB7IYW">
   <meta name="theme-color" content="#050a07">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <title>MB7IYW | Monitor SVXLink</title>
   <style>
     :root {
@@ -59,7 +63,7 @@
       font-family: var(--sans);
       line-height: 1.45;
       min-height: 100vh;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
 
     body.modal-open {
@@ -67,23 +71,23 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     header {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px 20px;
+      padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
     }
 
@@ -96,13 +100,13 @@
     .station-title {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .station-title h1 {
       font-family: var(--mono);
-      font-size: 1.5rem;
+      font-size: 1.48rem;
       letter-spacing: 0.08em;
       font-weight: 700;
       color: var(--matrix);
@@ -128,7 +132,7 @@
 
     .badge {
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 4px;
@@ -171,29 +175,29 @@
 
     .station-specs {
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
+      gap: 5px 13px;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .clock-box {
       display: inline-flex;
       align-items: center;
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: 6px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       font-family: var(--mono);
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--matrix-bright);
       letter-spacing: 0.04em;
@@ -202,13 +206,13 @@
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 11px;
+      gap: 7px;
+      padding: 6px 10px;
       border-radius: 6px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       font-family: var(--mono);
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       letter-spacing: 0.04em;
       color: var(--text);
     }
@@ -263,7 +267,7 @@
     .lang-switch button {
       border: none;
       border-radius: 0;
-      padding: 7px 10px;
+      padding: 6px 9px;
       background: transparent;
       color: var(--muted);
       font-weight: 600;
@@ -285,8 +289,8 @@
 
     button {
       font-family: var(--mono);
-      font-size: 0.76rem;
-      padding: 7px 11px;
+      font-size: 0.75rem;
+      padding: 6px 10px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--surface-alt);
@@ -313,21 +317,111 @@
       color: var(--amber);
     }
 
+    button.btn-live {
+      border-color: var(--red);
+      background: var(--red-dim);
+      color: #ffffff;
+    }
+
     .tool-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    /* Zwijane panele narzedziowe: Alerty i Statystyki */
+    /* Pasek operacyjny NOC: telemetria, propagacja, audio + oscyloskop */
+    .noc-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+    }
+
+    .noc-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .noc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+
+    .noc-chip strong {
+      color: var(--text);
+    }
+
+    .noc-chip.ok {
+      border-color: rgba(0, 230, 118, 0.45);
+      color: var(--matrix-bright);
+    }
+
+    .noc-chip.warn {
+      border-color: rgba(245, 176, 65, 0.5);
+      color: var(--amber);
+    }
+
+    .noc-chip.hot {
+      border-color: rgba(255, 59, 78, 0.6);
+      background: var(--red-dim);
+      color: #ff9ca6;
+    }
+
+    .audio-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      flex-wrap: wrap;
+    }
+
+    .audio-scope {
+      width: 112px;
+      height: 24px;
+      background: #040906;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: block;
+    }
+
+    .vol-slider {
+      width: 68px;
+      accent-color: var(--matrix);
+      cursor: pointer;
+    }
+
+    .audio-msg {
+      color: var(--muted);
+      font-size: 0.71rem;
+    }
+
+    /* Zwijane panele narzedziowe */
     .drawer-panel {
       display: none;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
-      padding: 15px 18px;
+      padding: 14px 18px;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .drawer-panel.open {
@@ -341,7 +435,7 @@
       gap: 10px;
       flex-wrap: wrap;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      padding-bottom: 9px;
     }
 
     .drawer-head h2 {
@@ -367,12 +461,12 @@
       flex-direction: column;
       gap: 8px;
       font-family: var(--mono);
-      font-size: 0.77rem;
+      font-size: 0.76rem;
     }
 
     .control-label {
       color: var(--muted);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
@@ -462,7 +556,7 @@
       color: var(--muted);
     }
 
-    /* Statystyki i wykres godzinowy */
+    /* Statystyki */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -514,7 +608,7 @@
     }
 
     .stats-box-title {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-soft);
       font-weight: 700;
       text-transform: uppercase;
@@ -553,7 +647,6 @@
       background: var(--matrix);
       border-radius: 2px 2px 0 0;
       min-height: 2px;
-      transition: height 0.2s;
     }
 
     .hour-bar.empty {
@@ -571,7 +664,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     .bar-item {
@@ -608,7 +701,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
     }
 
     .top-row {
@@ -627,7 +720,87 @@
       font-size: 0.72rem;
     }
 
-    /* Mobilny pasek szybkiego podgladu i filtra grup */
+    /* Glowny uklad roboczy (w trybie TV przechodzi na 2 kolumny) */
+    .workspace-main {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Mapa radarowa QSO */
+    .map-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .map-panel.open {
+      display: flex;
+    }
+
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .map-head h2 {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--matrix);
+    }
+
+    .map-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #qsoMap {
+      width: 100%;
+      height: 290px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #040906;
+      z-index: 1;
+    }
+
+    .leaflet-container {
+      background: #040906;
+      font-family: var(--mono);
+    }
+
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #0a140e;
+      color: #e2fae9;
+      border: 1px solid #00e676;
+    }
+
+    .leaflet-popup-content {
+      margin: 8px 10px;
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+
+    /* Mobilny pasek grup */
     .mobile-tg-bar {
       display: none;
       position: sticky;
@@ -689,7 +862,7 @@
 
     .type-tag {
       font-family: var(--mono);
-      font-size: 0.63rem;
+      font-size: 0.62rem;
       font-weight: 700;
       padding: 2px 5px;
       border-radius: 3px;
@@ -762,9 +935,9 @@
       background: var(--red-dim);
       border: 1px solid rgba(255, 59, 78, 0.55);
       border-radius: 8px;
-      padding: 12px 16px;
+      padding: 11px 15px;
       font-family: var(--mono);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: #fecaca;
     }
 
@@ -775,17 +948,17 @@
     .tg-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
     .tg-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px 18px;
+      padding: 15px 17px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       cursor: pointer;
       transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
@@ -804,10 +977,6 @@
       border-color: var(--border-strong);
       background: rgba(10, 20, 14, 0.72);
       cursor: default;
-    }
-
-    .tg-card.dynamic-idle:hover {
-      border-color: var(--border-strong);
     }
 
     .tg-card.dynamic-active {
@@ -848,7 +1017,7 @@
 
     .tg-name {
       font-family: var(--mono);
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 700;
       letter-spacing: 0.05em;
       color: var(--text);
@@ -856,7 +1025,7 @@
 
     .tg-number {
       font-family: var(--mono);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--matrix);
       margin-top: 2px;
     }
@@ -866,7 +1035,7 @@
       align-items: center;
       gap: 6px;
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       padding: 4px 8px;
       border-radius: 4px;
       background: var(--surface-alt);
@@ -886,12 +1055,12 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      min-height: 66px;
+      min-height: 64px;
     }
 
     .tg-card.transmitting .tg-active-box {
@@ -908,7 +1077,7 @@
 
     .talker-call {
       font-family: var(--mono);
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: 0.05em;
       color: var(--matrix-bright);
@@ -924,7 +1093,7 @@
     }
 
     .talker-call.idle {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 400;
       color: var(--muted);
       letter-spacing: 0.02em;
@@ -932,21 +1101,21 @@
 
     .talker-info {
       font-family: var(--mono);
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       color: var(--text-soft);
       word-break: break-word;
     }
 
     .talker-geo {
       font-family: var(--mono);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--cyan);
       font-weight: 600;
     }
 
     .talker-timer {
       font-family: var(--mono);
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       color: var(--amber);
       font-weight: 700;
       flex-shrink: 0;
@@ -956,7 +1125,7 @@
       display: flex;
       align-items: baseline;
       font-family: var(--mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       gap: 8px;
       flex-wrap: wrap;
@@ -979,10 +1148,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px 18px;
+      padding: 15px 17px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .panel-header {
@@ -995,7 +1164,7 @@
 
     .panel-header h2 {
       font-family: var(--mono);
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       color: var(--matrix);
@@ -1009,12 +1178,12 @@
       width: 100%;
       border-collapse: collapse;
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
     }
 
     th, td {
       text-align: left;
-      padding: 10px 10px;
+      padding: 9px 10px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
@@ -1022,7 +1191,7 @@
     th {
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       white-space: nowrap;
@@ -1052,7 +1221,7 @@
       display: inline-block;
       margin-left: 6px;
       color: var(--cyan);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
     }
 
@@ -1068,7 +1237,7 @@
       background: var(--surface-alt);
       border: 1px solid var(--border-strong);
       color: var(--matrix-bright);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 600;
     }
 
@@ -1101,21 +1270,21 @@
     .empty-row {
       color: var(--muted);
       text-align: center;
-      padding: 20px 10px;
+      padding: 18px 10px;
     }
 
     footer {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 11px 16px;
+      padding: 10px 15px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
-      gap: 8px 18px;
+      gap: 8px 16px;
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-soft);
     }
 
@@ -1139,12 +1308,56 @@
       user-select: none;
     }
 
+    /* Tryb SHACK TV Wallboard */
+    body.tv-mode {
+      padding: 12px;
+    }
+
+    body.tv-mode .container {
+      max-width: 100%;
+    }
+
+    body.tv-mode .drawer-panel,
+    body.tv-mode footer,
+    body.tv-mode #exportCsvBtn,
+    body.tv-mode #clearLogBtn {
+      display: none !important;
+    }
+
+    body.tv-mode .workspace-main {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      align-items: start;
+      gap: 12px;
+    }
+
+    body.tv-mode .map-panel {
+      display: flex !important;
+      order: 2;
+    }
+
+    body.tv-mode #qsoMap {
+      height: 460px;
+    }
+
+    body.tv-mode .tg-grid {
+      order: 1;
+    }
+
+    body.tv-mode .talker-call {
+      font-size: 1.45rem;
+    }
+
+    body.tv-mode .talker-timer {
+      font-size: 1.25rem;
+    }
+
     /* Modal karty stacji */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 100;
+      z-index: 1000;
       background: rgba(2, 6, 4, 0.78);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
@@ -1186,7 +1399,7 @@
       align-items: center;
       gap: 9px;
       font-family: var(--mono);
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 700;
       color: var(--matrix-bright);
       letter-spacing: 0.05em;
@@ -1202,7 +1415,7 @@
       flex-direction: column;
       gap: 8px;
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
     }
 
     .modal-row {
@@ -1249,7 +1462,6 @@
       font-family: var(--mono);
       font-size: 0.78rem;
       font-weight: 600;
-      transition: border-color 0.15s, background 0.15s;
     }
 
     .modal-link:hover {
@@ -1257,56 +1469,56 @@
       background: var(--matrix-dim);
     }
 
-    /* Dedykowana wersja mobilna */
+    @media (max-width: 960px) {
+      body.tv-mode .workspace-main {
+        grid-template-columns: 1fr;
+      }
+      body.tv-mode #qsoMap {
+        height: 280px;
+      }
+    }
+
     @media (max-width: 760px) {
       body {
         padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       }
 
-      .container {
-        gap: 11px;
-      }
-
       header {
-        padding: 13px 14px;
+        padding: 12px 13px;
         gap: 10px;
       }
 
       .station-title h1 {
-        font-size: 1.32rem;
-      }
-
-      .station-specs {
-        font-size: 0.74rem;
-        gap: 4px 10px;
+        font-size: 1.3rem;
       }
 
       .header-right {
         width: 100%;
         justify-content: space-between;
-        gap: 7px;
+        gap: 6px;
       }
 
-      .clock-box {
-        font-size: 0.75rem;
-        padding: 7px 9px;
+      .clock-box, .status-pill {
+        font-size: 0.72rem;
+        padding: 6px 8px;
       }
 
-      .status-pill {
-        font-size: 0.73rem;
-        padding: 7px 9px;
+      .noc-strip {
+        padding: 9px 11px;
+        font-size: 0.71rem;
       }
 
-      .alert-controls-grid {
+      .audio-bar {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .alert-controls-grid, .stats-columns {
         grid-template-columns: 1fr;
       }
 
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .stats-columns {
-        grid-template-columns: 1fr;
       }
 
       .mobile-tg-bar {
@@ -1320,24 +1532,14 @@
 
       .tg-card {
         padding: 13px 14px;
-        gap: 10px;
       }
 
-      .tg-active-box {
-        padding: 10px 12px;
-        min-height: 58px;
-      }
-
-      .talker-call {
-        font-size: 1.1rem;
+      #qsoMap {
+        height: 230px;
       }
 
       .panel {
         padding: 13px 14px;
-      }
-
-      .panel-header h2 {
-        font-size: 0.88rem;
       }
 
       table, thead, tbody, tr, td {
@@ -1375,36 +1577,11 @@
         width: auto;
       }
 
-      td.col-station {
-        grid-area: station;
-        font-size: 0.9rem;
-      }
-
-      td.col-dur {
-        grid-area: dur;
-        font-size: 0.86rem;
-        align-self: center;
-      }
-
-      td.col-info {
-        grid-area: info;
-        font-size: 0.8rem;
-        color: var(--text);
-        padding-top: 2px;
-      }
-
-      td.col-tg {
-        grid-area: tg;
-        align-self: center;
-      }
-
-      td.col-time {
-        grid-area: time;
-        font-size: 0.72rem;
-        color: var(--muted);
-        text-align: right;
-        align-self: center;
-      }
+      td.col-station { grid-area: station; font-size: 0.9rem; }
+      td.col-dur { grid-area: dur; font-size: 0.85rem; align-self: center; }
+      td.col-info { grid-area: info; font-size: 0.79rem; color: var(--text); }
+      td.col-tg { grid-area: tg; align-self: center; }
+      td.col-time { grid-area: time; font-size: 0.71rem; color: var(--muted); text-align: right; align-self: center; }
 
       tr.empty-tr td {
         border: 1px dashed var(--border);
@@ -1412,9 +1589,9 @@
       }
 
       footer {
-        padding: 11px 13px;
+        padding: 10px 12px;
         gap: 6px 12px;
-        font-size: 0.74rem;
+        font-size: 0.73rem;
       }
 
       .footer-sep {
@@ -1440,15 +1617,6 @@
         padding: 18px 16px max(22px, env(safe-area-inset-bottom)) 16px;
         max-height: 82vh;
       }
-
-      .modal-link {
-        padding: 12px 14px;
-        font-size: 0.82rem;
-      }
-
-      .modal-close {
-        padding: 8px 13px;
-      }
     }
   </style>
 </head>
@@ -1460,7 +1628,7 @@
           <h1><button type="button" class="title-trigger" data-station-call="MB7IYW">MB7IYW</button></h1>
           <span id="gwBadge" class="badge">BRAMKA: SPRAWDZANIE</span>
           <span id="gwTgBadge" class="badge">TG: --</span>
-          <span id="verBadge" class="badge ver">v2.4.0</span>
+          <span id="verBadge" class="badge ver">v3.0.0</span>
         </div>
         <div class="station-specs">
           <span>145.33750 MHz</span>
@@ -1477,6 +1645,9 @@
           <span id="apiDot" class="dot"></span>
           <span id="apiStatus">ŁĄCZENIE</span>
         </div>
+        <button id="mapToggleBtn" type="button" class="tool-btn">
+          <span id="mapBtnLbl">Mapa</span>
+        </button>
         <button id="alertsToggleBtn" type="button" class="tool-btn">
           <span id="alertsDot" class="dot"></span>
           <span id="alertsBtnLbl">Alerty</span>
@@ -1484,6 +1655,7 @@
         <button id="statsToggleBtn" type="button" class="tool-btn">
           <span id="statsBtnLbl">Statystyki</span>
         </button>
+        <button id="tvToggleBtn" type="button" class="tool-btn">TV</button>
         <div class="lang-switch" role="group" aria-label="Language">
           <button id="langPlBtn" type="button" data-lang="pl">PL</button>
           <button id="langEnBtn" type="button" data-lang="en">EN</button>
@@ -1491,13 +1663,29 @@
       </div>
     </header>
 
+    <!-- Pasek NOC: Propagacja NOAA, Telemetria bramki, Audio + Oscyloskop -->
+    <section class="noc-strip" aria-label="Telemetria i audio">
+      <div class="noc-group">
+        <span id="solarChip" class="noc-chip">SFI -- · Kp --</span>
+        <span id="hwChip" class="noc-chip">HW: OCZEKIWANIE</span>
+        <span id="rfChip" class="noc-chip" style="display:none;">RF SQL</span>
+        <span id="dbChip" class="noc-chip">D1: --</span>
+      </div>
+      <div class="audio-bar">
+        <button id="audioPlayBtn" type="button">Odsłuch LIVE</button>
+        <canvas id="audioScope" class="audio-scope" width="112" height="24"></canvas>
+        <input id="audioVol" class="vol-slider" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+        <span id="audioStatusMsg" class="audio-msg">OFF</span>
+        <audio id="liveAudioEl" preload="none" crossorigin="anonymous"></audio>
+      </div>
+    </section>
+
     <!-- Panel Pager i Watchlist -->
     <section id="alertsPanel" class="drawer-panel" aria-label="Alerty i Watchlist">
       <div class="drawer-head">
         <h2 id="alertsPanelTitle">Pager i lista obserwowanych stacji (Watchlist)</h2>
         <button id="testBeepBtn" type="button">Test dźwięku</button>
       </div>
-
       <div class="alert-controls-grid">
         <div class="control-box">
           <span id="lblSound" class="control-label">Sygnał dźwiękowy</span>
@@ -1506,15 +1694,13 @@
           </div>
           <span id="soundHint" class="hint-text">Generowany lokalnie przez Web Audio API.</span>
         </div>
-
         <div class="control-box">
           <span id="lblNotify" class="control-label">Powiadomienia systemowe</span>
           <div class="control-row">
             <button id="notifyToggleBtn" type="button">WYŁĄCZONE</button>
           </div>
-          <span id="notifyHint" class="hint-text">Wymaga zgody przeglądarki (iOS: w trybie aplikacji).</span>
+          <span id="notifyHint" class="hint-text">Wymaga zgody przeglądarki (iOS: tryb PWA).</span>
         </div>
-
         <div class="control-box">
           <span id="lblAlertMode" class="control-label">Wyzwalanie alertu</span>
           <select id="alertModeSelect">
@@ -1525,7 +1711,6 @@
           <span id="modeHint" class="hint-text">Znaki z Watchlist zawsze wywołują podwójny ton.</span>
         </div>
       </div>
-
       <div class="watchlist-bar">
         <span id="lblWatchlist" class="control-label">Obserwowane znaki (Watchlist)</span>
         <form id="watchlistForm" class="watchlist-form">
@@ -1536,10 +1721,10 @@
       </div>
     </section>
 
-    <!-- Panel Statystyk i Wykresu 24h -->
+    <!-- Panel Statystyk -->
     <section id="statsPanel" class="drawer-panel" aria-label="Statystyki ruchu">
       <div class="drawer-head">
-        <h2 id="statsPanelTitle">Statystyki ruchu (ostatnie 250 transmisji)</h2>
+        <h2 id="statsPanelTitle">Statystyki ruchu (chmura D1 + sesja)</h2>
         <span id="statsRefHint" class="hint-text">Odniesienie dystansu: IO93</span>
       </div>
       <div id="statsKpiGrid" class="kpi-grid"></div>
@@ -1551,7 +1736,7 @@
         <div class="stats-box">
           <div id="statsTgTitle" class="stats-box-title">Udział grup TG</div>
           <div id="tgShareBars" class="bar-list"></div>
-          <div id="statsTopTitle" class="stats-box-title" style="margin-top:6px;">Najaktywniejsze stacje</div>
+          <div id="statsTopTitle" class="stats-box-title" style="margin-top:6px;">Top 5 stacji</div>
           <div id="topStationsList" class="top-list"></div>
         </div>
       </div>
@@ -1561,15 +1746,32 @@
 
     <div id="alertBox" class="alert-box"></div>
 
-    <section id="tgGrid" class="tg-grid" aria-label="Monitorowane grupy"></section>
+    <div class="workspace-main">
+      <!-- Radarowa mapa QSO -->
+      <section id="mapPanel" class="map-panel" aria-label="Mapa QSO">
+        <div class="map-head">
+          <h2 id="mapPanelTitle">Radarowa mapa QSO (ortodroma od IO93)</h2>
+          <div class="map-legend">
+            <span class="legend-item"><span class="dot online"></span><span>MB7IYW (IO93)</span></span>
+            <span class="legend-item"><span class="dot tx"></span><span id="legTx">Aktywne TX</span></span>
+            <span class="legend-item"><span class="dot cyan"></span><span id="legRecent">Ostatnie stacje</span></span>
+            <button id="mapFitBtn" type="button">Centruj</button>
+          </div>
+        </div>
+        <div id="qsoMap"></div>
+      </section>
+
+      <section id="tgGrid" class="tg-grid" aria-label="Monitorowane grupy"></section>
+    </div>
 
     <section class="panel">
       <div class="panel-header">
         <h2 id="logTitle">Ostatnia aktywność (wszystkie grupy)</h2>
         <div class="header-right">
           <button id="resetFilterBtn" type="button" style="display:none;">Pokaż wszystkie</button>
+          <button id="syncDbBtn" type="button">Sync D1</button>
           <button id="exportCsvBtn" type="button">Eksport CSV</button>
-          <button id="clearLogBtn" type="button">Wyczyść historię</button>
+          <button id="clearLogBtn" type="button">Wyczyść widok</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -1598,12 +1800,12 @@
       <span class="footer-sep" aria-hidden="true">|</span>
       <div class="footer-item">
         <span id="footVerLabel" class="footer-label">Wersja:</span>
-        <span id="footerVer" class="footer-val">v2.4.0</span>
+        <span id="footerVer" class="footer-val">v3.0.0</span>
       </div>
       <span class="footer-sep" aria-hidden="true">|</span>
       <div class="footer-item">
         <span id="footSrcLabel" class="footer-label">Źródło:</span>
-        <span class="footer-val">s1.d4a.uk + HamDB</span>
+        <span id="footerSources" class="footer-val">s1.d4a.uk + D1 + HamDB + NOAA</span>
       </div>
     </footer>
   </div>
@@ -1619,21 +1821,28 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const CONFIG = {
-      version: 'v2.4.1',
-      apiUrl: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
+      version: 'v3.0.0',
+      workerBase: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
+      audioStreamUrl: 'https://audio.szczepanik.uk/mb7iyw.mp3',
+      ukNodesUrl: './uk-nodes.json',
       hamDbBase: 'https://api.hamdb.org',
       hamDbApp: 'mb7iyw-monitor',
       gatewayCallsign: 'MB7IYW',
       gatewayGrid: 'IO93',
       pollIntervalMs: 2000,
+      dbSyncIntervalMs: 15000,
+      telemetryIntervalMs: 20000,
+      solarIntervalMs: 600000,
       maxHistory: 250,
       lookupTtlMs: 7 * 24 * 60 * 60 * 1000,
       storageKey: 'mb7iyw_last_heard_v1',
       langKey: 'mb7iyw_lang_v1',
       lookupCacheKey: 'mb7iyw_call_cache_v2',
       alertsKey: 'mb7iyw_alerts_v1',
+      hideBeforeKey: 'mb7iyw_hide_before_v1',
       talkgroups: [
         { id: 26102, name: 'UK NORTH', isDefault: true },
         { id: 26101, name: 'UK SOUTH', isDefault: false },
@@ -1667,8 +1876,25 @@
         apiConnecting: 'ŁĄCZENIE',
         apiError: 'BŁĄD API',
         apiOnline: (count) => 'ONLINE (' + count + ')',
+        mapBtn: 'Mapa',
         alertsBtn: 'Alerty',
         statsBtn: 'Statystyki',
+        mapPanelTitle: 'Radarowa mapa QSO (ortodroma od IO93)',
+        legTx: 'Aktywne TX',
+        legRecent: 'Ostatnie stacje',
+        mapFit: 'Centruj',
+        audioPlay: 'Odsłuch LIVE',
+        audioStop: 'Zatrzymaj',
+        audioOff: 'OFF',
+        audioConnecting: 'ŁĄCZENIE...',
+        audioPlaying: 'LIVE',
+        audioErr: 'OFFLINE (Blok C)',
+        hwWait: 'HW: OCZEKIWANIE',
+        hwStale: 'HW: BRAK SYGNAŁU',
+        rfOpen: 'RF SQL: OTWARTY',
+        rfIdle: 'RF: CISZA',
+        dbCloud: (n) => 'D1: ' + n,
+        dbLocal: 'D1: LOKALNIE',
         alertsPanelTitle: 'Pager i lista obserwowanych stacji (Watchlist)',
         testBeep: 'Test dźwięku',
         lblSound: 'Sygnał dźwiękowy',
@@ -1680,7 +1906,7 @@
         notifyOff: 'WYŁĄCZONE',
         notifyBlocked: 'ZABLOKOWANE',
         notifyUnsupported: 'NIEOBSŁUGIWANE',
-        notifyHint: 'Wymaga zgody przeglądarki (iOS: w trybie aplikacji).',
+        notifyHint: 'Wymaga zgody przeglądarki (iOS: tryb PWA).',
         lblAlertMode: 'Wyzwalanie alertu',
         modeAll: 'Wszystkie monitorowane grupy',
         modeSelected: 'Tylko wybrana grupa',
@@ -1690,7 +1916,7 @@
         watchPlaceholder: 'np. M7OYW, G0DEMO',
         watchAdd: 'Dodaj znak',
         watchEmpty: 'Brak dodanych znaków. Wpisz znak i kliknij Dodaj.',
-        statsPanelTitle: 'Statystyki ruchu (bufor 250 transmisji)',
+        statsPanelTitle: 'Statystyki ruchu (chmura D1 + sesja)',
         statsRefHint: (grid) => 'Odniesienie dystansu: ' + grid,
         kpiTotalTx: 'Transmisje',
         kpiAirTime: 'Łączny czas',
@@ -1725,8 +1951,9 @@
         logTitleAll: 'Ostatnia aktywność (wszystkie grupy)',
         logTitleFiltered: (id, name) => 'Ostatnia aktywność: TG ' + id + ' (' + name + ')',
         showAll: 'Pokaż wszystkie',
+        syncDb: 'Sync D1',
         exportCsv: 'Eksport CSV',
-        clearLog: 'Wyczyść historię',
+        clearLog: 'Wyczyść widok',
         thDateTime: 'Data i godzina',
         thCall: 'Stacja',
         thInfo: 'Dane na żywo',
@@ -1739,9 +1966,10 @@
         errorBanner: (msg) => 'Brak połączenia z reflektorem (' + msg + '). Ponowna próba automatycznie.',
         modalType: 'Typ stacji',
         modalFreq: 'Częstotliwość',
+        modalRxFreq: 'Częstotliwość RX',
         modalCtcss: 'Ton CTCSS',
         modalOp: 'Operator',
-        modalRegion: 'Region',
+        modalRegion: 'Region / QTH',
         modalNet: 'Sieć',
         modalGrid: 'Lokator',
         modalGeo: 'Dystans i azymut',
@@ -1776,8 +2004,25 @@
         apiConnecting: 'CONNECTING',
         apiError: 'API ERROR',
         apiOnline: (count) => 'ONLINE (' + count + ')',
+        mapBtn: 'Map',
         alertsBtn: 'Alerts',
         statsBtn: 'Stats',
+        mapPanelTitle: 'QSO Radar Map (great-circle from IO93)',
+        legTx: 'Active TX',
+        legRecent: 'Recent stations',
+        mapFit: 'Center',
+        audioPlay: 'Listen LIVE',
+        audioStop: 'Stop',
+        audioOff: 'OFF',
+        audioConnecting: 'CONNECTING...',
+        audioPlaying: 'LIVE',
+        audioErr: 'OFFLINE (Block C)',
+        hwWait: 'HW: STANDBY',
+        hwStale: 'HW: STALE',
+        rfOpen: 'RF SQL: OPEN',
+        rfIdle: 'RF: IDLE',
+        dbCloud: (n) => 'D1: ' + n,
+        dbLocal: 'D1: LOCAL',
         alertsPanelTitle: 'Pager & Station Watchlist',
         testBeep: 'Test beep',
         lblSound: 'Audio alert',
@@ -1789,7 +2034,7 @@
         notifyOff: 'DISABLED',
         notifyBlocked: 'BLOCKED',
         notifyUnsupported: 'UNSUPPORTED',
-        notifyHint: 'Requires browser permission (iOS: installed web app).',
+        notifyHint: 'Requires browser permission (iOS: PWA mode).',
         lblAlertMode: 'Alert trigger',
         modeAll: 'All monitored talkgroups',
         modeSelected: 'Selected talkgroup only',
@@ -1799,7 +2044,7 @@
         watchPlaceholder: 'e.g. M7OYW, G0DEMO',
         watchAdd: 'Add call',
         watchEmpty: 'No callsigns added yet. Enter a callsign above.',
-        statsPanelTitle: 'Traffic analytics (last 250 transmissions)',
+        statsPanelTitle: 'Traffic analytics (D1 cloud + session)',
         statsRefHint: (grid) => 'Distance reference: ' + grid,
         kpiTotalTx: 'Transmissions',
         kpiAirTime: 'Total air time',
@@ -1834,8 +2079,9 @@
         logTitleAll: 'Recent activity (all talkgroups)',
         logTitleFiltered: (id, name) => 'Recent activity: TG ' + id + ' (' + name + ')',
         showAll: 'Show all',
+        syncDb: 'Sync D1',
         exportCsv: 'Export CSV',
-        clearLog: 'Clear history',
+        clearLog: 'Clear view',
         thDateTime: 'Date & time',
         thCall: 'Station',
         thInfo: 'Live details',
@@ -1848,9 +2094,10 @@
         errorBanner: (msg) => 'Reflector connection error (' + msg + '). Retrying automatically.',
         modalType: 'Station type',
         modalFreq: 'Frequency',
+        modalRxFreq: 'RX frequency',
         modalCtcss: 'CTCSS tone',
         modalOp: 'Operator',
-        modalRegion: 'Region',
+        modalRegion: 'Region / QTH',
         modalNet: 'Network',
         modalGrid: 'Grid locator',
         modalGeo: 'Distance & bearing',
@@ -1880,14 +2127,25 @@
     const activeSessions = new Map();
     const pendingLookups = new Set();
     let callCache = loadCallCache();
+    let ukNodesDb = {};
     let historyLog = loadHistory();
     let alertSettings = loadAlertSettings();
     let currentLang = loadLanguage();
+    let hideBeforeTs = loadHideBeforeTs();
     let selectedTgFilter = null;
     let activeModalCall = null;
+    let mapOpen = window.innerWidth > 760;
     let alertsOpen = false;
     let statsOpen = false;
+    let tvMode = false;
     let audioCtx = null;
+    let streamAudioCtx = null;
+    let streamAnalyser = null;
+    let streamSourceConnected = false;
+    let scopeRafId = null;
+    let audioPlaying = false;
+    let leafletMap = null;
+    let mapDynamicLayer = null;
 
     let appState = {
       status: 'connecting',
@@ -1895,6 +2153,9 @@
       nodeCount: 0,
       dynamicTg: null,
       lastDynamicTg: null,
+      dbConnected: false,
+      solar: null,
+      telemetry: null,
       hasLoaded: false,
       lastUpdateDate: null,
       errorMessage: null
@@ -1917,6 +2178,24 @@
       footVerLabel: document.getElementById('footVerLabel'),
       footSrcLabel: document.getElementById('footSrcLabel'),
       clockLocal: document.getElementById('clockLocal'),
+      solarChip: document.getElementById('solarChip'),
+      hwChip: document.getElementById('hwChip'),
+      rfChip: document.getElementById('rfChip'),
+      dbChip: document.getElementById('dbChip'),
+      audioPlayBtn: document.getElementById('audioPlayBtn'),
+      audioScope: document.getElementById('audioScope'),
+      audioVol: document.getElementById('audioVol'),
+      audioStatusMsg: document.getElementById('audioStatusMsg'),
+      liveAudioEl: document.getElementById('liveAudioEl'),
+      mapToggleBtn: document.getElementById('mapToggleBtn'),
+      mapBtnLbl: document.getElementById('mapBtnLbl'),
+      mapPanel: document.getElementById('mapPanel'),
+      mapPanelTitle: document.getElementById('mapPanelTitle'),
+      legTx: document.getElementById('legTx'),
+      legRecent: document.getElementById('legRecent'),
+      mapFitBtn: document.getElementById('mapFitBtn'),
+      tvToggleBtn: document.getElementById('tvToggleBtn'),
+      syncDbBtn: document.getElementById('syncDbBtn'),
       clearLogBtn: document.getElementById('clearLogBtn'),
       exportCsvBtn: document.getElementById('exportCsvBtn'),
       resetFilterBtn: document.getElementById('resetFilterBtn'),
@@ -1996,10 +2275,17 @@
       const hrs = Math.floor(s / 3600);
       const mins = Math.floor((s % 3600) / 60);
       const secs = s % 60;
-      if (hrs > 0) {
-        return hrs + ':' + pad2(mins) + ':' + pad2(secs);
-      }
+      if (hrs > 0) return hrs + ':' + pad2(mins) + ':' + pad2(secs);
       return pad2(mins) + ':' + pad2(secs);
+    }
+
+    function formatUptimeShort(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      if (d > 0) return d + 'd ' + h + 'h';
+      const m = Math.floor((s % 3600) / 60);
+      return h + 'h ' + m + 'm';
     }
 
     function parseDurationToSec(val) {
@@ -2016,7 +2302,7 @@
       els.clockLocal.textContent = formatDateIso(now) + ' ' + formatTime24(now);
     }
 
-    /* Konwersja Maidenhead -> wspolrzedne, dystans i azymut */
+    /* Maidenhead + ortodroma */
     function gridToLatLon(rawGrid) {
       const g = String(rawGrid || '').trim().toUpperCase();
       if (!/^[A-R]{2}[0-9]{2}([A-X]{2})?$/.test(g)) return null;
@@ -2042,7 +2328,7 @@
       if (!dest) return null;
 
       if (dest.grid.slice(0, 4) === HOME_COORDS.grid.slice(0, 4) && dest.grid.length === 4) {
-        return { local: true, grid: dest.grid, km: 0, mi: 0, bearing: null, compass: '' };
+        return { local: true, grid: dest.grid, km: 0, mi: 0, bearing: null, compass: '', lat: dest.lat, lon: dest.lon };
       }
 
       const toRad = (deg) => deg * Math.PI / 180;
@@ -2055,7 +2341,7 @@
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
       const km = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
       if (km < 1) {
-        return { local: true, grid: dest.grid, km: 0, mi: 0, bearing: null, compass: '' };
+        return { local: true, grid: dest.grid, km: 0, mi: 0, bearing: null, compass: '', lat: dest.lat, lon: dest.lon };
       }
 
       const mi = Math.round(km * 0.621371);
@@ -2065,7 +2351,33 @@
       const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
       const compass = dirs[Math.round(bearing / 45) % 8];
 
-      return { local: false, grid: dest.grid, km, mi, bearing, compass };
+      return { local: false, grid: dest.grid, km, mi, bearing, compass, lat: dest.lat, lon: dest.lon };
+    }
+
+    function buildGreatCirclePoints(from, to, segments = 32) {
+      const toRad = (d) => d * Math.PI / 180;
+      const toDeg = (r) => r * 180 / Math.PI;
+      const p1 = toRad(from.lat), l1 = toRad(from.lon);
+      const p2 = toRad(to.lat), l2 = toRad(to.lon);
+
+      const x1 = Math.cos(p1) * Math.cos(l1), y1 = Math.cos(p1) * Math.sin(l1), z1 = Math.sin(p1);
+      const x2 = Math.cos(p2) * Math.cos(l2), y2 = Math.cos(p2) * Math.sin(l2), z2 = Math.sin(p2);
+      const dot = Math.min(1, Math.max(-1, x1 * x2 + y1 * y2 + z1 * z2));
+      const omega = Math.acos(dot);
+
+      if (omega < 0.001) return [[from.lat, from.lon], [to.lat, to.lon]];
+      const sinOmega = Math.sin(omega);
+      const pts = [];
+      for (let i = 0; i <= segments; i++) {
+        const f = i / segments;
+        const A = Math.sin((1 - f) * omega) / sinOmega;
+        const B = Math.sin(f * omega) / sinOmega;
+        const x = A * x1 + B * x2;
+        const y = A * y1 + B * y2;
+        const z = A * z1 + B * z2;
+        pts.push([toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))), toDeg(Math.atan2(y, x))]);
+      }
+      return pts;
     }
 
     function formatGeoShort(geo) {
@@ -2084,9 +2396,19 @@
     }
 
     function saveLanguage(lang) {
+      try { localStorage.setItem(CONFIG.langKey, lang); } catch (_) {}
+    }
+
+    function loadHideBeforeTs() {
       try {
-        localStorage.setItem(CONFIG.langKey, lang);
-      } catch (_) {}
+        const v = Number(localStorage.getItem(CONFIG.hideBeforeKey) || 0);
+        return Number.isNaN(v) ? 0 : v;
+      } catch (_) { return 0; }
+    }
+
+    function saveHideBeforeTs(val) {
+      hideBeforeTs = val;
+      try { localStorage.setItem(CONFIG.hideBeforeKey, String(val)); } catch (_) {}
     }
 
     function loadHistory() {
@@ -2094,9 +2416,7 @@
         const raw = localStorage.getItem(CONFIG.storageKey);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
-      } catch (_) {
-        return [];
-      }
+      } catch (_) { return []; }
     }
 
     function saveHistory() {
@@ -2110,9 +2430,7 @@
         const raw = localStorage.getItem(CONFIG.lookupCacheKey);
         const parsed = raw ? JSON.parse(raw) : {};
         return parsed && typeof parsed === 'object' ? parsed : {};
-      } catch (_) {
-        return {};
-      }
+      } catch (_) { return {}; }
     }
 
     function saveCallCache() {
@@ -2120,9 +2438,7 @@
         const now = Date.now();
         const pruned = {};
         for (const [k, v] of Object.entries(callCache)) {
-          if (v && v.ts && (now - v.ts) < CONFIG.lookupTtlMs) {
-            pruned[k] = v;
-          }
+          if (v && v.ts && (now - v.ts) < CONFIG.lookupTtlMs) pruned[k] = v;
         }
         callCache = pruned;
         localStorage.setItem(CONFIG.lookupCacheKey, JSON.stringify(callCache));
@@ -2143,18 +2459,14 @@
             ? parsed.watchlist.map(s => String(s).trim().toUpperCase()).filter(Boolean)
             : []
         };
-      } catch (_) {
-        return defaults;
-      }
+      } catch (_) { return defaults; }
     }
 
     function saveAlertSettings() {
-      try {
-        localStorage.setItem(CONFIG.alertsKey, JSON.stringify(alertSettings));
-      } catch (_) {}
+      try { localStorage.setItem(CONFIG.alertsKey, JSON.stringify(alertSettings)); } catch (_) {}
     }
 
-    /* Silnik audio i powiadomien */
+    /* Audio pager i oscyloskop strumienia */
     function ensureAudioContext() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -2162,9 +2474,7 @@
         if (!audioCtx) audioCtx = new Ctx();
         if (audioCtx.state === 'suspended') audioCtx.resume();
         return audioCtx;
-      } catch (_) {
-        return null;
-      }
+      } catch (_) { return null; }
     }
 
     function playTone(isPriority) {
@@ -2185,7 +2495,6 @@
           osc.start(now + startOffset);
           osc.stop(now + startOffset + dur + 0.02);
         };
-
         if (isPriority) {
           playNote(880, 0, 0.1, 0.12);
           playNote(1318.5, 0.12, 0.13, 0.13);
@@ -2193,6 +2502,116 @@
           playNote(660, 0, 0.11, 0.08);
         }
       } catch (_) {}
+    }
+
+    function drawIdleScope() {
+      const canvas = els.audioScope;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#040906';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#1a3d27';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height / 2);
+      ctx.lineTo(canvas.width, canvas.height / 2);
+      ctx.stroke();
+    }
+
+    function startScopeLoop() {
+      if (scopeRafId) cancelAnimationFrame(scopeRafId);
+      const canvas = els.audioScope;
+      const ctx = canvas.getContext('2d');
+      const buf = streamAnalyser ? new Uint8Array(streamAnalyser.fftSize) : null;
+
+      const renderFrame = () => {
+        if (!audioPlaying) {
+          drawIdleScope();
+          return;
+        }
+        ctx.fillStyle = '#040906';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#00e676';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+
+        if (streamAnalyser && buf) {
+          streamAnalyser.getByteTimeDomainData(buf);
+          const slice = canvas.width / buf.length;
+          let x = 0;
+          for (let i = 0; i < buf.length; i++) {
+            const v = buf[i] / 128.0;
+            const y = (v * canvas.height) / 2;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+            x += slice;
+          }
+        } else {
+          ctx.moveTo(0, canvas.height / 2);
+          ctx.lineTo(canvas.width, canvas.height / 2);
+        }
+        ctx.stroke();
+        scopeRafId = requestAnimationFrame(renderFrame);
+      };
+      renderFrame();
+    }
+
+    function stopLiveAudio(statusText) {
+      audioPlaying = false;
+      if (scopeRafId) {
+        cancelAnimationFrame(scopeRafId);
+        scopeRafId = null;
+      }
+      els.liveAudioEl.pause();
+      els.liveAudioEl.removeAttribute('src');
+      els.liveAudioEl.load();
+      els.audioPlayBtn.classList.remove('btn-live');
+      els.audioPlayBtn.textContent = t().audioPlay;
+      els.audioStatusMsg.textContent = statusText || t().audioOff;
+      drawIdleScope();
+    }
+
+    async function toggleLiveAudio() {
+      if (audioPlaying) {
+        stopLiveAudio(t().audioOff);
+        return;
+      }
+      if (!CONFIG.audioStreamUrl) {
+        els.audioStatusMsg.textContent = t().audioErr;
+        return;
+      }
+
+      els.audioStatusMsg.textContent = t().audioConnecting;
+      els.liveAudioEl.volume = Number(els.audioVol.value);
+      els.liveAudioEl.src = CONFIG.audioStreamUrl + '?t=' + Date.now();
+
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx && !streamAudioCtx) {
+          streamAudioCtx = new Ctx();
+        }
+        if (streamAudioCtx && streamAudioCtx.state === 'suspended') {
+          await streamAudioCtx.resume();
+        }
+        if (streamAudioCtx && !streamSourceConnected) {
+          const srcNode = streamAudioCtx.createMediaElementSource(els.liveAudioEl);
+          streamAnalyser = streamAudioCtx.createAnalyser();
+          streamAnalyser.fftSize = 256;
+          srcNode.connect(streamAnalyser);
+          streamAnalyser.connect(streamAudioCtx.destination);
+          streamSourceConnected = true;
+        }
+      } catch (_) {}
+
+      try {
+        await els.liveAudioEl.play();
+        audioPlaying = true;
+        els.audioPlayBtn.classList.add('btn-live');
+        els.audioPlayBtn.textContent = t().audioStop;
+        els.audioStatusMsg.textContent = t().audioPlaying;
+        startScopeLoop();
+      } catch (_) {
+        stopLiveAudio(t().audioErr);
+      }
     }
 
     function isCallWatched(rawCall) {
@@ -2207,21 +2626,12 @@
       const watched = isCallWatched(callsign);
 
       let shouldFire = false;
-      if (watched) {
-        shouldFire = true;
-      } else if (alertSettings.mode === 'all') {
-        shouldFire = true;
-      } else if (alertSettings.mode === 'selected') {
-        shouldFire = selectedTgFilter === null || selectedTgFilter === tgId;
-      } else if (alertSettings.mode === 'watchlist') {
-        shouldFire = false;
-      }
+      if (watched) shouldFire = true;
+      else if (alertSettings.mode === 'all') shouldFire = true;
+      else if (alertSettings.mode === 'selected') shouldFire = selectedTgFilter === null || selectedTgFilter === tgId;
 
       if (!shouldFire) return;
-
-      if (alertSettings.sound) {
-        playTone(watched);
-      }
+      if (alertSettings.sound) playTone(watched);
 
       if (alertSettings.notify && 'Notification' in window && Notification.permission === 'granted') {
         try {
@@ -2229,13 +2639,12 @@
           const tgLabel = tgObj ? tgObj.name : 'DTMF';
           const prefix = watched ? t().notifWatchPrefix : '';
           const title = prefix + t().notifTitle(callsign, tgId + ' ' + tgLabel);
-          const body = infoText || 'MB7IYW SVXLink Monitor';
-          new Notification(title, { body, tag: 'mb7iyw-tx-' + tgId });
+          new Notification(title, { body: infoText || 'MB7IYW SVXLink Monitor', tag: 'mb7iyw-tx-' + tgId });
         } catch (_) {}
       }
     }
 
-    /* Klasyfikacja stacji i HamDB */
+    /* Klasyfikacja stacji, ETCC JSON i HamDB */
     function inferOpCountry(base) {
       if (/^(M[0-9]|2[E-W][0-9]|G[0-9])/.test(base)) return 'UK';
       if (/^(SP|SQ|SO|SN|HF|3Z)[0-9]/.test(base)) return 'PL';
@@ -2258,57 +2667,30 @@
         || /^\d+$/.test(base);
 
       if (isSystemWord || !/^[A-Z0-9]{3,10}$/.test(base) || !/[A-Z]/.test(base) || !/[0-9]/.test(base)) {
-        return {
-          kind: 'sys',
-          badge: /^TRUNK/.test(full) ? 'TRUNK' : 'BRIDGE',
-          badgeClass: 'sys',
-          base: full,
-          useHamDb: false
-        };
+        return { kind: 'sys', badge: /^TRUNK/.test(full) ? 'TRUNK' : 'BRIDGE', badgeClass: 'sys', base: full, useHamDb: false };
       }
-
       if (/^MB[67][A-Z0-9]{2,4}$/.test(base)) {
         return { kind: 'uk_gw', badge: 'GW UK', badgeClass: 'infra', base, useHamDb: false };
       }
-
       if (/^GB[37][A-Z0-9]{2,4}$/.test(base)) {
         return { kind: 'uk_rpt', badge: 'RPT UK', badgeClass: 'infra', base, useHamDb: false };
       }
-
       if (/^SR[0-9][A-Z0-9]{1,4}$/.test(base)) {
         return { kind: 'pl_rpt', badge: 'RPT PL', badgeClass: 'infra', base, useHamDb: true };
       }
-
       if (suffix === 'L' || suffix === 'R') {
-        return {
-          kind: 'link_node',
-          badge: suffix === 'R' ? 'RPT' : 'LINK',
-          badgeClass: 'infra',
-          base,
-          useHamDb: true
-        };
+        return { kind: 'link_node', badge: suffix === 'R' ? 'RPT' : 'LINK', badgeClass: 'infra', base, useHamDb: true };
       }
-
       const cc = inferOpCountry(base);
-      return {
-        kind: 'op',
-        badge: cc ? ('OP ' + cc) : 'OP',
-        badgeClass: 'op',
-        base,
-        useHamDb: true
-      };
+      return { kind: 'op', badge: cc ? ('OP ' + cc) : 'OP', badgeClass: 'op', base, useHamDb: true };
     }
 
     function renderStationElement(rawCall, showBadge) {
       const cls = classifyStation(rawCall);
       const display = escapeHtml(rawCall);
       const watched = isCallWatched(rawCall);
-      const badgeHtml = showBadge
-        ? '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>'
-        : '';
-      const watchHtml = (showBadge && watched)
-        ? '<span class="type-tag watch">WATCH</span>'
-        : '';
+      const badgeHtml = showBadge ? '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>' : '';
+      const watchHtml = (showBadge && watched) ? '<span class="type-tag watch">WATCH</span>' : '';
 
       let btnClass = 'station-btn';
       if (cls.badgeClass === 'infra') btnClass += ' infra-btn';
@@ -2350,6 +2732,8 @@
       const cls = classifyStation(rawCall);
       const localEntry = CONFIG.localDirectory[cls.base];
       if (localEntry && localEntry.grid) return localEntry.grid;
+      const ukNode = ukNodesDb[cls.base];
+      if (ukNode && ukNode.g) return ukNode.g;
       if (reflectorGrid) return reflectorGrid;
       const cached = cls.base ? callCache[cls.base] : null;
       if (cached && cached.grid) return cached.grid;
@@ -2359,8 +2743,16 @@
     function getCachedSummary(rawCall, reflectorInfo) {
       const cls = classifyStation(rawCall);
       const localEntry = CONFIG.localDirectory[cls.base];
-      if (localEntry) {
-        return localEntry.region + ' | ' + localEntry.freq;
+      if (localEntry) return localEntry.region + ' | ' + localEntry.freq;
+
+      const ukNode = ukNodesDb[cls.base];
+      if (ukNode) {
+        const parts = [];
+        if (ukNode.q) parts.push(ukNode.q);
+        if (ukNode.f) parts.push(ukNode.f + ' MHz');
+        if (ukNode.c) parts.push('CTCSS ' + ukNode.c);
+        if (ukNode.g) parts.push(ukNode.g);
+        if (parts.length) return parts.join(' | ');
       }
 
       const now = Date.now();
@@ -2406,9 +2798,156 @@
       } finally {
         pendingLookups.delete(cls.base);
         renderGrid();
-        if (activeModalCall) {
-          renderModalContent(activeModalCall);
+        renderMapMarkers();
+        if (activeModalCall) renderModalContent(activeModalCall);
+      }
+    }
+
+    async function loadUkNodesDb() {
+      try {
+        const res = await fetch(CONFIG.ukNodesUrl, { cache: 'default' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          ukNodesDb = data;
+          renderGrid();
+          renderMapMarkers();
         }
+      } catch (_) {}
+    }
+
+    /* Mapa radarowa QSO (Leaflet) */
+    function initMapIfNeeded() {
+      if (leafletMap || typeof L === 'undefined') return;
+      const startLat = HOME_COORDS ? HOME_COORDS.lat : 53.5;
+      const startLon = HOME_COORDS ? HOME_COORDS.lon : -1.4;
+      leafletMap = L.map('qsoMap', {
+        center: [startLat, startLon],
+        zoom: 5,
+        zoomControl: true,
+        attributionControl: false
+      });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 13,
+        minZoom: 2
+      }).addTo(leafletMap);
+
+      if (HOME_COORDS) {
+        L.circleMarker([HOME_COORDS.lat, HOME_COORDS.lon], {
+          radius: 7,
+          color: '#00e676',
+          fillColor: '#00e676',
+          fillOpacity: 0.9,
+          weight: 2
+        }).bindPopup('<strong>MB7IYW</strong><br>145.33750 MHz · IO93').addTo(leafletMap);
+      }
+
+      mapDynamicLayer = L.layerGroup().addTo(leafletMap);
+    }
+
+    function renderMapMarkers(fitBounds = false) {
+      if ((!mapOpen && !tvMode) || typeof L === 'undefined') return;
+      initMapIfNeeded();
+      if (!leafletMap || !mapDynamicLayer) return;
+
+      mapDynamicLayer.clearLayers();
+      const bounds = [];
+      if (HOME_COORDS) bounds.push([HOME_COORDS.lat, HOME_COORDS.lon]);
+
+      const plotted = new Set([CONFIG.gatewayCallsign]);
+      const trackedIds = CONFIG.talkgroups.map(tg => tg.id);
+      if (appState.dynamicTg) trackedIds.push(appState.dynamicTg);
+
+      /* Aktywni nadawcy na czerwono + luk ortodromy */
+      for (const tgId of trackedIds) {
+        const talker = appState.nodes.find(n => n.tg === tgId && n.isTalker);
+        if (!talker) continue;
+        const grid = getStationGrid(talker.callsign, talker.grid);
+        const geo = computeGeoFromGrid(grid);
+        if (!geo) continue;
+
+        plotted.add(talker.callsign.toUpperCase());
+        bounds.push([geo.lat, geo.lon]);
+
+        if (HOME_COORDS && !geo.local) {
+          const arcPts = buildGreatCirclePoints(HOME_COORDS, geo, 32);
+          L.polyline(arcPts, {
+            color: '#00e676',
+            weight: 2.5,
+            opacity: 0.9,
+            dashArray: '6, 5'
+          }).addTo(mapDynamicLayer);
+        }
+
+        const info = getCachedSummary(talker.callsign, talker.info);
+        const popupHtml = '<strong>' + escapeHtml(talker.callsign) + ' (TX · TG ' + tgId + ')</strong>' +
+          (info ? '<br>' + escapeHtml(info) : '') +
+          '<br>' + escapeHtml(formatGeoShort(geo));
+
+        L.circleMarker([geo.lat, geo.lon], {
+          radius: 8,
+          color: '#ff3b4e',
+          fillColor: '#ff3b4e',
+          fillOpacity: 0.9,
+          weight: 2
+        }).bindPopup(popupHtml).addTo(mapDynamicLayer);
+      }
+
+      /* Ostatnie stacje z historii na turkusowo */
+      const visibleHist = getVisibleHistory().slice(0, 25);
+      for (const row of visibleHist) {
+        const up = String(row.callsign || '').toUpperCase();
+        if (!up || plotted.has(up)) continue;
+        const grid = getStationGrid(row.callsign, row.refGrid || '');
+        const geo = computeGeoFromGrid(grid);
+        if (!geo) continue;
+
+        plotted.add(up);
+        bounds.push([geo.lat, geo.lon]);
+
+        if (HOME_COORDS && !geo.local) {
+          const arcPts = buildGreatCirclePoints(HOME_COORDS, geo, 24);
+          L.polyline(arcPts, {
+            color: '#2dd4bf',
+            weight: 1.2,
+            opacity: 0.35
+          }).addTo(mapDynamicLayer);
+        }
+
+        const info = getCachedSummary(row.callsign, row.refInfo || '');
+        const popupHtml = '<strong>' + escapeHtml(row.callsign) + ' (TG ' + row.tg + ')</strong>' +
+          (info ? '<br>' + escapeHtml(info) : '') +
+          '<br>' + escapeHtml(formatGeoShort(geo));
+
+        L.circleMarker([geo.lat, geo.lon], {
+          radius: 5,
+          color: '#2dd4bf',
+          fillColor: '#2dd4bf',
+          fillOpacity: 0.75,
+          weight: 1.5
+        }).bindPopup(popupHtml).addTo(mapDynamicLayer);
+      }
+
+      if (fitBounds && bounds.length > 1) {
+        leafletMap.fitBounds(bounds, { padding: [26, 26], maxZoom: 8 });
+      } else if (fitBounds && HOME_COORDS) {
+        leafletMap.setView([HOME_COORDS.lat, HOME_COORDS.lon], 5);
+      }
+    }
+
+    function updateMapVisibility() {
+      const show = mapOpen || tvMode;
+      els.mapPanel.classList.toggle('open', show);
+      els.mapToggleBtn.classList.toggle('btn-active', mapOpen);
+      if (show) {
+        initMapIfNeeded();
+        setTimeout(() => {
+          if (leafletMap) {
+            leafletMap.invalidateSize();
+            renderMapMarkers(false);
+          }
+        }, 120);
       }
     }
 
@@ -2432,6 +2971,7 @@
       const dict = t();
       const cls = classifyStation(rawCall);
       const localEntry = CONFIG.localDirectory[cls.base] || null;
+      const ukNode = ukNodesDb[cls.base] || null;
       const liveNode = appState.nodes.find(n => n.callsign.toUpperCase() === rawCall.toUpperCase()) || null;
       const grid = getStationGrid(rawCall, liveNode ? liveNode.grid : '');
       const geo = computeGeoFromGrid(grid);
@@ -2445,10 +2985,7 @@
       const rows = [];
       const addRow = (k, v) => {
         if (!v) return;
-        rows.push(
-          '<div class="modal-row"><span class="modal-key">' + escapeHtml(k) +
-          '</span><span class="modal-val">' + v + '</span></div>'
-        );
+        rows.push('<div class="modal-row"><span class="modal-key">' + escapeHtml(k) + '</span><span class="modal-val">' + v + '</span></div>');
       };
 
       if (localEntry) {
@@ -2464,37 +3001,31 @@
         if (cls.kind === 'pl_rpt') typeDesc = dict.plRptHint;
         if (cls.kind === 'sys') typeDesc = dict.bridgeHint;
         addRow(dict.modalType, escapeHtml(typeDesc));
+        if (ukNode) {
+          if (ukNode.f) addRow(dict.modalFreq, escapeHtml(ukNode.f + ' MHz'));
+          if (ukNode.r) addRow(dict.modalRxFreq, escapeHtml(ukNode.r + ' MHz'));
+          if (ukNode.c) addRow(dict.modalCtcss, escapeHtml(ukNode.c + ' Hz'));
+          if (ukNode.q) addRow(dict.modalRegion, escapeHtml(ukNode.q));
+        }
       }
 
-      if (grid) {
-        addRow(dict.modalGrid, escapeHtml(grid));
-      }
-      if (geo) {
-        addRow(dict.modalGeo, escapeHtml(formatGeoShort(geo)));
-      }
+      if (grid) addRow(dict.modalGrid, escapeHtml(grid));
+      if (geo) addRow(dict.modalGeo, escapeHtml(formatGeoShort(geo)));
 
       if (liveNode) {
         addRow(dict.modalRefState, escapeHtml(liveNode.isTalker ? dict.modalStateTx : dict.modalStateOnline));
         addRow(dict.modalRefTg, escapeHtml(liveNode.tg ? ('TG ' + liveNode.tg) : 'STANDBY'));
-        if (liveNode.monitored.length) {
-          addRow(dict.modalRefMon, escapeHtml(liveNode.monitored.join(', ')));
-        }
-        if (liveNode.info) {
-          addRow(dict.modalRefMeta, escapeHtml(liveNode.info));
-        }
+        if (liveNode.monitored.length) addRow(dict.modalRefMon, escapeHtml(liveNode.monitored.join(', ')));
+        if (liveNode.info) addRow(dict.modalRefMeta, escapeHtml(liveNode.info));
       } else {
         addRow(dict.modalRefState, escapeHtml(dict.modalStateOffline));
       }
 
       if (cls.useHamDb) {
         const cached = callCache[cls.base];
-        if (pendingLookups.has(cls.base)) {
-          addRow(dict.modalHamDb, escapeHtml(dict.loadingInfo));
-        } else if (cached && cached.summary) {
-          addRow(dict.modalHamDb, escapeHtml(cached.summary));
-        } else {
-          addRow(dict.modalHamDb, escapeHtml(dict.modalNoHamDb));
-        }
+        if (pendingLookups.has(cls.base)) addRow(dict.modalHamDb, escapeHtml(dict.loadingInfo));
+        else if (cached && cached.summary) addRow(dict.modalHamDb, escapeHtml(cached.summary));
+        else addRow(dict.modalHamDb, escapeHtml(dict.modalNoHamDb));
       }
 
       els.modalRows.innerHTML = rows.join('');
@@ -2521,26 +3052,17 @@
       els.modalActions.innerHTML = actions.join('');
     }
 
-    /* Parsowanie strumienia reflektora i wykrywanie DTMF */
+    /* Strumien reflektora, D1, NOAA i telemetria */
     function extractNodes(payload) {
       const result = [];
       if (!payload || typeof payload !== 'object') return result;
-
-      let source = null;
-      if (payload.nodes && typeof payload.nodes === 'object') {
-        source = payload.nodes;
-      } else if (Array.isArray(payload)) {
-        source = payload;
-      } else {
-        source = payload;
-      }
+      const source = (payload.nodes && typeof payload.nodes === 'object') ? payload.nodes : payload;
 
       if (Array.isArray(source)) {
         for (const item of source) {
           if (!item || typeof item !== 'object') continue;
           const callsign = String(item.callsign || item.call || item.name || item.node || '').trim();
-          if (!callsign) continue;
-          result.push(normalizeNode(callsign, item));
+          if (callsign) result.push(normalizeNode(callsign, item));
         }
       } else {
         for (const [key, item] of Object.entries(source)) {
@@ -2568,34 +3090,21 @@
         : '';
 
       if (typeof location === 'string' && location.trim()) locParts.push(location.trim());
-      if (grid && !String(location).toUpperCase().includes(grid)) {
-        locParts.push(grid);
-      }
+      if (grid && !String(location).toUpperCase().includes(grid)) locParts.push(grid);
 
-      return {
-        callsign,
-        tg: Number(tgVal) || 0,
-        isTalker,
-        monitored,
-        grid,
-        info: locParts.join(' | ')
-      };
+      return { callsign, tg: Number(tgVal) || 0, isTalker, monitored, grid, info: locParts.join(' | ') };
     }
 
     function detectDynamicTg(nodes) {
       const gwNode = nodes.find(n => n.callsign.toUpperCase() === CONFIG.gatewayCallsign);
-      if (gwNode && gwNode.tg > 0 && !TG_MAP.has(gwNode.tg)) {
-        return gwNode.tg;
-      }
+      if (gwNode && gwNode.tg > 0 && !TG_MAP.has(gwNode.tg)) return gwNode.tg;
       return null;
     }
 
     function processSessions(nodes, nowMs, allowAlerts) {
       let historyChanged = false;
       const trackedIds = CONFIG.talkgroups.map(tg => tg.id);
-      if (appState.dynamicTg) {
-        trackedIds.push(appState.dynamicTg);
-      }
+      if (appState.dynamicTg) trackedIds.push(appState.dynamicTg);
       const trackedSet = new Set(trackedIds);
 
       for (const [sessionTg, existing] of Array.from(activeSessions.entries())) {
@@ -2620,9 +3129,7 @@
               tg: tgId,
               startedAt: nowMs
             });
-            if (allowAlerts) {
-              triggerTxAlert(activeTalker.callsign, tgId, getCachedSummary(activeTalker.callsign, activeTalker.info));
-            }
+            if (allowAlerts) triggerTxAlert(activeTalker.callsign, tgId, getCachedSummary(activeTalker.callsign, activeTalker.info));
           } else if (existing.callsign !== activeTalker.callsign) {
             pushHistory(existing, nowMs);
             historyChanged = true;
@@ -2633,9 +3140,7 @@
               tg: tgId,
               startedAt: nowMs
             });
-            if (allowAlerts) {
-              triggerTxAlert(activeTalker.callsign, tgId, getCachedSummary(activeTalker.callsign, activeTalker.info));
-            }
+            if (allowAlerts) triggerTxAlert(activeTalker.callsign, tgId, getCachedSummary(activeTalker.callsign, activeTalker.info));
           }
         } else if (existing) {
           pushHistory(existing, nowMs);
@@ -2643,8 +3148,9 @@
           activeSessions.delete(tgId);
         }
       }
-      if (historyChanged && statsOpen) {
-        renderStatsPanel();
+      if (historyChanged) {
+        if (statsOpen) renderStatsPanel();
+        setTimeout(() => syncCloudHistory(), 2200);
       }
     }
 
@@ -2652,7 +3158,7 @@
       const durationSec = Math.max(1, Math.round((endedAtMs - session.startedAt) / 1000));
       const tgInfo = TG_MAP.get(session.tg);
       const startDate = new Date(session.startedAt);
-      historyLog.unshift({
+      const newEntry = {
         ts: session.startedAt,
         date: formatDateIso(startDate),
         time: formatTime24(startDate),
@@ -2663,14 +3169,130 @@
         name: tgInfo ? tgInfo.name : 'DTMF',
         duration: formatDuration(durationSec),
         durationSec
-      });
-      if (historyLog.length > CONFIG.maxHistory) {
-        historyLog = historyLog.slice(0, CONFIG.maxHistory);
-      }
+      };
+      historyLog = mergeHistoryEntries([newEntry], historyLog);
       saveHistory();
     }
 
-    /* Renderowanie panelu alertow i watchlisty */
+    function mergeHistoryEntries(primary, secondary) {
+      const combined = [...primary, ...secondary];
+      combined.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+      const seen = new Set();
+      const deduped = [];
+      for (const item of combined) {
+        const bucket = Math.floor((Number(item.ts) || 0) / 5000);
+        const key = String(item.callsign || '').toUpperCase() + '|' + item.tg + '|' + bucket;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        deduped.push(item);
+        if (deduped.length >= CONFIG.maxHistory) break;
+      }
+      return deduped;
+    }
+
+    function getVisibleHistory() {
+      return hideBeforeTs ? historyLog.filter(r => (Number(r.ts) || 0) >= hideBeforeTs) : historyLog;
+    }
+
+    async function syncCloudHistory() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch(CONFIG.workerBase + '/api/history?limit=' + CONFIG.maxHistory, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        appState.dbConnected = Boolean(data && data.db);
+        if (data && Array.isArray(data.items) && data.items.length > 0) {
+          const normalized = data.items.map(row => {
+            const d = new Date(Number(row.ts));
+            const sec = Math.max(1, Number(row.duration_sec) || 1);
+            const tgNum = Number(row.tg) || 0;
+            const tgInfo = TG_MAP.get(tgNum);
+            return {
+              ts: Number(row.ts),
+              date: formatDateIso(d),
+              time: formatTime24(d),
+              callsign: row.callsign,
+              refInfo: row.ref_info || '',
+              refGrid: row.ref_grid || '',
+              tg: tgNum,
+              name: tgInfo ? tgInfo.name : (row.tg_name || 'DTMF'),
+              duration: formatDuration(sec),
+              durationSec: sec
+            };
+          });
+          historyLog = mergeHistoryEntries(normalized, historyLog);
+          saveHistory();
+        }
+        renderNocStrip();
+        renderHistory();
+        renderMapMarkers(false);
+        if (statsOpen) renderStatsPanel();
+      } catch (_) {}
+    }
+
+    async function pollSolar() {
+      try {
+        const res = await fetch(CONFIG.workerBase + '/api/solar');
+        if (!res.ok) return;
+        appState.solar = await res.json();
+        renderNocStrip();
+      } catch (_) {}
+    }
+
+    async function pollTelemetry() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch(CONFIG.workerBase + '/api/telemetry', { cache: 'no-store' });
+        if (!res.ok) return;
+        appState.telemetry = await res.json();
+        renderNocStrip();
+      } catch (_) {}
+    }
+
+    function renderNocStrip() {
+      const dict = t();
+      /* NOAA Solar */
+      if (appState.solar && (appState.solar.sfi !== null || appState.solar.kp !== null)) {
+        const sfi = appState.solar.sfi !== null ? Math.round(appState.solar.sfi) : '--';
+        const kp = appState.solar.kp !== null ? Number(appState.solar.kp).toFixed(1) : '--';
+        const cond = appState.solar.cond || '';
+        els.solarChip.innerHTML = 'SFI <strong>' + escapeHtml(sfi) + '</strong> · Kp <strong>' + escapeHtml(kp) + '</strong> ' + escapeHtml(cond);
+        els.solarChip.className = 'noc-chip ' + (cond === 'STORM' ? 'hot' : (cond === 'UNSETTLED' ? 'warn' : 'ok'));
+      } else {
+        els.solarChip.textContent = 'SFI -- · Kp --';
+        els.solarChip.className = 'noc-chip';
+      }
+
+      /* Hardware Telemetry */
+      const tel = appState.telemetry;
+      if (tel && tel.available) {
+        if (tel.stale) {
+          els.hwChip.textContent = dict.hwStale;
+          els.hwChip.className = 'noc-chip warn';
+        } else {
+          const tempStr = tel.cpu_temp !== null ? (Number(tel.cpu_temp).toFixed(1) + '°C') : '--';
+          const ramStr = tel.ram_pct !== null ? (Math.round(Number(tel.ram_pct)) + '%') : '--';
+          const upStr = tel.uptime_sec !== null ? formatUptimeShort(tel.uptime_sec) : '--';
+          const svxOk = Number(tel.svxlink_active) === 1;
+          els.hwChip.innerHTML = 'CPU <strong>' + escapeHtml(tempStr) + '</strong> · RAM <strong>' + escapeHtml(ramStr) + '</strong> · UP <strong>' + escapeHtml(upStr) + '</strong>';
+          els.hwChip.className = 'noc-chip ' + (!svxOk ? 'hot' : (Number(tel.cpu_temp) > 70 ? 'warn' : 'ok'));
+        }
+        els.rfChip.style.display = 'inline-flex';
+        const rfOpen = !tel.stale && Number(tel.rf_sql) === 1;
+        els.rfChip.textContent = rfOpen ? dict.rfOpen : dict.rfIdle;
+        els.rfChip.className = 'noc-chip ' + (rfOpen ? 'hot' : '');
+      } else {
+        els.hwChip.textContent = dict.hwWait;
+        els.hwChip.className = 'noc-chip';
+        els.rfChip.style.display = 'none';
+      }
+
+      /* D1 Cloud Status */
+      els.dbChip.textContent = appState.dbConnected ? dict.dbCloud(historyLog.length) : dict.dbLocal;
+      els.dbChip.className = 'noc-chip ' + (appState.dbConnected ? 'ok' : '');
+    }
+
+    /* Panele alertow i statystyk */
     function renderAlertsPanel() {
       const dict = t();
       const armed = alertSettings.sound || alertSettings.notify;
@@ -2713,18 +3335,14 @@
       els.watchlistInput.placeholder = dict.watchPlaceholder;
       els.watchlistAddBtn.textContent = dict.watchAdd;
 
-      renderWatchlistChips();
-    }
-
-    function renderWatchlistChips() {
       if (!alertSettings.watchlist.length) {
-        els.watchlistChips.innerHTML = '<span class="hint-text">' + escapeHtml(t().watchEmpty) + '</span>';
-        return;
+        els.watchlistChips.innerHTML = '<span class="hint-text">' + escapeHtml(dict.watchEmpty) + '</span>';
+      } else {
+        els.watchlistChips.innerHTML = alertSettings.watchlist.map(call =>
+          '<span class="watch-chip"><span>' + escapeHtml(call) + '</span>' +
+          '<button type="button" data-remove-watch="' + escapeHtml(call) + '" aria-label="Remove">x</button></span>'
+        ).join('');
       }
-      els.watchlistChips.innerHTML = alertSettings.watchlist.map(call =>
-        '<span class="watch-chip"><span>' + escapeHtml(call) + '</span>' +
-        '<button type="button" data-remove-watch="' + escapeHtml(call) + '" aria-label="Remove">x</button></span>'
-      ).join('');
     }
 
     function addToWatchlist(rawInput) {
@@ -2753,7 +3371,6 @@
       if (activeModalCall) renderModalContent(activeModalCall);
     }
 
-    /* Renderowanie panelu statystyk */
     function renderStatsPanel() {
       const dict = t();
       els.statsToggleBtn.classList.toggle('btn-active', statsOpen);
@@ -2767,7 +3384,8 @@
 
       if (!statsOpen) return;
 
-      const totalTx = historyLog.length;
+      const sourceRows = getVisibleHistory();
+      const totalTx = sourceRows.length;
       let totalSec = 0;
       const hours = new Array(24).fill(0);
       const tgCounts = new Map(CONFIG.talkgroups.map(tg => [tg.id, { count: 0, sec: 0, name: tg.name }]));
@@ -2775,22 +3393,17 @@
       const dynBucket = { count: 0, sec: 0 };
       const stationCounts = new Map();
 
-      for (const row of historyLog) {
+      for (const row of sourceRows) {
         const sec = parseDurationToSec(row.durationSec ?? row.duration);
         totalSec += sec;
 
         let hr = -1;
-        if (row.ts) {
-          hr = new Date(row.ts).getHours();
-        } else if (row.time) {
-          hr = parseInt(String(row.time).split(':')[0], 10);
-        }
+        if (row.ts) hr = new Date(row.ts).getHours();
+        else if (row.time) hr = parseInt(String(row.time).split(':')[0], 10);
         if (hr >= 0 && hr < 24) hours[hr] += 1;
 
         const tgIdNum = Number(row.tg);
-        if (tgIdNum > 0) {
-          allTgActivity.set(tgIdNum, (allTgActivity.get(tgIdNum) || 0) + 1);
-        }
+        if (tgIdNum > 0) allTgActivity.set(tgIdNum, (allTgActivity.get(tgIdNum) || 0) + 1);
 
         const tgRec = tgCounts.get(tgIdNum);
         if (tgRec) {
@@ -2812,7 +3425,6 @@
 
       const sortedAllTgs = Array.from(allTgActivity.entries()).sort((a, b) => b[1] - a[1]);
       const topTg = sortedAllTgs.length ? ('TG ' + sortedAllTgs[0][0]) : '--';
-
       const sortedStations = Array.from(stationCounts.values()).sort((a, b) => b.count - a.count || b.sec - a.sec);
       const topStation = sortedStations.length ? sortedStations[0].call : '--';
 
@@ -2853,15 +3465,12 @@
       }
 
       els.tgShareBars.innerHTML = barRows.join('');
-
-      if (!sortedStations.length) {
-        els.topStationsList.innerHTML = '<span class="hint-text">' + escapeHtml(dict.statsNoData) + '</span>';
-      } else {
-        els.topStationsList.innerHTML = sortedStations.slice(0, 5).map(st =>
-          '<div class="top-row">' + renderStationElement(st.call, true) +
-          '<span class="top-meta">' + st.count + ' TX · ' + formatDuration(st.sec) + '</span></div>'
-        ).join('');
-      }
+      els.topStationsList.innerHTML = !sortedStations.length
+        ? '<span class="hint-text">' + escapeHtml(dict.statsNoData) + '</span>'
+        : sortedStations.slice(0, 5).map(st =>
+            '<div class="top-row">' + renderStationElement(st.call, true) +
+            '<span class="top-meta">' + st.count + ' TX · ' + formatDuration(st.sec) + '</span></div>'
+          ).join('');
     }
 
     /* Eksport CSV */
@@ -2872,10 +3481,8 @@
     }
 
     function exportHistoryCsv() {
-      const rows = selectedTgFilter
-        ? historyLog.filter(item => item.tg === selectedTgFilter)
-        : historyLog;
-
+      const baseRows = getVisibleHistory();
+      const rows = selectedTgFilter ? baseRows.filter(item => item.tg === selectedTgFilter) : baseRows;
       const header = ['Date', 'Time', 'Callsign', 'Details', 'Grid', 'Distance_km', 'Bearing_deg', 'TG', 'TG_Name', 'Duration'];
       const lines = [header.map(escapeCsvCell).join(',')];
 
@@ -2884,25 +3491,17 @@
         const geo = computeGeoFromGrid(grid);
         const details = getCachedSummary(row.callsign, row.refInfo || '');
         lines.push([
-          row.date || '',
-          row.time || '',
-          row.callsign || '',
-          details,
-          grid,
-          geo && !geo.local ? geo.km : '',
-          geo && geo.bearing !== null ? geo.bearing : '',
-          row.tg || '',
-          row.name || '',
-          row.duration || ''
+          row.date || '', row.time || '', row.callsign || '', details, grid,
+          geo && !geo.local ? geo.km : '', geo && geo.bearing !== null ? geo.bearing : '',
+          row.tg || '', row.name || '', row.duration || ''
         ].map(escapeCsvCell).join(','));
       }
 
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const stamp = formatDateIso(new Date());
       a.href = url;
-      a.download = 'MB7IYW_log_' + (selectedTgFilter ? ('TG' + selectedTgFilter + '_') : '') + stamp + '.csv';
+      a.download = 'MB7IYW_log_' + (selectedTgFilter ? ('TG' + selectedTgFilter + '_') : '') + formatDateIso(new Date()) + '.csv';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2922,9 +3521,18 @@
       els.footSrcLabel.textContent = dict.footSrcLabel;
       els.modalCloseBtn.setAttribute('aria-label', dict.btnClose);
 
+      els.mapBtnLbl.textContent = dict.mapBtn;
+      els.mapPanelTitle.textContent = dict.mapPanelTitle;
+      els.legTx.textContent = dict.legTx;
+      els.legRecent.textContent = dict.legRecent;
+      els.mapFitBtn.textContent = dict.mapFit;
+      els.audioPlayBtn.textContent = audioPlaying ? dict.audioStop : dict.audioPlay;
+      if (!audioPlaying) els.audioStatusMsg.textContent = dict.audioOff;
+
       els.langPlBtn.classList.toggle('lang-active', currentLang === 'pl');
       els.langEnBtn.classList.toggle('lang-active', currentLang === 'en');
       els.resetFilterBtn.textContent = dict.showAll;
+      els.syncDbBtn.textContent = dict.syncDb;
       els.exportCsvBtn.textContent = dict.exportCsv;
       els.clearLogBtn.textContent = dict.clearLog;
       els.thDateTime.textContent = dict.thDateTime;
@@ -2935,6 +3543,7 @@
 
       renderApiStatus();
       renderFooterTime();
+      renderNocStrip();
       renderAlertsPanel();
       renderStatsPanel();
     }
@@ -2958,26 +3567,21 @@
     }
 
     function renderFooterTime() {
-      if (!appState.lastUpdateDate) {
-        els.lastUpdate.textContent = '--:--:--';
-        return;
-      }
-      els.lastUpdate.textContent = formatDateIso(appState.lastUpdateDate) + ' ' + formatTime24(appState.lastUpdateDate);
+      els.lastUpdate.textContent = appState.lastUpdateDate
+        ? (formatDateIso(appState.lastUpdateDate) + ' ' + formatTime24(appState.lastUpdateDate))
+        : '--:--:--';
     }
 
     function renderMobileTgBar() {
       const dict = t();
       const nodes = appState.nodes;
-      const allBtn =
-        '<button type="button" class="tg-pill-btn ' + (selectedTgFilter === null ? 'selected' : '') + '" data-pill-tg="all">' +
-        escapeHtml(dict.allShort) + '</button>';
+      const allBtn = '<button type="button" class="tg-pill-btn ' + (selectedTgFilter === null ? 'selected' : '') + '" data-pill-tg="all">' + escapeHtml(dict.allShort) + '</button>';
 
       const tgBtns = CONFIG.talkgroups.map(tg => {
         const isTx = nodes.some(n => n.tg === tg.id && n.isTalker);
         const isSel = selectedTgFilter === tg.id;
         return '<button type="button" class="tg-pill-btn ' + (isSel ? 'selected ' : '') + (isTx ? 'is-tx' : '') + '" data-pill-tg="' + tg.id + '">' +
-          (isTx ? '<span class="dot tx"></span>' : '') +
-          '<span>' + tg.id + '</span></button>';
+          (isTx ? '<span class="dot tx"></span>' : '') + '<span>' + tg.id + '</span></button>';
       });
 
       if (appState.dynamicTg) {
@@ -2986,8 +3590,7 @@
         const isSel = selectedTgFilter === dynId;
         tgBtns.push(
           '<button type="button" class="tg-pill-btn is-dyn ' + (isSel ? 'selected ' : '') + (isTx ? 'is-tx' : '') + '" data-pill-tg="' + dynId + '">' +
-          (isTx ? '<span class="dot tx"></span>' : '<span class="dot cyan"></span>') +
-          '<span>DTMF ' + dynId + '</span></button>'
+          (isTx ? '<span class="dot tx"></span>' : '<span class="dot cyan"></span>') + '<span>DTMF ' + dynId + '</span></button>'
         );
       }
 
@@ -3023,9 +3626,7 @@
 
       const stateDotClass = activeTalker ? 'tx' : (isDynamic ? 'cyan' : '');
       const stateLabel = activeTalker ? dict.txActive : (isDynamic ? dict.dynStateActive : dict.idleState);
-      const subLine = isDynamic
-        ? dict.dynActiveSub(tgId)
-        : ('TG ' + tgId + (cardConfig.isDefault ? dict.defaultTag : ''));
+      const subLine = isDynamic ? dict.dynActiveSub(tgId) : ('TG ' + tgId + (cardConfig.isDefault ? dict.defaultTag : ''));
 
       return `
         <article class="${classes.join(' ')}" data-tg="${tgId}">
@@ -3059,10 +3660,7 @@
 
     function renderDynamicIdleCardHtml() {
       const dict = t();
-      const subText = appState.lastDynamicTg
-        ? dict.dynLastUsed(appState.lastDynamicTg)
-        : dict.dynIdleSub;
-
+      const subText = appState.lastDynamicTg ? dict.dynLastUsed(appState.lastDynamicTg) : dict.dynIdleSub;
       return `
         <article class="tg-card dynamic-idle">
           <div class="tg-top">
@@ -3070,19 +3668,12 @@
               <div class="tg-name">${escapeHtml(dict.dynCardTitle)}</div>
               <div class="tg-number">${escapeHtml(subText)}</div>
             </div>
-            <div class="tg-state">
-              <span class="dot"></span>
-              <span>${escapeHtml(dict.dynStateIdle)}</span>
-            </div>
+            <div class="tg-state"><span class="dot"></span><span>${escapeHtml(dict.dynStateIdle)}</span></div>
           </div>
           <div class="tg-active-box">
-            <div class="talker-wrap">
-              <div class="talker-call idle">${escapeHtml(dict.dynWaiting)}</div>
-            </div>
+            <div class="talker-wrap"><div class="talker-call idle">${escapeHtml(dict.dynWaiting)}</div></div>
           </div>
-          <div class="tg-meta">
-            <span class="hint-text">${escapeHtml(dict.dynHint)}</span>
-          </div>
+          <div class="tg-meta"><span class="hint-text">${escapeHtml(dict.dynHint)}</span></div>
         </article>
       `;
     }
@@ -3102,9 +3693,7 @@
         const isGwOnDyn = Boolean(appState.dynamicTg && gwNode.tg === appState.dynamicTg);
         els.gwBadge.textContent = gwNode.isTalker ? dict.gwTx : dict.gwOnline;
         els.gwBadge.className = 'badge ' + (gwNode.isTalker ? 'tx' : 'ok');
-        els.gwTgBadge.textContent = gwNode.tg
-          ? ('TG: ' + gwNode.tg + (isGwOnDyn ? ' DTMF' : ''))
-          : dict.tgStandby;
+        els.gwTgBadge.textContent = gwNode.tg ? ('TG: ' + gwNode.tg + (isGwOnDyn ? ' DTMF' : '')) : dict.tgStandby;
         els.gwTgBadge.className = 'badge' + (isGwOnDyn ? ' dyn' : (gwNode.tg ? ' ok' : ''));
       } else {
         els.gwBadge.textContent = dict.gwNotListed;
@@ -3125,14 +3714,12 @@
 
     function renderHistory() {
       const dict = t();
-      const filtered = selectedTgFilter
-        ? historyLog.filter(item => item.tg === selectedTgFilter)
-        : historyLog;
+      const baseRows = getVisibleHistory();
+      const filtered = selectedTgFilter ? baseRows.filter(item => item.tg === selectedTgFilter) : baseRows;
 
       if (selectedTgFilter) {
         const info = TG_MAP.get(selectedTgFilter);
-        const filterName = info ? info.name : 'DTMF';
-        els.logTitle.textContent = dict.logTitleFiltered(selectedTgFilter, filterName);
+        els.logTitle.textContent = dict.logTitleFiltered(selectedTgFilter, info ? info.name : 'DTMF');
         els.resetFilterBtn.style.display = 'inline-block';
       } else {
         els.logTitle.textContent = dict.logTitleAll;
@@ -3144,7 +3731,8 @@
         return;
       }
 
-      const visibleRows = filtered.slice(0, 60);
+      const maxRows = tvMode ? 8 : 60;
+      const visibleRows = filtered.slice(0, maxRows);
       visibleRows.slice(0, 12).forEach(row => ensureLiveLookup(row.callsign));
 
       els.logBody.innerHTML = visibleRows.map(row => {
@@ -3173,9 +3761,7 @@
       const now = Date.now();
       for (const [tgId, session] of activeSessions.entries()) {
         const el = document.querySelector('[data-timer-tg="' + tgId + '"]');
-        if (el) {
-          el.textContent = formatDuration((now - session.startedAt) / 1000);
-        }
+        if (el) el.textContent = formatDuration((now - session.startedAt) / 1000);
       }
     }
 
@@ -3185,14 +3771,31 @@
       saveLanguage(lang);
       renderStaticChrome();
       renderGrid();
-      if (activeModalCall) {
-        renderModalContent(activeModalCall);
-      }
+      if (activeModalCall) renderModalContent(activeModalCall);
     }
 
     function toggleTgFilter(tgId) {
       selectedTgFilter = (tgId === null || selectedTgFilter === tgId) ? null : tgId;
       renderGrid();
+    }
+
+    function toggleTvMode() {
+      tvMode = !tvMode;
+      document.body.classList.toggle('tv-mode', tvMode);
+      els.tvToggleBtn.classList.toggle('btn-active', tvMode);
+      if (tvMode) {
+        alertsOpen = false;
+        statsOpen = false;
+        renderAlertsPanel();
+        renderStatsPanel();
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      renderHistory();
+      updateMapVisibility();
     }
 
     async function pollReflector() {
@@ -3201,10 +3804,8 @@
       const wasLoaded = appState.hasLoaded;
 
       try {
-        const response = await fetch(CONFIG.apiUrl, { cache: 'no-store' });
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
-        }
+        const response = await fetch(CONFIG.workerBase, { cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
         const nodes = extractNodes(data);
         const dynTg = detectDynamicTg(nodes);
@@ -3213,9 +3814,7 @@
         appState.nodes = nodes;
         appState.nodeCount = nodes.length;
         appState.dynamicTg = dynTg;
-        if (dynTg) {
-          appState.lastDynamicTg = dynTg;
-        }
+        if (dynTg) appState.lastDynamicTg = dynTg;
         appState.hasLoaded = true;
         appState.errorMessage = null;
         appState.lastUpdateDate = new Date(nowMs);
@@ -3224,9 +3823,8 @@
         renderApiStatus();
         renderFooterTime();
         renderGrid();
-        if (activeModalCall) {
-          renderModalContent(activeModalCall);
-        }
+        renderMapMarkers(false);
+        if (activeModalCall) renderModalContent(activeModalCall);
       } catch (err) {
         appState.status = 'error';
         appState.errorMessage = err.message;
@@ -3237,6 +3835,23 @@
     /* Zdarzenia UI */
     els.langPlBtn.addEventListener('click', () => setLanguage('pl'));
     els.langEnBtn.addEventListener('click', () => setLanguage('en'));
+    els.tvToggleBtn.addEventListener('click', toggleTvMode);
+    els.audioPlayBtn.addEventListener('click', toggleLiveAudio);
+
+    els.audioVol.addEventListener('input', (e) => {
+      els.liveAudioEl.volume = Number(e.target.value);
+    });
+
+    els.liveAudioEl.addEventListener('error', () => {
+      if (audioPlaying) stopLiveAudio(t().audioErr);
+    });
+
+    els.mapToggleBtn.addEventListener('click', () => {
+      mapOpen = !mapOpen;
+      updateMapVisibility();
+    });
+
+    els.mapFitBtn.addEventListener('click', () => renderMapMarkers(true));
 
     els.alertsToggleBtn.addEventListener('click', () => {
       alertsOpen = !alertsOpen;
@@ -3255,15 +3870,11 @@
     els.soundToggleBtn.addEventListener('click', () => {
       alertSettings.sound = !alertSettings.sound;
       saveAlertSettings();
-      if (alertSettings.sound) {
-        playTone(false);
-      }
+      if (alertSettings.sound) playTone(false);
       renderAlertsPanel();
     });
 
-    els.testBeepBtn.addEventListener('click', () => {
-      playTone(true);
-    });
+    els.testBeepBtn.addEventListener('click', () => playTone(true));
 
     els.notifyToggleBtn.addEventListener('click', async () => {
       if (!('Notification' in window)) return;
@@ -3289,34 +3900,43 @@
       }
     });
 
-    els.alertModeSelect.addEventListener('change', (event) => {
-      alertSettings.mode = event.target.value;
+    els.alertModeSelect.addEventListener('change', (e) => {
+      alertSettings.mode = e.target.value;
       saveAlertSettings();
     });
 
-    els.watchlistForm.addEventListener('submit', (event) => {
-      event.preventDefault();
+    els.watchlistForm.addEventListener('submit', (e) => {
+      e.preventDefault();
       addToWatchlist(els.watchlistInput.value);
       els.watchlistInput.value = '';
     });
 
-    els.watchlistChips.addEventListener('click', (event) => {
-      const btn = event.target.closest('[data-remove-watch]');
-      if (!btn) return;
-      removeFromWatchlist(btn.dataset.removeWatch);
+    els.watchlistChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-watch]');
+      if (btn) removeFromWatchlist(btn.dataset.removeWatch);
+    });
+
+    els.syncDbBtn.addEventListener('click', () => {
+      saveHideBeforeTs(0);
+      syncCloudHistory();
     });
 
     els.exportCsvBtn.addEventListener('click', exportHistoryCsv);
+    els.resetFilterBtn.addEventListener('click', () => toggleTgFilter(null));
+
+    els.clearLogBtn.addEventListener('click', () => {
+      saveHideBeforeTs(Date.now());
+      renderHistory();
+      renderMapMarkers(false);
+      if (statsOpen) renderStatsPanel();
+    });
 
     document.body.addEventListener('click', (event) => {
       const modalWatchBtn = event.target.closest('[data-modal-watch]');
       if (modalWatchBtn) {
         const target = modalWatchBtn.dataset.modalWatch;
-        if (isCallWatched(target)) {
-          removeFromWatchlist(target);
-        } else {
-          addToWatchlist(target);
-        }
+        if (isCallWatched(target)) removeFromWatchlist(target);
+        else addToWatchlist(target);
         return;
       }
 
@@ -3330,59 +3950,54 @@
       const pillBtn = event.target.closest('[data-pill-tg]');
       if (pillBtn) {
         const val = pillBtn.dataset.pillTg;
-        if (val === 'all') {
-          toggleTgFilter(null);
-        } else {
+        if (val === 'all') toggleTgFilter(null);
+        else {
           const id = Number(val);
           toggleTgFilter(id);
           const targetCard = document.querySelector('.tg-card[data-tg="' + id + '"]');
-          if (targetCard && selectedTgFilter === id) {
-            targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
+          if (targetCard && selectedTgFilter === id) targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         return;
       }
 
       const card = event.target.closest('.tg-card[data-tg]');
-      if (card) {
-        toggleTgFilter(Number(card.dataset.tg));
-      }
-    });
-
-    els.resetFilterBtn.addEventListener('click', () => toggleTgFilter(null));
-
-    els.clearLogBtn.addEventListener('click', () => {
-      historyLog = [];
-      saveHistory();
-      renderHistory();
-      if (statsOpen) renderStatsPanel();
+      if (card) toggleTgFilter(Number(card.dataset.tg));
     });
 
     els.modalCloseBtn.addEventListener('click', closeStationModal);
-
-    els.stationModal.addEventListener('click', (event) => {
-      if (event.target === els.stationModal) {
-        closeStationModal();
-      }
+    els.stationModal.addEventListener('click', (e) => {
+      if (e.target === els.stationModal) closeStationModal();
     });
 
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && activeModalCall) {
-        closeStationModal();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (activeModalCall) closeStationModal();
+        else if (tvMode) toggleTvMode();
       }
     });
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         pollReflector();
+        syncCloudHistory();
+        pollTelemetry();
       }
     });
 
+    drawIdleScope();
     updateClock();
     renderStaticChrome();
     renderGrid();
+    updateMapVisibility();
+    loadUkNodesDb();
     pollReflector();
+    syncCloudHistory();
+    pollSolar();
+    pollTelemetry();
     setInterval(pollReflector, CONFIG.pollIntervalMs);
+    setInterval(syncCloudHistory, CONFIG.dbSyncIntervalMs);
+    setInterval(pollTelemetry, CONFIG.telemetryIntervalMs);
+    setInterval(pollSolar, CONFIG.solarIntervalMs);
     setInterval(() => {
       updateClock();
       updateTimers();
