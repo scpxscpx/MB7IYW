@@ -21,6 +21,8 @@
       --matrix-bright: #4aff9c;
       --matrix-dim: rgba(0, 230, 118, 0.12);
       --matrix-glow: rgba(0, 230, 118, 0.25);
+      --cyan: #2dd4bf;
+      --cyan-dim: rgba(45, 212, 191, 0.12);
       --red: #ff3b4e;
       --red-dim: rgba(255, 59, 78, 0.16);
       --amber: #f5b041;
@@ -55,7 +57,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -95,6 +97,11 @@
       font-weight: 700;
       color: var(--matrix);
       text-shadow: 0 0 12px var(--matrix-glow);
+    }
+
+    .station-title h1 a {
+      color: inherit;
+      text-decoration: none;
     }
 
     .badge {
@@ -151,28 +158,17 @@
     }
 
     .clock-box {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      padding: 5px 11px;
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
       border-radius: 6px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       font-family: var(--mono);
-      line-height: 1.25;
-    }
-
-    .clock-local {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--matrix-bright);
       letter-spacing: 0.04em;
-    }
-
-    .clock-utc {
-      font-size: 0.7rem;
-      color: var(--muted);
-      letter-spacing: 0.05em;
     }
 
     .status-pill {
@@ -266,6 +262,45 @@
       color: var(--matrix-bright);
     }
 
+    .entity-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .type-tag {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--muted);
+      vertical-align: middle;
+    }
+
+    .type-tag.infra {
+      color: var(--cyan);
+      border-color: rgba(45, 212, 191, 0.45);
+      background: var(--cyan-dim);
+    }
+
+    .type-tag.op {
+      color: var(--matrix);
+      border-color: rgba(0, 230, 118, 0.4);
+      background: var(--matrix-dim);
+    }
+
+    .type-tag.sys {
+      color: var(--amber);
+      border-color: rgba(245, 176, 65, 0.45);
+      background: var(--amber-dim);
+    }
+
     a.call-link {
       color: inherit;
       text-decoration: none;
@@ -273,9 +308,23 @@
       transition: color 0.15s, border-color 0.15s;
     }
 
+    a.call-link.infra-link {
+      border-bottom-color: rgba(45, 212, 191, 0.5);
+    }
+
     a.call-link:hover {
       color: var(--matrix-bright);
       border-bottom-color: var(--matrix-bright);
+    }
+
+    a.call-link.infra-link:hover {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+    }
+
+    .sys-call {
+      color: var(--amber);
+      cursor: default;
     }
 
     .alert-box {
@@ -377,7 +426,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      min-height: 58px;
+      min-height: 62px;
     }
 
     .tg-card.transmitting .tg-active-box {
@@ -388,16 +437,20 @@
     .talker-wrap {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
     }
 
     .talker-call {
       font-family: var(--mono);
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--matrix-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .tg-card.transmitting .talker-call {
@@ -481,7 +534,7 @@
       width: 100%;
       border-collapse: collapse;
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
     }
 
     th, td {
@@ -494,9 +547,16 @@
     th {
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    td.info-cell {
+      color: var(--muted);
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     tbody tr:hover {
@@ -535,9 +595,6 @@
       header {
         padding: 14px;
       }
-      .clock-box {
-        align-items: flex-start;
-      }
     }
   </style>
 </head>
@@ -546,24 +603,21 @@
     <header>
       <div class="station-id">
         <div class="station-title">
-          <h1>MB7IYW</h1>
+          <h1><a href="https://ukrepeater.net/my_repeater.php?callsign=MB7IYW" target="_blank" rel="noopener noreferrer" title="MB7IYW - RSGB ETCC (ukrepeater.net)">MB7IYW</a></h1>
           <span id="gwBadge" class="badge">BRAMKA: SPRAWDZANIE</span>
           <span id="gwTgBadge" class="badge">TG: --</span>
-          <span id="verBadge" class="badge ver">v2.0.0</span>
+          <span id="verBadge" class="badge ver">v2.1.0</span>
         </div>
         <div class="station-specs">
           <span>145.33750 MHz</span>
           <span>CTCSS 110.9 Hz</span>
-          <span>OP: <a class="call-link" href="https://www.qrz.com/db/M7OYW" target="_blank" rel="noopener noreferrer">M7OYW</a></span>
+          <span>OP: <a class="call-link" href="https://www.qrz.com/db/M7OYW" target="_blank" rel="noopener noreferrer" title="M7OYW - QRZ.com">M7OYW</a></span>
           <span>NET: FM261 (s1.d4a.uk)</span>
         </div>
       </div>
 
       <div class="header-right">
-        <div class="clock-box" aria-live="off">
-          <span id="clockLocal" class="clock-local">---- -- -- --:--:--</span>
-          <span id="clockUtc" class="clock-utc">UTC --:--:--</span>
-        </div>
+        <div id="clockLocal" class="clock-box" aria-live="off">---- -- -- --:--:--</div>
         <div class="status-pill">
           <span id="apiDot" class="dot"></span>
           <span id="apiStatus">ŁĄCZENIE</span>
@@ -592,14 +646,15 @@
           <thead>
             <tr>
               <th id="thDateTime">Data i godzina</th>
-              <th id="thCall">Znak</th>
+              <th id="thCall">Stacja</th>
+              <th id="thInfo">Dane na żywo</th>
               <th id="thGroup">Grupa</th>
               <th id="thName">Nazwa</th>
               <th id="thDuration">Czas</th>
             </tr>
           </thead>
           <tbody id="logBody">
-            <tr><td colspan="5" class="empty-row">Brak zarejestrowanych transmisji w tej sesji.</td></tr>
+            <tr><td colspan="6" class="empty-row">Brak zarejestrowanych transmisji w tej sesji.</td></tr>
           </tbody>
         </table>
       </div>
@@ -607,20 +662,24 @@
 
     <footer>
       <span id="lastUpdate">Ostatnia aktualizacja: --:--:--</span>
-      <span id="footerMeta">MB7IYW Monitor v2.0.0 | Źródło: s1.d4a.uk</span>
+      <span id="footerMeta">MB7IYW Monitor v2.1.0 | Źródło: s1.d4a.uk + HamDB</span>
     </footer>
   </div>
 
   <script>
     const CONFIG = {
-      version: 'v2.0.0',
+      version: 'v2.1.0',
       apiUrl: 'https://mb7iyw-proxy.bfb66k7hx9.workers.dev',
+      hamDbBase: 'https://api.hamdb.org',
+      hamDbApp: 'mb7iyw-monitor',
       sourceHost: 's1.d4a.uk',
       gatewayCallsign: 'MB7IYW',
       pollIntervalMs: 2000,
       maxHistory: 50,
+      lookupTtlMs: 7 * 24 * 60 * 60 * 1000,
       storageKey: 'mb7iyw_last_heard_v1',
       langKey: 'mb7iyw_lang_v1',
+      lookupCacheKey: 'mb7iyw_call_cache_v1',
       talkgroups: [
         { id: 26102, name: 'UK NORTH', isDefault: true },
         { id: 26101, name: 'UK SOUTH', isDefault: false },
@@ -639,7 +698,6 @@
         gwNotListed: 'BRAMKA: BRAK NA LIŚCIE',
         tgStandby: 'TG: STANDBY',
         apiConnecting: 'ŁĄCZENIE',
-        apiPaused: 'PAUZA W TLE',
         apiError: 'BŁĄD API',
         apiOnline: (count) => 'ONLINE (' + count + ')',
         defaultTag: ' (DOMYŚLNA)',
@@ -648,13 +706,19 @@
         waitingSignal: 'Oczekiwanie na sygnał',
         nodesLabel: 'Węzły: ',
         noNodes: 'brak węzłów',
-        qrzTitle: (call) => 'Otwórz ' + call + ' w QRZ.com',
+        openIn: (call, source) => 'Otwórz ' + call + ' w ' + source,
+        sysNodeTitle: 'Węzeł systemowy / mostek sieciowy',
+        loadingInfo: 'Pobieranie danych...',
+        etccHint: 'Bramka / przemiennik UK (ukrepeater.net)',
+        plRptHint: 'Przemiennik PL (przemienniki.eu)',
+        bridgeHint: 'Mostek / łącze sieciowe',
         logTitleAll: 'Ostatnia aktywność (wszystkie 4 grupy)',
         logTitleFiltered: (id, name) => 'Ostatnia aktywność: TG ' + id + ' (' + name + ')',
         showAll: 'Pokaż wszystkie',
         clearLog: 'Wyczyść historię',
         thDateTime: 'Data i godzina',
-        thCall: 'Znak',
+        thCall: 'Stacja',
+        thInfo: 'Dane na żywo',
         thGroup: 'Grupa',
         thName: 'Nazwa',
         thDuration: 'Czas',
@@ -672,7 +736,6 @@
         gwNotListed: 'GATEWAY: NOT LISTED',
         tgStandby: 'TG: STANDBY',
         apiConnecting: 'CONNECTING',
-        apiPaused: 'PAUSED',
         apiError: 'API ERROR',
         apiOnline: (count) => 'ONLINE (' + count + ')',
         defaultTag: ' (DEFAULT)',
@@ -681,13 +744,19 @@
         waitingSignal: 'Waiting for signal',
         nodesLabel: 'Nodes: ',
         noNodes: 'no nodes',
-        qrzTitle: (call) => 'Open ' + call + ' on QRZ.com',
+        openIn: (call, source) => 'Open ' + call + ' on ' + source,
+        sysNodeTitle: 'System node / network bridge',
+        loadingInfo: 'Fetching station info...',
+        etccHint: 'UK gateway / repeater (ukrepeater.net)',
+        plRptHint: 'PL repeater (przemienniki.eu)',
+        bridgeHint: 'Network bridge / trunk',
         logTitleAll: 'Recent activity (all 4 talkgroups)',
         logTitleFiltered: (id, name) => 'Recent activity: TG ' + id + ' (' + name + ')',
         showAll: 'Show all',
         clearLog: 'Clear history',
         thDateTime: 'Date & time',
-        thCall: 'Callsign',
+        thCall: 'Station',
+        thInfo: 'Live details',
         thGroup: 'TG',
         thName: 'Name',
         thDuration: 'Duration',
@@ -700,6 +769,8 @@
 
     const TG_MAP = new Map(CONFIG.talkgroups.map(tg => [tg.id, tg]));
     const activeSessions = new Map();
+    const pendingLookups = new Set();
+    let callCache = loadCallCache();
     let historyLog = loadHistory();
     let currentLang = loadLanguage();
     let selectedTgFilter = null;
@@ -726,13 +797,13 @@
       lastUpdate: document.getElementById('lastUpdate'),
       footerMeta: document.getElementById('footerMeta'),
       clockLocal: document.getElementById('clockLocal'),
-      clockUtc: document.getElementById('clockUtc'),
       clearLogBtn: document.getElementById('clearLogBtn'),
       resetFilterBtn: document.getElementById('resetFilterBtn'),
       langPlBtn: document.getElementById('langPlBtn'),
       langEnBtn: document.getElementById('langEnBtn'),
       thDateTime: document.getElementById('thDateTime'),
       thCall: document.getElementById('thCall'),
+      thInfo: document.getElementById('thInfo'),
       thGroup: document.getElementById('thGroup'),
       thName: document.getElementById('thName'),
       thDuration: document.getElementById('thDuration')
@@ -763,10 +834,6 @@
       return pad2(date.getHours()) + ':' + pad2(date.getMinutes()) + ':' + pad2(date.getSeconds());
     }
 
-    function formatUtc24(date) {
-      return pad2(date.getUTCHours()) + ':' + pad2(date.getUTCMinutes()) + ':' + pad2(date.getUTCSeconds());
-    }
-
     function formatDuration(seconds) {
       const s = Math.max(0, Math.floor(seconds));
       const mins = Math.floor(s / 60);
@@ -774,25 +841,9 @@
       return pad2(mins) + ':' + pad2(secs);
     }
 
-    function cleanBaseCallsign(rawCall) {
-      return String(rawCall || '').trim().toUpperCase().split(/[-/\s]/)[0];
-    }
-
-    function renderCallLink(rawCall) {
-      const display = escapeHtml(rawCall);
-      const base = cleanBaseCallsign(rawCall);
-      if (!base || !/^[A-Z0-9]{3,10}$/.test(base)) {
-        return display;
-      }
-      const url = 'https://www.qrz.com/db/' + encodeURIComponent(base);
-      const title = escapeHtml(t().qrzTitle(base));
-      return '<a class="call-link" href="' + url + '" target="_blank" rel="noopener noreferrer" title="' + title + '">' + display + '</a>';
-    }
-
-    function updateClocks() {
+    function updateClock() {
       const now = new Date();
       els.clockLocal.textContent = formatDateIso(now) + ' ' + formatTime24(now);
-      els.clockUtc.textContent = 'UTC ' + formatUtc24(now);
     }
 
     function loadLanguage() {
@@ -823,6 +874,217 @@
       try {
         localStorage.setItem(CONFIG.storageKey, JSON.stringify(historyLog.slice(0, CONFIG.maxHistory)));
       } catch (_) {}
+    }
+
+    function loadCallCache() {
+      try {
+        const raw = localStorage.getItem(CONFIG.lookupCacheKey);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveCallCache() {
+      try {
+        const now = Date.now();
+        const pruned = {};
+        for (const [k, v] of Object.entries(callCache)) {
+          if (v && v.ts && (now - v.ts) < CONFIG.lookupTtlMs) {
+            pruned[k] = v;
+          }
+        }
+        callCache = pruned;
+        localStorage.setItem(CONFIG.lookupCacheKey, JSON.stringify(callCache));
+      } catch (_) {}
+    }
+
+    function inferOpCountry(base) {
+      if (/^(M[0-9]|2[E-W][0-9]|G[0-9])/.test(base)) return 'UK';
+      if (/^(SP|SQ|SO|SN|HF|3Z)[0-9]/.test(base)) return 'PL';
+      if (/^(A[A-L]|[KNW])[0-9]/.test(base)) return 'US';
+      if (/^(D[A-R])[0-9]/.test(base)) return 'DE';
+      if (/^(V[AE-GY])[0-9]/.test(base)) return 'CA';
+      if (/^(E[I-J])[0-9]/.test(base)) return 'IE';
+      return '';
+    }
+
+    function classifyStation(rawCall) {
+      const full = String(rawCall || '').trim().toUpperCase();
+      const parts = full.split(/[-/\s]+/);
+      const base = parts[0] || '';
+      const suffix = parts.length > 1 ? parts[1] : '';
+
+      const isSystemWord = /^(TRUNK|BRIDGE|XLX|DMR|FM261|FM\d|SVX|HUB|REF|ECHO|ALLSTAR|ASL|YSF|BM|TG\d|NODE|CONF|LINK|ZELLO|M17)/.test(full)
+        || /_(TRUNK|BRIDGE|LINK)$/.test(full)
+        || /^(B|T|BRIDGE|TRUNK)$/.test(suffix)
+        || /^\d+$/.test(base);
+
+      if (isSystemWord || !/^[A-Z0-9]{3,10}$/.test(base) || !/[A-Z]/.test(base) || !/[0-9]/.test(base)) {
+        return {
+          kind: 'sys',
+          badge: /^TRUNK/.test(full) ? 'TRUNK' : 'BRIDGE',
+          badgeClass: 'sys',
+          base,
+          url: null,
+          sourceName: null,
+          useHamDb: false
+        };
+      }
+
+      if (/^MB[67][A-Z0-9]{2,4}$/.test(base)) {
+        return {
+          kind: 'uk_gw',
+          badge: 'GW UK',
+          badgeClass: 'infra',
+          base,
+          url: 'https://ukrepeater.net/my_repeater.php?callsign=' + encodeURIComponent(base),
+          sourceName: 'ukrepeater.net (ETCC)',
+          useHamDb: false
+        };
+      }
+
+      if (/^GB[37][A-Z0-9]{2,4}$/.test(base)) {
+        return {
+          kind: 'uk_rpt',
+          badge: 'RPT UK',
+          badgeClass: 'infra',
+          base,
+          url: 'https://ukrepeater.net/my_repeater.php?callsign=' + encodeURIComponent(base),
+          sourceName: 'ukrepeater.net (ETCC)',
+          useHamDb: false
+        };
+      }
+
+      if (/^SR[0-9][A-Z0-9]{1,4}$/.test(base)) {
+        return {
+          kind: 'pl_rpt',
+          badge: 'RPT PL',
+          badgeClass: 'infra',
+          base,
+          url: 'https://przemienniki.eu/przemiennik/' + encodeURIComponent(base.toLowerCase()) + '/',
+          sourceName: 'przemienniki.eu',
+          useHamDb: true
+        };
+      }
+
+      if (suffix === 'L' || suffix === 'R') {
+        return {
+          kind: 'link_node',
+          badge: suffix === 'R' ? 'RPT' : 'LINK',
+          badgeClass: 'infra',
+          base,
+          url: 'https://www.qrz.com/db/' + encodeURIComponent(base),
+          sourceName: 'QRZ.com',
+          useHamDb: true
+        };
+      }
+
+      const cc = inferOpCountry(base);
+      return {
+        kind: 'op',
+        badge: cc ? ('OP ' + cc) : 'OP',
+        badgeClass: 'op',
+        base,
+        url: 'https://www.qrz.com/db/' + encodeURIComponent(base),
+        sourceName: 'QRZ.com',
+        useHamDb: true
+      };
+    }
+
+    function renderStationElement(rawCall, showBadge) {
+      const cls = classifyStation(rawCall);
+      const display = escapeHtml(rawCall);
+      const badgeHtml = showBadge
+        ? '<span class="type-tag ' + cls.badgeClass + '">' + escapeHtml(cls.badge) + '</span>'
+        : '';
+
+      if (!cls.url) {
+        return '<span class="entity-wrap">' + badgeHtml +
+          '<span class="sys-call" title="' + escapeHtml(t().sysNodeTitle) + '">' + display + '</span></span>';
+      }
+
+      const linkClass = cls.badgeClass === 'infra' ? 'call-link infra-link' : 'call-link';
+      const title = escapeHtml(t().openIn(cls.base, cls.sourceName));
+      return '<span class="entity-wrap">' + badgeHtml +
+        '<a class="' + linkClass + '" href="' + cls.url + '" target="_blank" rel="noopener noreferrer" title="' + title + '">' +
+        display + '</a></span>';
+    }
+
+    function cleanField(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      const up = s.toUpperCase();
+      if (up === 'NOT_FOUND' || up === 'UNKNOWN' || up === 'N/A') return '';
+      return s;
+    }
+
+    function formatHamDbSummary(record) {
+      if (!record || typeof record !== 'object') return '';
+      const fname = cleanField(record.fname);
+      const lname = cleanField(record.name);
+      const fullName = [fname, lname].filter(Boolean).join(' ');
+      const city = cleanField(record.addr2);
+      const state = cleanField(record.state);
+      const country = cleanField(record.country);
+      const grid = cleanField(record.grid);
+
+      const qth = [city, state].filter(Boolean).join(', ');
+      const parts = [];
+      if (fullName) parts.push(fullName);
+      if (qth) parts.push(qth);
+      if (country && !qth.toLowerCase().includes(country.toLowerCase())) parts.push(country);
+      if (grid) parts.push(grid.toUpperCase());
+      return parts.join(' | ');
+    }
+
+    function getCachedSummary(rawCall, reflectorInfo) {
+      const cls = classifyStation(rawCall);
+      const now = Date.now();
+      const cached = cls.base ? callCache[cls.base] : null;
+      const validCached = cached && cached.ts && (now - cached.ts) < CONFIG.lookupTtlMs ? cached : null;
+
+      if (validCached && validCached.summary) {
+        return reflectorInfo && !validCached.summary.includes(reflectorInfo)
+          ? validCached.summary + ' | ' + reflectorInfo
+          : validCached.summary;
+      }
+      if (reflectorInfo) return reflectorInfo;
+      if (cls.useHamDb && pendingLookups.has(cls.base)) return t().loadingInfo;
+      if (cls.kind === 'uk_gw' || cls.kind === 'uk_rpt') return t().etccHint;
+      if (cls.kind === 'pl_rpt') return t().plRptHint;
+      if (cls.kind === 'sys') return t().bridgeHint;
+      return '';
+    }
+
+    async function ensureLiveLookup(rawCall) {
+      const cls = classifyStation(rawCall);
+      if (!cls.useHamDb || !cls.base) return;
+
+      const now = Date.now();
+      const existing = callCache[cls.base];
+      if (existing && existing.ts && (now - existing.ts) < CONFIG.lookupTtlMs) return;
+      if (pendingLookups.has(cls.base)) return;
+
+      pendingLookups.add(cls.base);
+      try {
+        const url = CONFIG.hamDbBase + '/' + encodeURIComponent(cls.base) + '/json/' + encodeURIComponent(CONFIG.hamDbApp);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const status = data && data.hamdb && data.hamdb.messages && data.hamdb.messages.status;
+        const callData = data && data.hamdb && data.hamdb.callsign;
+        const summary = status === 'OK' ? formatHamDbSummary(callData) : '';
+
+        callCache[cls.base] = { summary, ts: Date.now() };
+        saveCallCache();
+      } catch (_) {
+        callCache[cls.base] = { summary: '', ts: Date.now() - (CONFIG.lookupTtlMs - 15 * 60 * 1000) };
+      } finally {
+        pendingLookups.delete(cls.base);
+        renderGrid();
+      }
     }
 
     function extractNodes(payload) {
@@ -876,7 +1138,7 @@
         tg: Number(tgVal) || 0,
         isTalker,
         monitored,
-        info: locParts.join(' · ')
+        info: locParts.join(' | ')
       };
     }
 
@@ -886,9 +1148,11 @@
         const existing = activeSessions.get(tg.id);
 
         if (activeTalker) {
+          ensureLiveLookup(activeTalker.callsign);
           if (!existing) {
             activeSessions.set(tg.id, {
               callsign: activeTalker.callsign,
+              info: activeTalker.info,
               tg: tg.id,
               startedAt: nowMs
             });
@@ -896,6 +1160,7 @@
             pushHistory(existing, nowMs);
             activeSessions.set(tg.id, {
               callsign: activeTalker.callsign,
+              info: activeTalker.info,
               tg: tg.id,
               startedAt: nowMs
             });
@@ -915,6 +1180,7 @@
         date: formatDateIso(startDate),
         time: formatTime24(startDate),
         callsign: session.callsign,
+        refInfo: session.info || '',
         tg: session.tg,
         name: tgInfo ? tgInfo.name : String(session.tg),
         duration: formatDuration(durationSec)
@@ -938,10 +1204,11 @@
       els.clearLogBtn.textContent = dict.clearLog;
       els.thDateTime.textContent = dict.thDateTime;
       els.thCall.textContent = dict.thCall;
+      els.thInfo.textContent = dict.thInfo;
       els.thGroup.textContent = dict.thGroup;
       els.thName.textContent = dict.thName;
       els.thDuration.textContent = dict.thDuration;
-      els.footerMeta.textContent = 'MB7IYW Monitor ' + CONFIG.version + ' | ' + dict.sourcePrefix + CONFIG.sourceHost;
+      els.footerMeta.textContent = 'MB7IYW Monitor ' + CONFIG.version + ' | ' + dict.sourcePrefix + CONFIG.sourceHost + ' + HamDB';
 
       renderApiStatus();
       renderFooterTime();
@@ -1007,8 +1274,10 @@
         const shownListeners = listeners.slice(0, 6);
         const extraCount = Math.max(0, listeners.length - shownListeners.length);
         const listenersHtml = listeners.length
-          ? shownListeners.map(n => renderCallLink(n.callsign)).join(', ') + (extraCount ? (' +' + extraCount) : '')
+          ? shownListeners.map(n => renderStationElement(n.callsign, false)).join(', ') + (extraCount ? (' +' + extraCount) : '')
           : escapeHtml(dict.noNodes);
+
+        const activeInfo = activeTalker ? getCachedSummary(activeTalker.callsign, activeTalker.info) : '';
 
         return `
           <article class="tg-card ${activeTalker ? 'transmitting' : ''} ${isSelected ? 'selected' : ''}" data-tg="${tg.id}">
@@ -1025,9 +1294,9 @@
             <div class="tg-active-box">
               <div class="talker-wrap">
                 <div class="talker-call ${activeTalker ? '' : 'idle'}">
-                  ${activeTalker ? renderCallLink(activeTalker.callsign) : escapeHtml(dict.waitingSignal)}
+                  ${activeTalker ? renderStationElement(activeTalker.callsign, true) : escapeHtml(dict.waitingSignal)}
                 </div>
-                ${activeTalker && activeTalker.info ? '<div class="talker-info">' + escapeHtml(activeTalker.info) + '</div>' : ''}
+                ${activeInfo ? '<div class="talker-info" title="' + escapeHtml(activeInfo) + '">' + escapeHtml(activeInfo) + '</div>' : ''}
               </div>
               <div class="talker-timer" data-timer-tg="${tg.id}">${durationText}</div>
             </div>
@@ -1059,16 +1328,20 @@
       }
 
       if (!filtered.length) {
-        els.logBody.innerHTML = '<tr><td colspan="5" class="empty-row">' + escapeHtml(dict.emptyLog) + '</td></tr>';
+        els.logBody.innerHTML = '<tr><td colspan="6" class="empty-row">' + escapeHtml(dict.emptyLog) + '</td></tr>';
         return;
       }
 
+      filtered.slice(0, 10).forEach(row => ensureLiveLookup(row.callsign));
+
       els.logBody.innerHTML = filtered.map(row => {
         const stamp = row.date ? (row.date + ' ' + row.time) : row.time;
+        const details = getCachedSummary(row.callsign, row.refInfo || '');
         return `
           <tr>
             <td>${escapeHtml(stamp)}</td>
-            <td><strong>${renderCallLink(row.callsign)}</strong></td>
+            <td><strong>${renderStationElement(row.callsign, true)}</strong></td>
+            <td class="info-cell" title="${escapeHtml(details)}">${escapeHtml(details || '--')}</td>
             <td>${escapeHtml(row.tg)}</td>
             <td>${escapeHtml(row.name)}</td>
             <td>${escapeHtml(row.duration)}</td>
@@ -1158,13 +1431,13 @@
       }
     });
 
-    updateClocks();
+    updateClock();
     renderStaticChrome();
     renderGrid();
     pollReflector();
     setInterval(pollReflector, CONFIG.pollIntervalMs);
     setInterval(() => {
-      updateClocks();
+      updateClock();
       updateTimers();
     }, 1000);
   </script>
