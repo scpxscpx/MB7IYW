@@ -1,0 +1,17 @@
+{
+  "name": "MB7IYW SVXLink Monitor",
+  "short_name": "MB7IYW",
+  "description": "Panel operacyjny bramki SVXLink MB7IYW (FM261)",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050a07",
+  "theme_color": "#050a07",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
