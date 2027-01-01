@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <title>MB7IYW | Centrum operatora VHF v11.0</title>
+  <title>MB7IYW | Centrum operatora VHF v12.0</title>
   <style>
     :root {
       --bg: #050a07;
@@ -142,7 +142,7 @@
 
     button, input, select, a.btn-link {
       font-family: var(--mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 6px 9px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
@@ -158,6 +158,7 @@
     button, select, a.btn-link { cursor: pointer; }
     button:hover, a.btn-link:hover { background: var(--matrix-dim); border-color: var(--matrix); color: var(--matrix-bright); }
     button.active { background: var(--matrix-dim); border-color: var(--matrix); color: var(--matrix-bright); }
+    button.cyan-active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
     button.blue-active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
     button.purple-active { background: var(--purple-dim); border-color: var(--purple); color: var(--purple); }
     button.warn-btn:hover { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
@@ -185,6 +186,7 @@
     .seg-switch button.seg-active { background: var(--matrix-dim); color: var(--matrix-bright); }
 
     .grid-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: stretch; }
+    .grid-rf-viz { display: grid; grid-template-columns: 2.55fr 1fr; gap: 12px; align-items: stretch; }
     .grid-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
     .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -234,7 +236,7 @@
       text-transform: uppercase;
     }
 
-    input[type="number"] { width: 64px; text-align: center; }
+    input[type="number"] { width: 58px; text-align: center; }
     input:focus, select:focus { border-color: var(--matrix); }
 
     .chips {
@@ -280,10 +282,7 @@
     .res-val { color: var(--text); font-weight: 600; text-align: right; }
     .res-geo { color: var(--cyan); font-weight: 700; }
 
-    .iss-panel {
-      border-color: rgba(192, 132, 252, 0.42);
-    }
-
+    .iss-panel { border-color: rgba(192, 132, 252, 0.42); }
     .iss-panel h2 { color: var(--purple); }
 
     .iss-cell {
@@ -312,9 +311,121 @@
 
     .iss-freqs strong { color: var(--purple); }
 
+    .rf-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 10px;
+      align-items: center;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .rf-controls-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #040906;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-subhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-soft);
+    }
+
+    canvas { display: block; width: 100%; }
+    #rfCanvas { cursor: crosshair; }
+
+    .rf-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 9px;
+      font-family: var(--mono);
+    }
+
+    .rf-metric {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .rf-metric-k { font-size: 0.63rem; color: var(--muted); text-transform: uppercase; }
+    .rf-metric-v { font-size: 0.84rem; font-weight: 700; color: var(--matrix-bright); margin-top: 2px; }
+    .rf-metric-s { font-size: 0.67rem; color: var(--text-soft); margin-top: 1px; }
+
+    .smeter-bar {
+      margin-top: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-family: var(--mono);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .smeter-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .smeter-top strong { color: var(--matrix-bright); }
+
+    .smeter-track {
+      height: 11px;
+      width: 100%;
+      border-radius: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .smeter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff3b4e 0%, #f5b041 35%, #00e676 68%, #2dd4bf 100%);
+      transition: width 0.25s ease;
+    }
+
+    .smeter-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
     #qsoMap {
       width: 100%;
-      height: 460px;
+      height: 465px;
       border-radius: 7px;
       border: 1px solid var(--border-strong);
       background: #040906;
@@ -327,7 +438,7 @@
     .windy-frame {
       width: 100%;
       flex: 1;
-      min-height: 556px;
+      min-height: 558px;
       border: 1px solid var(--border-strong);
       border-radius: 7px;
       background: #040906;
@@ -395,94 +506,6 @@
       padding: 0;
       border: none;
       background: transparent;
-    }
-
-    .canvas-wrap {
-      width: 100%;
-      background: #040906;
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      overflow: hidden;
-    }
-
-    canvas { display: block; width: 100%; }
-
-    .rf-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .rf-controls label { display: inline-flex; align-items: center; gap: 4px; }
-
-    .rf-metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 9px;
-      font-family: var(--mono);
-    }
-
-    .rf-metric {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 9px;
-    }
-
-    .rf-metric-k { font-size: 0.63rem; color: var(--muted); text-transform: uppercase; }
-    .rf-metric-v { font-size: 0.84rem; font-weight: 700; color: var(--matrix-bright); margin-top: 2px; }
-    .rf-metric-s { font-size: 0.67rem; color: var(--text-soft); margin-top: 1px; }
-
-    .smeter-bar {
-      margin-top: 8px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 8px 12px;
-      font-family: var(--mono);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .smeter-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
-      color: var(--text-soft);
-    }
-
-    .smeter-top strong { color: var(--matrix-bright); }
-
-    .smeter-track {
-      height: 11px;
-      width: 100%;
-      border-radius: 5px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .smeter-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ff3b4e 0%, #f5b041 35%, #00e676 68%, #2dd4bf 100%);
-      transition: width 0.25s ease;
-    }
-
-    .smeter-ticks {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.65rem;
-      color: var(--muted);
     }
 
     .stat-card {
@@ -598,8 +621,8 @@
       color: var(--muted);
     }
 
-    @media (max-width: 1100px) {
-      .grid-top, .grid-maps, .grid-equal { grid-template-columns: 1fr; }
+    @media (max-width: 1120px) {
+      .grid-top, .grid-rf-viz, .grid-maps, .grid-equal { grid-template-columns: 1fr; }
       .rf-metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       #qsoMap { height: 390px; }
       .windy-frame { min-height: 430px; }
@@ -618,7 +641,7 @@
           <h1>MB7IYW</h1>
           <span id="modeBadge" class="badge ok">VHF SIMPLEX</span>
           <span id="solarBadge" class="badge">SFI -- · Kp --</span>
-          <span class="badge">v11.0.0</span>
+          <span class="badge">v12.0.0</span>
         </div>
         <div class="specs">
           <span>145.33750 MHz</span>
@@ -688,15 +711,141 @@
       </section>
     </div>
 
+    <section class="panel">
+      <div class="panel-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 id="rfTitle">Profil terenu RF (DEM Terrarium), 1. strefa Fresnela i radar zasięgu 360°</h2>
+          <span id="demSourceBadge" class="badge cyan">DEM: AWS TERRARIUM</span>
+        </div>
+        <div class="toolbar">
+          <span id="rfVerdict" class="badge">--</span>
+        </div>
+      </div>
+
+      <div class="rf-controls-bar">
+        <label><span id="lblFreq">Pasmo:</span>
+          <select id="rfFreqSelect">
+            <option value="145.3375" selected>145.3375 MHz (2m)</option>
+            <option value="433.5000">433.5000 MHz (70cm)</option>
+            <option value="51.5000">51.5000 MHz (6m)</option>
+          </select>
+        </label>
+        <label><span id="lblPwr">Moc TX:</span>
+          <select id="rfPowerSelect">
+            <option value="5">5 W (HT)</option>
+            <option value="10">10 W</option>
+            <option value="25" selected>25 W (Found.)</option>
+            <option value="50">50 W</option>
+          </select>
+        </label>
+        <label><span id="lblAnt">Antena:</span>
+          <select id="rfAntSelect">
+            <option value="v2000" selected>Diamond V2000 (6.2 / 8.4 dBi)</option>
+            <option value="x50">Sharman / Diamond X50 (4.5 / 7.2 dBi)</option>
+            <option value="x200">Diamond X200 (6.0 / 8.0 dBi)</option>
+            <option value="x300">Diamond X300 (6.5 / 9.0 dBi)</option>
+            <option value="x510">Diamond X510 (8.3 / 11.7 dBi)</option>
+            <option value="yagi5">Yagi 5-el (10.5 dBi)</option>
+            <option value="mobile" id="optAntMobile">Mobilna 1/4 fali (2.15 dBi)</option>
+            <option value="ht" id="optAntHt">Ręczna HT (0 dBi)</option>
+          </select>
+        </label>
+        <label><span id="lblCoax">Koncentryk:</span>
+          <select id="rfCoaxType">
+            <option value="lma240" selected>LMA-240 / LMR-240</option>
+            <option value="rg58">RG-58</option>
+            <option value="rg213">RG-213</option>
+            <option value="uf7">Ultraflex 7</option>
+            <option value="lmr400">LMR-400 / Westflex 103</option>
+          </select>
+        </label>
+        <label><span id="lblCoaxLen">Długość (m):</span>
+          <input id="rfCoaxLen" type="number" min="0" max="200" step="1" value="15">
+        </label>
+        <label><span id="lblTxH">IO93 (m):</span> <input id="txHeight" type="number" min="1" max="200" value="10"></label>
+        <label><span id="lblRxH">Cel (m):</span> <input id="rxHeight" type="number" min="1" max="200" value="5"></label>
+      </div>
+
+      <div class="grid-rf-viz">
+        <div class="canvas-wrap">
+          <div class="canvas-subhead">
+            <span id="fresnelSubLbl">Przekrój terenu i 1. strefa Fresnela (najedź myszą, aby wskazać punkt na mapie)</span>
+            <span id="fresnelHoverHud" style="color:var(--amber);">--</span>
+          </div>
+          <canvas id="rfCanvas" style="height: 270px;"></canvas>
+        </div>
+
+        <div class="canvas-wrap">
+          <div class="canvas-subhead">
+            <span id="polarSubLbl">Radar pokrycia 360° IO93 (60 km)</span>
+            <span id="polarStatBadge" style="color:var(--cyan);">--</span>
+          </div>
+          <canvas id="polarCanvas" style="height: 270px;"></canvas>
+        </div>
+      </div>
+
+      <div class="rf-metrics-grid">
+        <div class="rf-metric">
+          <div class="rf-metric-k" id="mLblTarget">Cel i dystans</div>
+          <div class="rf-metric-v" id="rfTargetName">--</div>
+          <div class="rf-metric-s" id="rfDist">--</div>
+        </div>
+        <div class="rf-metric">
+          <div class="rf-metric-k" id="mLblElev">Wysokość n.p.m. (TX / RX)</div>
+          <div class="rf-metric-v" id="rfElevPair">--</div>
+          <div class="rf-metric-s" id="rfMaxPeak">--</div>
+        </div>
+        <div class="rf-metric">
+          <div class="rf-metric-k" id="mLblClr">Prześwit / strefa F1</div>
+          <div class="rf-metric-v" id="rfClearance">--</div>
+          <div class="rf-metric-s" id="rfFresnelR1">--</div>
+        </div>
+        <div class="rf-metric">
+          <div class="rf-metric-k" id="mLblDiff">Dyfrakcja P.526 / horyzont</div>
+          <div class="rf-metric-v" id="rfDiffLoss">--</div>
+          <div class="rf-metric-s" id="rfHorizon">--</div>
+        </div>
+        <div class="rf-metric">
+          <div class="rf-metric-k" id="mLblFeeder">Tor antenowy / EIRP</div>
+          <div class="rf-metric-v" id="rfAntPwr">--</div>
+          <div class="rf-metric-s" id="rfEirp">--</div>
+        </div>
+        <div class="rf-metric">
+          <div class="rf-metric-k" id="mLblRx">Szacowany sygnał RX</div>
+          <div class="rf-metric-v" id="rfRxEst">--</div>
+          <div class="rf-metric-s" id="rfMargin">--</div>
+        </div>
+      </div>
+
+      <div class="smeter-bar">
+        <div class="smeter-top">
+          <span id="smeterTitle">Estymacja S-metra (IARU Region 1 VHF: S9 = -93 dBm, z dyfrakcją terenu i stratą fidera)</span>
+          <strong id="smeterReadout">--</strong>
+        </div>
+        <div class="smeter-track"><div id="smeterFill" class="smeter-fill"></div></div>
+        <div class="smeter-ticks">
+          <span>S1 (-141 dBm)</span>
+          <span>S3 (-129)</span>
+          <span>S5 (-117)</span>
+          <span>S7 (-105)</span>
+          <span>S9 (-93 dBm)</span>
+          <span>S9+20</span>
+          <span>S9+40</span>
+        </div>
+      </div>
+    </section>
+
     <div class="grid-maps">
       <section class="panel">
         <div class="panel-head">
-          <h2 id="mapRfTitle">Mapa RF, trasy i radar opadów RainViewer (IO93)</h2>
+          <h2 id="mapRfTitle">Mapa RF, zasięg 360° i radar opadów RainViewer (IO93)</h2>
           <div class="toolbar">
-            <button id="toggleRingsBtn" type="button" class="active">Kręgi 10-100 km</button>
-            <button id="toggleRainBtn" type="button" class="blue-active">Radar deszczu</button>
+            <button id="toggleCoverageBtn" type="button" class="cyan-active">Zasięg 360°</button>
+            <button id="toggleRingsBtn" type="button" class="active">Kręgi</button>
+            <button id="toggleRainBtn" type="button" class="blue-active">Deszcz</button>
             <button id="toggleCloudBtn" type="button" class="blue-active">Chmury IR</button>
             <button id="toggleIssBtn" type="button" class="purple-active">ISS</button>
+            <button id="resetRfMapBtn" type="button" class="warn-btn">Reset IO93</button>
           </div>
         </div>
 
@@ -704,9 +853,9 @@
 
         <div class="legend-row">
           <span><i class="dot" style="background:#00e676;border:1.5px solid #fff;"></i><span id="legHome">MB7IYW (IO93)</span></span>
-          <span><i class="dot" style="background:#2dd4bf;"></i><span id="legTarget">Cel / trasa RF</span></span>
-          <span><i class="dot" style="background:#38bdf8;"></i><span id="legRain">Deszcz (RainViewer)</span></span>
-          <span><i class="dot" style="background:#cbd5e1;"></i><span id="legCloud">Chmury IR</span></span>
+          <span><i class="dot" style="background:#2dd4bf;"></i><span id="legCov">Zasięg terenowy 360°</span></span>
+          <span><i class="dot" style="background:#f5b041;"></i><span id="legHover">Celownik Fresnela</span></span>
+          <span><i class="dot" style="background:#38bdf8;"></i><span id="legRain">Deszcz</span></span>
           <span><i class="dot" style="background:#c084fc;"></i><span id="legIss">ISS</span></span>
         </div>
 
@@ -741,102 +890,12 @@
             <button type="button" data-windy="clouds" id="wBtnClouds">Chmury</button>
             <button type="button" data-windy="rain" id="wBtnRain">Deszcz</button>
             <button type="button" data-windy="pressure" id="wBtnPress">Ciśnienie</button>
+            <button id="resetWindyBtn" type="button" class="warn-btn">Reset IO93</button>
           </div>
         </div>
         <iframe id="windyFrame" class="windy-frame" src="about:blank" title="Windy ECMWF Map"></iframe>
       </section>
     </div>
-
-    <section class="panel">
-      <div class="panel-head">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h2 id="rfTitle">Profil terenu RF (DEM Terrarium), 1. strefa Fresnela i bilans łącza</h2>
-          <span id="demSourceBadge" class="badge cyan">DEM: TERRARIUM</span>
-        </div>
-        <div class="rf-controls">
-          <label><span id="lblFreq">Pasmo:</span>
-            <select id="rfFreqSelect">
-              <option value="145.3375" selected>145.3375 MHz (2m)</option>
-              <option value="433.5000">433.5000 MHz (70cm)</option>
-              <option value="51.5000">51.5000 MHz (6m)</option>
-            </select>
-          </label>
-          <label><span id="lblPwr">Moc TX:</span>
-            <select id="rfPowerSelect">
-              <option value="5">5 W (HT)</option>
-              <option value="10">10 W</option>
-              <option value="25" selected>25 W (UK Found.)</option>
-              <option value="50">50 W</option>
-            </select>
-          </label>
-          <label><span id="lblGain">Antena + kabel:</span>
-            <select id="rfGainSelect">
-              <option value="-2">-2 dBd (HT)</option>
-              <option value="0">0 dBd (Dipol)</option>
-              <option value="3">3 dBd (X50)</option>
-              <option value="5" selected>5 dBd (V2000 - straty)</option>
-            </select>
-          </label>
-          <label><span id="lblTxH">IO93 (m):</span> <input id="txHeight" type="number" min="1" max="200" value="10"></label>
-          <label><span id="lblRxH">Cel (m):</span> <input id="rxHeight" type="number" min="1" max="200" value="5"></label>
-          <span id="rfVerdict" class="badge">--</span>
-        </div>
-      </div>
-
-      <div class="canvas-wrap">
-        <canvas id="rfCanvas" style="height: 270px;"></canvas>
-      </div>
-
-      <div class="rf-metrics-grid">
-        <div class="rf-metric">
-          <div class="rf-metric-k" id="mLblTarget">Cel i dystans</div>
-          <div class="rf-metric-v" id="rfTargetName">--</div>
-          <div class="rf-metric-s" id="rfDist">--</div>
-        </div>
-        <div class="rf-metric">
-          <div class="rf-metric-k" id="mLblElev">Wysokość n.p.m. (TX / RX)</div>
-          <div class="rf-metric-v" id="rfElevPair">--</div>
-          <div class="rf-metric-s" id="rfMaxPeak">--</div>
-        </div>
-        <div class="rf-metric">
-          <div class="rf-metric-k" id="mLblClr">Prześwit / strefa F1</div>
-          <div class="rf-metric-v" id="rfClearance">--</div>
-          <div class="rf-metric-s" id="rfFresnelR1">--</div>
-        </div>
-        <div class="rf-metric">
-          <div class="rf-metric-k" id="mLblDiff">Strata dyfrakcyjna (P.526)</div>
-          <div class="rf-metric-v" id="rfDiffLoss">--</div>
-          <div class="rf-metric-s" id="rfHorizon">--</div>
-        </div>
-        <div class="rf-metric">
-          <div class="rf-metric-k">EIRP / FSPL</div>
-          <div class="rf-metric-v" id="rfFspl">--</div>
-          <div class="rf-metric-s" id="rfEirp">--</div>
-        </div>
-        <div class="rf-metric">
-          <div class="rf-metric-k" id="mLblRx">Szacowany sygnał RX</div>
-          <div class="rf-metric-v" id="rfRxEst">--</div>
-          <div class="rf-metric-s" id="rfMargin">--</div>
-        </div>
-      </div>
-
-      <div class="smeter-bar">
-        <div class="smeter-top">
-          <span id="smeterTitle">Estymacja S-metra (IARU Region 1 VHF: S9 = -93 dBm, z dyfrakcją terenu)</span>
-          <strong id="smeterReadout">--</strong>
-        </div>
-        <div class="smeter-track"><div id="smeterFill" class="smeter-fill"></div></div>
-        <div class="smeter-ticks">
-          <span>S1 (-141 dBm)</span>
-          <span>S3 (-129)</span>
-          <span>S5 (-117)</span>
-          <span>S7 (-105)</span>
-          <span>S9 (-93 dBm)</span>
-          <span>S9+20</span>
-          <span>S9+40</span>
-        </div>
-      </div>
-    </section>
 
     <div class="grid-equal">
       <section class="panel">
@@ -920,6 +979,26 @@
     const HOME = { lat: 53.6000, lon: -1.4000, grid: 'IO93' };
     const EARTH_R_KM = 6371.0;
     const EARTH_K_R = 6371000 * (4 / 3);
+    const CONNECTOR_LOSS_DB = 0.6;
+
+    const ANTENNAS = {
+      v2000: { gain: { 51.5: 2.15, 145.3375: 6.2, 433.5: 8.4 } },
+      x50:   { gain: { 51.5: -4.0, 145.3375: 4.5, 433.5: 7.2 } },
+      x200:  { gain: { 51.5: -4.0, 145.3375: 6.0, 433.5: 8.0 } },
+      x300:  { gain: { 51.5: -4.0, 145.3375: 6.5, 433.5: 9.0 } },
+      x510:  { gain: { 51.5: -4.0, 145.3375: 8.3, 433.5: 11.7 } },
+      yagi5: { gain: { 51.5: 9.5,  145.3375: 10.5, 433.5: 11.5 } },
+      mobile:{ gain: { 51.5: 0.0,  145.3375: 2.15, 433.5: 3.0 } },
+      ht:    { gain: { 51.5: -5.0, 145.3375: 0.0, 433.5: 1.5 } }
+    };
+
+    const COAX_DB_100M = {
+      lma240: { 51.5: 5.8,  145.3375: 9.8,  433.5: 17.3 },
+      rg58:   { 51.5: 10.5, 145.3375: 18.5, 433.5: 33.5 },
+      rg213:  { 51.5: 4.8,  145.3375: 8.5,  433.5: 15.5 },
+      uf7:    { 51.5: 4.5,  145.3375: 7.6,  433.5: 13.4 },
+      lmr400: { 51.5: 2.9,  145.3375: 4.9,  433.5: 8.8 }
+    };
 
     const LOCAL_STATIONS = {
       MB7IYW: {
@@ -1026,7 +1105,7 @@
 
     const I18N = {
       pl: {
-        title: 'MB7IYW | Centrum operatora VHF v11.0',
+        title: 'MB7IYW | Centrum operatora VHF v12.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'SIEĆ: FM261',
         lnkGwRef: 'Mapa FM-261',
@@ -1037,7 +1116,7 @@
           ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF (Doncaster)'], ['G0MMM', 'G0MMM'],
           ['EMLEY MOOR', 'Emley Moor'], ['SP6KCN', 'SP6 Dolny Śląsk'], ['W9DX', 'Chicago (W9)'], ['EDINBURGH', 'Edynburg']
         ],
-        hint: 'Wpisz dowolny znak (także z miastem po spacji, np. M7XYZ YORK), lokator lub miasto albo kliknij mapę. Trasa i profil terenu Fresnela przeliczą się automatycznie.',
+        hint: 'Wpisz dowolny znak (także z miastem po spacji, np. M7XYZ YORK), lokator lub miasto albo kliknij mapę. Profil terenu, Fresnel i bilans fidera przeliczą się automatycznie.',
         searching: 'Wyznaczanie trasy i pobieranie wysokości terenu (AWS Terrarium)...',
         notFound: 'Nie rozpoznano celu. Wpisz znak z miastem po spacji (np. M7ABC LEEDS) lub lokator (np. JO81).',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
@@ -1052,25 +1131,32 @@
           ['Pakiet APRS:', '145.825 MHz FM (1200 bd)'],
           ['Obraz SSTV:', '145.800 MHz FM (PD120)']
         ],
-        mapRfTitle: 'Mapa RF, trasy i radar opadów RainViewer (IO93)',
-        mapWindyTitle: 'Wiatr, porywy, zachmurzenie i ciśnienie (Windy ECMWF · IO93)',
-        btnRings: 'Kręgi 10-100 km', btnRain: 'Radar deszczu', btnCloud: 'Chmury IR', btnIss: 'ISS',
-        legHome: 'MB7IYW (IO93)', legTarget: 'Cel / trasa RF', legRain: 'Deszcz (RainViewer)', legCloud: 'Chmury IR', legIss: 'ISS',
-        wBtnWind: 'Wiatr', wBtnGust: 'Porywy', wBtnClouds: 'Chmury', wBtnRain: 'Deszcz', wBtnPress: 'Ciśnienie',
-        rvPast: 'RADAR (HISTORIA)', rvNowcast: 'RADAR (PROGNOZA)', rvUnavail: 'BRAK DANYCH API',
-        rvIrOk: 'CHMURY IR: AKTYWNE', rvIrNone: 'CHMURY IR: WIDOK WINDY',
-        rvPlay: 'Animuj', rvPause: 'Pauza',
-        rfTitle: 'Profil terenu RF (DEM Terrarium), 1. strefa Fresnela i bilans łącza',
+        rfTitle: 'Profil terenu RF (DEM Terrarium), 1. strefa Fresnela i radar zasięgu 360°',
         demOk: 'DEM: AWS TERRARIUM', demLoading: 'DEM: POBIERANIE...', demFallback: 'DEM: KRZYWIZNA ZIEMI',
-        lblFreq: 'Pasmo:', lblPwr: 'Moc TX:', lblGain: 'Antena + kabel:', lblTxH: 'IO93 (m):', lblRxH: 'Cel (m):',
+        lblFreq: 'Pasmo:', lblPwr: 'Moc TX:', lblAnt: 'Antena:', lblCoax: 'Koncentryk:', lblCoaxLen: 'Długość (m):', lblTxH: 'IO93 (m):', lblRxH: 'Cel (m):',
+        optAntMobile: 'Mobilna 1/4 fali (2.15 dBi)', optAntHt: 'Ręczna HT (0 dBi)',
+        fresnelSubLbl: 'Przekrój terenu i 1. strefa Fresnela (najedź myszą, aby wskazać punkt na mapie)',
+        polarSubLbl: 'Radar pokrycia 360° IO93 (60 km)',
+        polarScanning: 'Skanowanie DEM 360°...',
+        polarAvg: 'Śr. zasięg: ', polarMax: ' · Maks.: ',
+        hoverPrefix: 'Punkt: ', hoverTerr: 'Teren: ', hoverClr: 'Prześwit: ',
         mLblTarget: 'Cel i dystans', mLblElev: 'Wysokość n.p.m. (TX / RX)', mLblClr: 'Prześwit / strefa F1',
-        mLblDiff: 'Strata dyfrakcyjna (P.526)', mLblRx: 'Szacowany sygnał RX',
-        smeterTitle: 'Estymacja S-metra (IARU Region 1 VHF: S9 = -93 dBm, z dyfrakcją terenu)',
+        mLblDiff: 'Dyfrakcja P.526 / horyzont', mLblFeeder: 'Tor antenowy / EIRP', mLblRx: 'Szacowany sygnał RX',
+        smeterTitle: 'Estymacja S-metra (IARU Region 1 VHF: S9 = -93 dBm, z dyfrakcją terenu i stratą fidera)',
         peakLbl: 'Szczyt trasy:', horizLbl: 'Horyzont RF:', marginLbl: 'Zapas (nad -120 dBm):',
+        atAntLbl: 'na antenie', coaxLossLbl: 'Strata toru:',
         rfEmpty: 'Kliknij dowolny punkt na mapie lub wpisz znak, aby wyrysować profil terenu i strefę Fresnela',
         verdictReady: 'GOTOWY', verdictLoading: 'LICZENIE TERENU...',
         verdictClear: 'CZYSTY TOR (FRESNEL >= 60%)', verdictPartial: 'LOS OK (FRESNEL NARUSZONY)',
         verdictBlocked: 'ZASŁONIĘTY TERENEM', verdictDx: 'TRASA DX / POZA HORYZONTEM VHF',
+        mapRfTitle: 'Mapa RF, zasięg 360° i radar opadów RainViewer (IO93)',
+        mapWindyTitle: 'Wiatr, porywy, zachmurzenie i ciśnienie (Windy ECMWF · IO93)',
+        btnCov: 'Zasięg 360°', btnRings: 'Kręgi', btnRain: 'Deszcz', btnCloud: 'Chmury IR', btnIss: 'ISS', btnResetMap: 'Reset IO93',
+        legHome: 'MB7IYW (IO93)', legCov: 'Zasięg terenowy 360°', legHover: 'Celownik Fresnela', legRain: 'Deszcz', legIss: 'ISS',
+        wBtnWind: 'Wiatr', wBtnGust: 'Porywy', wBtnClouds: 'Chmury', wBtnRain: 'Deszcz', wBtnPress: 'Ciśnienie',
+        rvPast: 'RADAR (HISTORIA)', rvNowcast: 'RADAR (PROGNOZA)', rvUnavail: 'BRAK DANYCH API',
+        rvIrOk: 'CHMURY IR: AKTYWNE', rvIrNone: 'CHMURY IR: WIDOK WINDY',
+        rvPlay: 'Animuj', rvPause: 'Pauza',
         dtmfTitle: 'Konsola i generator tonów DTMF (ITU-T Q.23)',
         optDtmf120: '120 ms (SVXLink)', optDtmf85: '85 ms (Szybki)', optDtmf180: '180 ms (Wolny)',
         thName: 'Nazwa grupy', thAction: 'Akcja', playTone: 'Nadaj',
@@ -1093,7 +1179,7 @@
         footRight: 'Źródła: OpenStreetMap, RainViewer, Windy ECMWF, AWS Terrain Tiles (Terrarium), HamDB, Callook, NOAA SWPC, WhereTheISS.at'
       },
       en: {
-        title: 'MB7IYW | VHF Operator Hub v11.0',
+        title: 'MB7IYW | VHF Operator Hub v12.0',
         modeBadge: 'VHF SIMPLEX',
         specNet: 'NET: FM261',
         lnkGwRef: 'FM-261 Map',
@@ -1104,8 +1190,8 @@
           ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF (Doncaster)'], ['G0MMM', 'G0MMM'],
           ['EMLEY MOOR', 'Emley Moor'], ['SP6KCN', 'SP6 Lower Silesia'], ['W9DX', 'Chicago (W9)'], ['EDINBURGH', 'Edinburgh']
         ],
-        hint: 'Enter any callsign (or callsign + town, e.g. M7XYZ YORK), locator or town, or click the map. Route and Fresnel terrain profile compute automatically.',
-        searching: 'Computing path and decoding terrain elevation (AWS Terrarium)...',
+        hint: 'Enter any callsign (or callsign + town, e.g. M7XYZ YORK), grid or town, or click the map. Terrain profile, Fresnel and feeder loss update automatically.',
+        searching: 'Computing route and decoding terrain elevation (AWS Terrarium)...',
         notFound: 'Target not recognized. Try callsign + town (e.g. M7ABC LEEDS) or grid square (e.g. JO81).',
         issPanelTitle: 'International Space Station (ARISS Live)',
         issCenter: 'Center map',
@@ -1119,25 +1205,32 @@
           ['APRS Packet:', '145.825 MHz FM (1200 bd)'],
           ['SSTV Events:', '145.800 MHz FM (PD120)']
         ],
-        mapRfTitle: 'RF Path Map & RainViewer Precipitation Radar (IO93)',
-        mapWindyTitle: 'Wind, Gusts, Clouds & Pressure (Windy ECMWF · IO93)',
-        btnRings: 'Rings 10-100 km', btnRain: 'Rain radar', btnCloud: 'IR Clouds', btnIss: 'ISS',
-        legHome: 'MB7IYW (IO93)', legTarget: 'Target / RF path', legRain: 'Rain (RainViewer)', legCloud: 'IR Clouds', legIss: 'ISS',
-        wBtnWind: 'Wind', wBtnGust: 'Gusts', wBtnClouds: 'Clouds', wBtnRain: 'Rain', wBtnPress: 'Pressure',
-        rvPast: 'RADAR (PAST)', rvNowcast: 'RADAR (NOWCAST)', rvUnavail: 'API UNAVAILABLE',
-        rvIrOk: 'IR CLOUDS: ACTIVE', rvIrNone: 'IR CLOUDS: SEE WINDY',
-        rvPlay: 'Play', rvPause: 'Pause',
-        rfTitle: 'RF Terrain Profile (Terrarium DEM), 1st Fresnel Zone & Link Budget',
+        rfTitle: 'RF Terrain Profile (Terrarium DEM), 1st Fresnel Zone & 360° Coverage Radar',
         demOk: 'DEM: AWS TERRARIUM', demLoading: 'DEM: LOADING...', demFallback: 'DEM: EARTH CURVATURE',
-        lblFreq: 'Band:', lblPwr: 'TX Power:', lblGain: 'Antenna + coax:', lblTxH: 'IO93 (m):', lblRxH: 'Target (m):',
+        lblFreq: 'Band:', lblPwr: 'TX Power:', lblAnt: 'Antenna:', lblCoax: 'Coax:', lblCoaxLen: 'Length (m):', lblTxH: 'IO93 (m):', lblRxH: 'Target (m):',
+        optAntMobile: '1/4-Wave Mobile (2.15 dBi)', optAntHt: 'HT Whip (0 dBi)',
+        fresnelSubLbl: 'Terrain profile & 1st Fresnel zone (hover to inspect point live on map)',
+        polarSubLbl: '360° RF Coverage Radar IO93 (60 km)',
+        polarScanning: 'Scanning 360° DEM...',
+        polarAvg: 'Avg reach: ', polarMax: ' · Max: ',
+        hoverPrefix: 'Pos: ', hoverTerr: 'Terrain: ', hoverClr: 'Clearance: ',
         mLblTarget: 'Target & distance', mLblElev: 'Elevation ASL (TX / RX)', mLblClr: 'Clearance / F1 zone',
-        mLblDiff: 'Diffraction loss (P.526)', mLblRx: 'Estimated RX signal',
-        smeterTitle: 'S-Meter Estimate (IARU Region 1 VHF: S9 = -93 dBm, incl. terrain diffraction)',
+        mLblDiff: 'Diffraction P.526 / horizon', mLblFeeder: 'Feeder / EIRP', mLblRx: 'Estimated RX signal',
+        smeterTitle: 'S-Meter Estimate (IARU Region 1 VHF: S9 = -93 dBm, incl. terrain diffraction & coax loss)',
         peakLbl: 'Path peak:', horizLbl: 'RF horizon:', marginLbl: 'Margin (above -120 dBm):',
+        atAntLbl: 'at antenna', coaxLossLbl: 'Feeder loss:',
         rfEmpty: 'Click any point on the map or search any callsign to plot terrain profile and Fresnel zone',
         verdictReady: 'READY', verdictLoading: 'COMPUTING TERRAIN...',
         verdictClear: 'CLEAR LOS (FRESNEL >= 60%)', verdictPartial: 'LOS OK (FRESNEL INTRUDED)',
         verdictBlocked: 'TERRAIN OBSTRUCTED', verdictDx: 'DX PATH / BEYOND VHF HORIZON',
+        mapRfTitle: 'RF Path Map, 360° Coverage & RainViewer Radar (IO93)',
+        mapWindyTitle: 'Wind, Gusts, Clouds & Pressure (Windy ECMWF · IO93)',
+        btnCov: '360° Cover', btnRings: 'Rings', btnRain: 'Rain', btnCloud: 'IR Clouds', btnIss: 'ISS', btnResetMap: 'Reset IO93',
+        legHome: 'MB7IYW (IO93)', legCov: '360° terrain footprint', legHover: 'Fresnel crosshair', legRain: 'Rain', legIss: 'ISS',
+        wBtnWind: 'Wind', wBtnGust: 'Gusts', wBtnClouds: 'Clouds', wBtnRain: 'Rain', wBtnPress: 'Pressure',
+        rvPast: 'RADAR (PAST)', rvNowcast: 'RADAR (NOWCAST)', rvUnavail: 'API UNAVAILABLE',
+        rvIrOk: 'IR CLOUDS: ACTIVE', rvIrNone: 'IR CLOUDS: SEE WINDY',
+        rvPlay: 'Play', rvPause: 'Pause',
         dtmfTitle: 'DTMF Console & Tone Generator (ITU-T Q.23)',
         optDtmf120: '120 ms (SVXLink)', optDtmf85: '85 ms (Fast)', optDtmf180: '180 ms (Slow)',
         thName: 'Talkgroup', thAction: 'Action', playTone: 'Play',
@@ -1163,8 +1256,10 @@
 
     let lang = (localStorage.getItem('mb7iyw_lang_v1') === 'en') ? 'en' : 'pl';
     let map = null;
+    let coverageLayer = null;
     let ringsLayer = null;
     let targetLayer = null;
+    let hoverLayer = null;
     let issLayer = null;
     let rainLayer = null;
     let cloudLayer = null;
@@ -1176,6 +1271,7 @@
     let rvTimer = null;
 
     let windyOverlay = 'wind';
+    let coverageVisible = true;
     let ringsVisible = true;
     let rainVisible = true;
     let cloudVisible = true;
@@ -1184,6 +1280,11 @@
     const demTileCache = new Map();
     let rfReqSeq = 0;
     let lastRfState = null;
+    let rfHoverIdx = -1;
+    let lastRfPlotMeta = null;
+    let polarRawDem = null;
+    let lastPolarComputed = null;
+
     let lastKpSeries = [];
     let lastSpaceCache = null;
     let lastIssCache = null;
@@ -1235,6 +1336,16 @@
       ).toUpperCase();
     }
 
+    function destPoint(lat, lon, brgDeg, distKm) {
+      const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+      const dr = distKm / EARTH_R_KM;
+      const brg = rad(brgDeg);
+      const lat1 = rad(lat), lon1 = rad(lon);
+      const lat2 = Math.asin(Math.sin(lat1) * Math.cos(dr) + Math.cos(lat1) * Math.sin(dr) * Math.cos(brg));
+      const lon2 = lon1 + Math.atan2(Math.sin(brg) * Math.sin(dr) * Math.cos(lat1), Math.cos(dr) - Math.sin(lat1) * Math.sin(lat2));
+      return [deg(lat2), deg(lon2)];
+    }
+
     function computeGeoLatLon(lat, lon, gridOverride) {
       const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
       const lat1 = rad(HOME.lat), lat2 = rad(lat);
@@ -1278,12 +1389,33 @@
     function setupCanvas(canvas, cssHeight) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(300, Math.floor(rect.width || 800));
+      const w = Math.max(260, Math.floor(rect.width || 600));
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(cssHeight * dpr);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { ctx, w, h: cssHeight };
+    }
+
+    function getStationRfConfig() {
+      const freqMhz = Number(document.getElementById('rfFreqSelect').value) || 145.3375;
+      const txW = Number(document.getElementById('rfPowerSelect').value) || 25;
+      const antKey = document.getElementById('rfAntSelect').value || 'v2000';
+      const coaxKey = document.getElementById('rfCoaxType').value || 'lma240';
+      const coaxLenM = Math.max(0, Number(document.getElementById('rfCoaxLen').value) || 0);
+      const txH = Math.max(1, Number(document.getElementById('txHeight').value) || 10);
+      const rxH = Math.max(1, Number(document.getElementById('rxHeight').value) || 5);
+
+      const antGainDbi = ANTENNAS[antKey]?.gain?.[freqMhz] ?? 2.15;
+      const dbPer100m = COAX_DB_100M[coaxKey]?.[freqMhz] ?? 9.8;
+      const coaxLossDb = (dbPer100m * (coaxLenM / 100)) + (coaxLenM > 0 ? CONNECTOR_LOSS_DB : 0);
+      const powerAtAntW = txW * Math.pow(10, -coaxLossDb / 10);
+      const effPct = (powerAtAntW / txW) * 100;
+      const txDbm = 10 * Math.log10(txW * 1000);
+      const eirpDbm = txDbm - coaxLossDb + antGainDbi;
+      const eirpW = Math.pow(10, (eirpDbm - 30) / 10);
+
+      return { freqMhz, txW, antKey, coaxKey, coaxLenM, txH, rxH, antGainDbi, coaxLossDb, powerAtAntW, effPct, eirpDbm, eirpW };
     }
 
     function setRfFrequencyForNode(freqMhz) {
@@ -1332,8 +1464,7 @@
       return p;
     }
 
-    async function sampleTerrariumProfile(pts, km) {
-      const z = km <= 35 ? 11 : (km <= 120 ? 10 : (km <= 350 ? 9 : (km <= 1100 ? 7 : 5)));
+    async function sampleTerrariumPoints(pts, z) {
       const coords = pts.map(([lat, lon]) => latLonToTilePixel(lat, lon, z));
       const uniqueKeys = new Map();
       coords.forEach(c => {
@@ -1350,15 +1481,19 @@
         const data = resolvedMap.get(z + '/' + c.tx + '/' + c.ty);
         if (!data) return 0;
         const idx = (c.py * 256 + c.px) * 4;
-        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-        const m = (r * 256 + g + b / 256) - 32768;
+        const m = (data[idx] * 256 + data[idx + 1] + data[idx + 2] / 256) - 32768;
         validCount += 1;
         return Math.max(0, Number.isFinite(m) ? m : 0);
       });
       return { elevations: elevs, ok: validCount >= Math.floor(pts.length * 0.7) };
     }
 
-    function drawRfProfile(state) {
+    function knifeEdgeLossDb(v) {
+      if (v <= -0.78) return 0;
+      return Math.max(0, 6.9 + 20 * Math.log10(Math.sqrt(Math.pow(v - 0.1, 2) + 1) + v - 0.1));
+    }
+
+    function drawRfProfile(state, hoverIndex = -1) {
       const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), 270);
       ctx.fillStyle = '#040906';
       ctx.fillRect(0, 0, w, h);
@@ -1372,31 +1507,22 @@
         document.getElementById('rfVerdict').textContent = dict.verdictReady;
         document.getElementById('rfVerdict').className = 'badge';
         document.getElementById('smeterFill').style.width = '0%';
+        lastRfPlotMeta = null;
         return;
       }
 
-      const freqMhz = Number(document.getElementById('rfFreqSelect').value) || 145.3375;
-      const txW = Number(document.getElementById('rfPowerSelect').value) || 25;
-      const txGainDbd = Number(document.getElementById('rfGainSelect').value) || 0;
-      const txH = Math.max(1, Number(document.getElementById('txHeight').value) || 10);
-      const rxH = Math.max(1, Number(document.getElementById('rxHeight').value) || 5);
-
+      const cfg = getStationRfConfig();
       const elev = state.elevations;
       const n = elev.length;
       const km = Math.max(0.2, state.geo.kmExact);
       const totalM = km * 1000;
-      const wavelength = 299.792458 / freqMhz;
+      const wavelength = 299.792458 / cfg.freqMhz;
 
-      const effTerrain = [], losArr = [], fLow = [], fHigh = [], f60Low = [];
-      const h0 = elev[0] + txH;
-      const h1 = elev[n - 1] + rxH;
+      const effTerrain = [], losArr = [], fLow = [], fHigh = [], f60Low = [], r1Arr = [];
+      const h0 = elev[0] + cfg.txH;
+      const h1 = elev[n - 1] + cfg.rxH;
 
-      let minClr = Infinity;
-      let minFresnelRatio = Infinity;
-      let worstIdx = 0;
-      let worstV = -99;
-      let maxR1 = 0;
-      let maxRawElev = 0;
+      let minClr = Infinity, minFresnelRatio = Infinity, worstIdx = 0, worstV = -99, maxR1 = 0, maxRawElev = 0;
 
       for (let i = 0; i < n; i++) {
         const f = i / (n - 1);
@@ -1410,6 +1536,7 @@
 
         effTerrain.push(terr);
         losArr.push(los);
+        r1Arr.push(r1);
         fLow.push(los - r1);
         fHigh.push(los + r1);
         f60Low.push(los - 0.6 * r1);
@@ -1418,32 +1545,27 @@
           const clr = los - terr;
           const ratio = clr / r1;
           const v = Math.SQRT2 * ((terr - los) / r1);
-          if (ratio < minFresnelRatio) {
-            minFresnelRatio = ratio;
-            minClr = clr;
-            worstIdx = i;
-          }
+          if (ratio < minFresnelRatio) { minFresnelRatio = ratio; minClr = clr; worstIdx = i; }
           if (v > worstV) worstV = v;
         }
       }
 
       if (!Number.isFinite(minClr)) { minClr = 0; minFresnelRatio = 1; }
-      const diffLossDb = worstV > -0.78
-        ? Math.max(0, 6.9 + 20 * Math.log10(Math.sqrt(Math.pow(worstV - 0.1, 2) + 1) + worstV - 0.1))
-        : 0;
+      const diffLossDb = knifeEdgeLossDb(worstV);
 
       const allVals = [...effTerrain, ...fLow, ...fHigh, h0, h1];
-      let minY = Math.min(...allVals);
-      let maxY = Math.max(...allVals);
+      let minY = Math.min(...allVals), maxY = Math.max(...allVals);
       const span = Math.max(35, maxY - minY);
       minY = Math.floor(minY - span * 0.08);
       maxY = Math.ceil(maxY + span * 0.16);
       const useKmAxis = (maxY - minY) > 4000;
 
-      const padL = 62, padR = 26, padT = 22, padB = 30;
+      const padL = 58, padR = 24, padT = 20, padB = 28;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const xOf = i => padL + (i / (n - 1)) * plotW;
       const yOf = val => padT + (1 - (val - minY) / Math.max(1, maxY - minY)) * plotH;
+
+      lastRfPlotMeta = { padL, padR, plotW, n, km, elev, effTerrain, losArr, r1Arr, pts: state.pts };
 
       ctx.strokeStyle = 'rgba(26, 61, 39, 0.72)';
       ctx.lineWidth = 1;
@@ -1462,13 +1584,12 @@
       for (let g = 0; g <= 6; g++) {
         const kmMark = (km * g) / 6;
         const gx = padL + (g / 6) * plotW;
-        ctx.strokeStyle = 'rgba(26, 61, 39, 0.38)';
+        ctx.strokeStyle = 'rgba(26, 61, 39, 0.36)';
         ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, h - padB); ctx.stroke();
         ctx.fillStyle = '#76a988';
-        ctx.fillText(kmMark.toFixed(kmMark < 10 ? 1 : 0) + ' km', gx, h - 9);
+        ctx.fillText(kmMark.toFixed(kmMark < 10 ? 1 : 0) + ' km', gx, h - 8);
       }
 
-      // 1st Fresnel zone envelope
       ctx.beginPath();
       ctx.moveTo(xOf(0), yOf(fHigh[0]));
       for (let i = 1; i < n; i++) ctx.lineTo(xOf(i), yOf(fHigh[i]));
@@ -1480,7 +1601,6 @@
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // 60% Fresnel clearance zone
       ctx.beginPath();
       for (let i = 0; i < n; i++) {
         if (i === 0) ctx.moveTo(xOf(i), yOf(f60Low[i])); else ctx.lineTo(xOf(i), yOf(f60Low[i]));
@@ -1490,7 +1610,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Real terrain + earth curvature fill
       ctx.beginPath();
       ctx.moveTo(xOf(0), h - padB);
       for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(effTerrain[i]));
@@ -1511,7 +1630,6 @@
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // TX & RX mast markers
       const drawMast = (idx, gElev, mastH, label, align) => {
         const mx = xOf(idx), gy = yOf(gElev), ty = yOf(gElev + mastH);
         ctx.strokeStyle = '#e2fae9';
@@ -1524,25 +1642,20 @@
         ctx.textAlign = align;
         ctx.fillText(label, align === 'left' ? mx + 6 : mx - 6, Math.max(padT + 10, Math.min(gy - 12, ty - 6)));
       };
-      drawMast(0, effTerrain[0], txH, 'MB7IYW (' + Math.round(elev[0]) + 'm+' + txH + 'm)', 'left');
-      drawMast(n - 1, effTerrain[n - 1], rxH, state.label + ' (' + Math.round(elev[n - 1]) + 'm+' + rxH + 'm)', 'right');
+      drawMast(0, effTerrain[0], cfg.txH, 'MB7IYW (' + Math.round(elev[0]) + 'm+' + cfg.txH + 'm)', 'left');
+      drawMast(n - 1, effTerrain[n - 1], cfg.rxH, state.label + ' (' + Math.round(elev[n - 1]) + 'm+' + cfg.rxH + 'm)', 'right');
 
-      // LOS beam
       ctx.beginPath();
       ctx.moveTo(xOf(0), yOf(h0));
       ctx.lineTo(xOf(n - 1), yOf(h1));
-      const losColor = km > 400 ? '#c084fc' : (minClr < 0 ? '#ff3b4e' : (minFresnelRatio < 0.6 ? '#f5b041' : '#5effa8'));
-      ctx.strokeStyle = losColor;
+      ctx.strokeStyle = km > 400 ? '#c084fc' : (minClr < 0 ? '#ff3b4e' : (minFresnelRatio < 0.6 ? '#f5b041' : '#5effa8'));
       ctx.lineWidth = 2;
       ctx.setLineDash([7, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Highlight critical clearance / obstruction point
       if (worstIdx > 0 && worstIdx < n - 1) {
-        const wx = xOf(worstIdx);
-        const wyTerr = yOf(effTerrain[worstIdx]);
-        const wyLos = yOf(losArr[worstIdx]);
+        const wx = xOf(worstIdx), wyTerr = yOf(effTerrain[worstIdx]), wyLos = yOf(losArr[worstIdx]);
         const wKm = ((worstIdx / (n - 1)) * km).toFixed(1);
         const dotColor = minClr < 0 ? '#ff3b4e' : (minFresnelRatio < 0.6 ? '#f5b041' : '#2dd4bf');
 
@@ -1552,7 +1665,7 @@
         ctx.beginPath(); ctx.moveTo(wx, wyTerr); ctx.lineTo(wx, wyLos); ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.beginPath(); ctx.arc(wx, wyTerr, 4.8, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(wx, wyTerr, 4.6, 0, Math.PI * 2);
         ctx.fillStyle = dotColor; ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
 
@@ -1570,12 +1683,20 @@
         ctx.fillText(tag, txBox + 5, tyBox + 12);
       }
 
-      // Link Budget & S-Meter
-      const txDbm = 10 * Math.log10(txW * 1000);
-      const eirpDbm = txDbm + txGainDbd + 2.15;
-      const eirpW = Math.pow(10, (eirpDbm - 30) / 10);
-      const fsplDb = 32.44 + 20 * Math.log10(freqMhz) + 20 * Math.log10(km);
-      const rxDbm = eirpDbm - fsplDb - diffLossDb;
+      if (hoverIndex >= 0 && hoverIndex < n) {
+        const hx = xOf(hoverIndex);
+        const hyTerr = yOf(effTerrain[hoverIndex]);
+        const hyLos = yOf(losArr[hoverIndex]);
+        ctx.strokeStyle = 'rgba(245, 176, 65, 0.85)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, h - padB); ctx.stroke();
+        ctx.fillStyle = '#f5b041';
+        ctx.beginPath(); ctx.arc(hx, hyTerr, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx, hyLos, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const fsplDb = 32.44 + 20 * Math.log10(cfg.freqMhz) + 20 * Math.log10(km);
+      const rxDbm = cfg.eirpDbm - fsplDb - diffLossDb;
       const rfHorizKm = 4.124 * (Math.sqrt(Math.max(1, h0)) + Math.sqrt(Math.max(1, h1)));
 
       let sText = '';
@@ -1592,15 +1713,19 @@
       document.getElementById('rfDist').textContent = state.geo.km + ' km / ' + state.geo.mi + ' mi · ' + state.geo.bearing + '° ' + state.geo.compass;
       document.getElementById('rfElevPair').textContent = Math.round(elev[0]) + ' m / ' + Math.round(elev[n - 1]) + ' m';
       document.getElementById('rfMaxPeak').textContent = dict.peakLbl + ' ' + Math.round(maxRawElev) + ' m ASL';
+
       const clrTxt = Math.abs(minClr) >= 2000
         ? ((minClr >= 0 ? '+' : '') + (minClr / 1000).toFixed(1) + ' km')
         : ((minClr >= 0 ? '+' : '') + Math.round(minClr) + ' m');
       document.getElementById('rfClearance').textContent = clrTxt + ' (' + Math.round(minFresnelRatio * 100) + '% F1)';
-      document.getElementById('rfFresnelR1').textContent = 'R1 max: ' + Math.round(maxR1) + ' m @ ' + freqMhz.toFixed(1) + ' MHz';
+      document.getElementById('rfFresnelR1').textContent = 'R1 max: ' + Math.round(maxR1) + ' m · FSPL ' + fsplDb.toFixed(1) + ' dB';
+
       document.getElementById('rfDiffLoss').textContent = diffLossDb.toFixed(1) + ' dB';
       document.getElementById('rfHorizon').textContent = dict.horizLbl + ' ' + Math.round(rfHorizKm) + ' km';
-      document.getElementById('rfFspl').textContent = fsplDb.toFixed(1) + ' dB FSPL';
-      document.getElementById('rfEirp').textContent = 'EIRP: ' + Math.round(eirpW) + ' W (' + eirpDbm.toFixed(1) + ' dBm)';
+
+      document.getElementById('rfAntPwr').textContent = cfg.powerAtAntW.toFixed(1) + ' W ' + dict.atAntLbl + ' (' + Math.round(cfg.effPct) + '%)';
+      document.getElementById('rfEirp').textContent = dict.coaxLossLbl + ' -' + cfg.coaxLossDb.toFixed(1) + ' dB · EIRP ' + Math.round(cfg.eirpW) + ' W';
+
       document.getElementById('rfRxEst').textContent = sText + ' (' + Math.round(rxDbm) + ' dBm)';
       const margin = Math.round(rxDbm - (-120));
       document.getElementById('rfMargin').textContent = dict.marginLbl + ' ' + (margin >= 0 ? '+' : '') + margin + ' dB';
@@ -1624,14 +1749,211 @@
       document.getElementById('demSourceBadge').textContent = dict.demLoading;
 
       const pts = buildArc(HOME, geo, 59);
-      const res = await sampleTerrariumProfile(pts, Math.max(0.2, geo.kmExact));
+      const km = Math.max(0.2, geo.kmExact);
+      const z = km <= 35 ? 11 : (km <= 120 ? 10 : (km <= 350 ? 9 : (km <= 1100 ? 7 : 5)));
+      const res = await sampleTerrariumPoints(pts, z);
       if (reqId !== rfReqSeq) return;
-      lastRfState = { label, geo, elevations: res.elevations, demOk: res.ok };
+      rfHoverIdx = -1;
+      if (hoverLayer) hoverLayer.clearLayers();
+      document.getElementById('fresnelHoverHud').textContent = '--';
+      lastRfState = { label, geo, pts, elevations: res.elevations, demOk: res.ok };
       drawRfProfile(lastRfState);
+      if (polarRawDem) drawPolarAndCoverage();
+    }
+
+    async function initPolarDemScan() {
+      document.getElementById('polarStatBadge').textContent = t().polarScanning;
+      const azCount = 72;
+      const stepKm = 2;
+      const maxSteps = 30;
+      const allPts = [[HOME.lat, HOME.lon]];
+      const ringCoords = [];
+
+      for (let a = 0; a < azCount; a++) {
+        const brg = a * (360 / azCount);
+        const row = [];
+        for (let s = 1; s <= maxSteps; s++) {
+          const pt = destPoint(HOME.lat, HOME.lon, brg, s * stepKm);
+          allPts.push(pt);
+          row.push(pt);
+        }
+        ringCoords.push({ brg, pts: row });
+      }
+
+      const res = await sampleTerrariumPoints(allPts, 9);
+      if (!res.ok) {
+        document.getElementById('polarStatBadge').textContent = '--';
+        return;
+      }
+
+      const homeElev = res.elevations[0];
+      const radials = [];
+      let idx = 1;
+      for (let a = 0; a < azCount; a++) {
+        const elevs = [];
+        for (let s = 0; s < maxSteps; s++) elevs.push(res.elevations[idx++]);
+        radials.push({ brg: ringCoords[a].brg, pts: ringCoords[a].pts, elevs });
+      }
+
+      polarRawDem = { homeElev, stepKm, maxSteps, radials };
+      drawPolarAndCoverage();
+    }
+
+    function computePolarCoverage() {
+      if (!polarRawDem) return null;
+      const cfg = getStationRfConfig();
+      const wavelength = 299.792458 / cfg.freqMhz;
+      const h0 = polarRawDem.homeElev + cfg.txH;
+      const clutterMarginDb = 12.0;
+      const mobileRxThresholdDbm = -108.0;
+
+      const results = [];
+      let sumReach = 0, maxReach = 0;
+
+      for (const rad of polarRawDem.radials) {
+        let reachKm = polarRawDem.stepKm;
+        let reachPt = rad.pts[0];
+
+        for (let k = 0; k < polarRawDem.maxSteps; k++) {
+          const dkKm = (k + 1) * polarRawDem.stepKm;
+          const dkM = dkKm * 1000;
+          const hk = rad.elevs[k] + cfg.rxH;
+
+          let worstV = -99;
+          for (let j = 0; j < k; j++) {
+            const djM = (j + 1) * polarRawDem.stepKm * 1000;
+            const d2M = dkM - djM;
+            const bulge = (djM * d2M) / (2 * EARTH_K_R);
+            const terr = rad.elevs[j] + bulge;
+            const los = h0 + (djM / dkM) * (hk - h0);
+            const r1 = Math.sqrt((wavelength * djM * d2M) / dkM);
+            if (r1 > 0.1) {
+              const v = Math.SQRT2 * ((terr - los) / r1);
+              if (v > worstV) worstV = v;
+            }
+          }
+
+          const diffLoss = knifeEdgeLossDb(worstV);
+          const fspl = 32.44 + 20 * Math.log10(cfg.freqMhz) + 20 * Math.log10(dkKm);
+          const rxMobileDbm = cfg.eirpDbm - fspl - diffLoss - clutterMarginDb;
+
+          if (rxMobileDbm >= mobileRxThresholdDbm && diffLoss <= 22) {
+            reachKm = dkKm;
+            reachPt = rad.pts[k];
+          }
+        }
+        sumReach += reachKm;
+        if (reachKm > maxReach) maxReach = reachKm;
+        results.push({ brg: rad.brg, reachKm, pt: reachPt });
+      }
+
+      return {
+        avgKm: Math.round(sumReach / results.length),
+        maxKm: maxReach,
+        maxScaleKm: polarRawDem.stepKm * polarRawDem.maxSteps,
+        points: results
+      };
+    }
+
+    function drawPolarAndCoverage() {
+      const { ctx, w, h } = setupCanvas(document.getElementById('polarCanvas'), 270);
+      ctx.fillStyle = '#040906';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2 + 2;
+      const maxR = Math.min(w, h) * 0.39;
+
+      ctx.strokeStyle = 'rgba(26, 61, 39, 0.85)';
+      ctx.lineWidth = 1;
+      [0.33, 0.66, 1.0].forEach(frac => {
+        ctx.beginPath(); ctx.arc(cx, cy, maxR * frac, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      for (let a = 0; a < 360; a += 45) {
+        const rad = (a - 90) * Math.PI / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(rad) * maxR, cy + Math.sin(rad) * maxR);
+        ctx.stroke();
+      }
+
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.fillStyle = '#76a988';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('N', cx, cy - maxR - 11);
+      ctx.fillText('S', cx, cy + maxR + 11);
+      ctx.fillText('E', cx + maxR + 11, cy);
+      ctx.fillText('W', cx - maxR - 11, cy);
+
+      ctx.font = '9px ui-monospace, monospace';
+      ctx.fillStyle = '#4f7a5e';
+      ctx.fillText('20', cx + 10, cy - maxR * 0.33);
+      ctx.fillText('40', cx + 10, cy - maxR * 0.66);
+      ctx.fillText('60km', cx + 14, cy - maxR + 6);
+
+      lastPolarComputed = computePolarCoverage();
+      if (!lastPolarComputed) return;
+
+      const dict = t();
+      document.getElementById('polarStatBadge').textContent =
+        dict.polarAvg + lastPolarComputed.avgKm + ' km' + dict.polarMax + lastPolarComputed.maxKm + ' km';
+
+      ctx.beginPath();
+      lastPolarComputed.points.forEach((p, idx) => {
+        const rad = (p.brg - 90) * Math.PI / 180;
+        const r = (p.reachKm / lastPolarComputed.maxScaleKm) * maxR;
+        const x = cx + Math.cos(rad) * r;
+        const y = cy + Math.sin(rad) * r;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(45, 212, 191, 0.24)';
+      ctx.fill();
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      if (lastRfState && lastRfState.geo) {
+        const brgRad = (lastRfState.geo.bearing - 90) * Math.PI / 180;
+        const dFrac = Math.min(1, lastRfState.geo.kmExact / lastPolarComputed.maxScaleKm);
+        ctx.strokeStyle = '#f5b041';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(brgRad) * maxR, cy + Math.sin(brgRad) * maxR);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#f5b041';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(brgRad) * maxR * dFrac, cy + Math.sin(brgRad) * maxR * dFrac, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#00e676';
+      ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      if (coverageLayer) {
+        coverageLayer.clearLayers();
+        if (coverageVisible) {
+          const polyLatLngs = lastPolarComputed.points.map(p => p.pt);
+          L.polygon(polyLatLngs, {
+            pane: 'covPane',
+            color: '#2dd4bf',
+            weight: 1.6,
+            opacity: 0.72,
+            fillColor: '#00e676',
+            fillOpacity: 0.14,
+            interactive: false
+          }).addTo(coverageLayer);
+        }
+      }
     }
 
     function initMap() {
-      map = L.map('qsoMap', { center: [53.6, -1.35], zoom: 8 });
+      map = L.map('qsoMap', { center: [HOME.lat, HOME.lon], zoom: 9 });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 14, minZoom: 2, attribution: '&copy; OpenStreetMap', className: 'base-tiles'
       }).addTo(map);
@@ -1640,9 +1962,14 @@
       wxPane.style.zIndex = 320;
       wxPane.style.pointerEvents = 'none';
 
+      const covPane = map.createPane('covPane');
+      covPane.style.zIndex = 380;
+      covPane.style.pointerEvents = 'none';
+
       const targetPane = map.createPane('targetPane');
       targetPane.style.zIndex = 500;
 
+      coverageLayer = L.layerGroup().addTo(map);
       ringsLayer = L.layerGroup().addTo(map);
       [10000, 25000, 50000, 100000].forEach(r => {
         L.circle([HOME.lat, HOME.lon], {
@@ -1651,6 +1978,7 @@
       });
 
       targetLayer = L.layerGroup().addTo(map);
+      hoverLayer = L.layerGroup().addTo(map);
       issLayer = L.layerGroup().addTo(map);
 
       L.circleMarker([HOME.lat, HOME.lon], {
@@ -1751,16 +2079,22 @@
       }
     }
 
-    function updateWindyIframe() {
+    function updateWindyIframe(forceReload = false) {
       const url = 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=6&overlay=' +
         encodeURIComponent(windyOverlay) + '&product=ecmwf&level=surface&lat=53.600&lon=-1.400&detailLat=53.600&detailLon=-1.400&marker=true&pressure=true';
-      document.getElementById('windyFrame').src = url;
+      const frame = document.getElementById('windyFrame');
+      if (forceReload) {
+        frame.src = 'about:blank';
+        setTimeout(() => { frame.src = url; }, 30);
+      } else {
+        frame.src = url;
+      }
     }
 
     function plotTarget(label, details, geo, fit = true) {
       if (!targetLayer || !geo) return;
       targetLayer.clearLayers();
-      const arc = buildArc(HOME, geo, 60);
+      const arc = buildArc(HOME, geo, 59);
       if (geo.kmExact >= 0.1) {
         L.polyline(arc, { pane: 'targetPane', color: '#00e676', weight: 6, opacity: 0.24, interactive: false }).addTo(targetLayer);
         L.polyline(arc, { pane: 'targetPane', color: '#5effa8', weight: 2.5, dashArray: '7, 5', interactive: false }).addTo(targetLayer);
@@ -1830,8 +2164,7 @@
       if (!res.ok) return null;
       const arr = await res.json();
       if (!Array.isArray(arr) || !arr.length) return null;
-      const first = arr[0];
-      return { lat: Number(first.lat), lon: Number(first.lon), label: first.display_name || q };
+      return { lat: Number(arr[0].lat), lon: Number(arr[0].lon), label: arr[0].display_name || q };
     }
 
     async function runLookup(rawInput) {
@@ -1898,7 +2231,7 @@
 
       if (looksLikeCallsign && !extraLocation) {
         try {
-          const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v11');
+          const res = await fetch('https://api.hamdb.org/' + encodeURIComponent(baseCall) + '/json/mb7iyw-v12');
           const data = await res.json();
           if (data?.hamdb?.messages?.status === 'OK' && data.hamdb.callsign) {
             const c = data.hamdb.callsign;
@@ -1928,10 +2261,7 @@
             const details = [name, qth].filter(Boolean).join(' | ');
             lastLookupState = { kind: 'result', call: baseCall, srcKey: 'srcHamDb', detailsPl: details || '--', detailsEn: details || '--', grid, approx, geo };
             renderLookupState();
-            if (geo) {
-              plotTarget(baseCall, details, geo, true);
-              loadRfProfileForTarget(baseCall, geo);
-            }
+            if (geo) { plotTarget(baseCall, details, geo, true); loadRfProfileForTarget(baseCall, geo); }
             return;
           }
         } catch (_) {}
@@ -2113,8 +2443,7 @@
       document.getElementById('subSwind').textContent = 'IMF Bz: ' + (bzVal !== null ? (bzVal >= 0 ? '+' : '') + bzVal.toFixed(1) + ' nT' : '--');
       if (lastKpSeries.length) drawKpChart(lastKpSeries);
 
-      const sfiVal = sfi || 120;
-      const kpVal = kp ?? 2;
+      const sfiVal = sfi || 120, kpVal = kp ?? 2;
       const b2m = kpVal >= 5 ? [dict.bandOpen, '#ff3b4e'] : (kpVal >= 4 ? [dict.bandFair, '#f5b041'] : [dict.bandClosed, '#76a988']);
       const b6m = sfiVal >= 160 && kpVal < 4 ? [dict.bandGood, '#00e676'] : (kpVal >= 5 ? [dict.bandOpen, '#2dd4bf'] : [dict.bandFair, '#f5b041']);
       const bHigh = sfiVal >= 140 && kpVal < 4 ? [dict.bandGood, '#00e676'] : (kpVal >= 5 ? [dict.bandPoor, '#ff3b4e'] : [dict.bandFair, '#f5b041']);
@@ -2217,6 +2546,11 @@
       dtmfPlaying = false;
     }
 
+    function handleRfParamChange() {
+      drawRfProfile(lastRfState, rfHoverIdx);
+      if (polarRawDem) drawPolarAndCoverage();
+    }
+
     function renderUi() {
       const dict = t();
       document.documentElement.lang = lang;
@@ -2251,16 +2585,40 @@
         '<div><strong>' + esc(k) + '</strong> ' + esc(v) + '</div>'
       ).join('');
 
+      document.getElementById('rfTitle').textContent = dict.rfTitle;
+      document.getElementById('lblFreq').textContent = dict.lblFreq;
+      document.getElementById('lblPwr').textContent = dict.lblPwr;
+      document.getElementById('lblAnt').textContent = dict.lblAnt;
+      document.getElementById('lblCoax').textContent = dict.lblCoax;
+      document.getElementById('lblCoaxLen').textContent = dict.lblCoaxLen;
+      document.getElementById('lblTxH').textContent = dict.lblTxH;
+      document.getElementById('lblRxH').textContent = dict.lblRxH;
+      document.getElementById('optAntMobile').textContent = dict.optAntMobile;
+      document.getElementById('optAntHt').textContent = dict.optAntHt;
+      document.getElementById('fresnelSubLbl').textContent = dict.fresnelSubLbl;
+      document.getElementById('polarSubLbl').textContent = dict.polarSubLbl;
+
+      document.getElementById('mLblTarget').textContent = dict.mLblTarget;
+      document.getElementById('mLblElev').textContent = dict.mLblElev;
+      document.getElementById('mLblClr').textContent = dict.mLblClr;
+      document.getElementById('mLblDiff').textContent = dict.mLblDiff;
+      document.getElementById('mLblFeeder').textContent = dict.mLblFeeder;
+      document.getElementById('mLblRx').textContent = dict.mLblRx;
+      document.getElementById('smeterTitle').textContent = dict.smeterTitle;
+
       document.getElementById('mapRfTitle').textContent = dict.mapRfTitle;
       document.getElementById('mapWindyTitle').textContent = dict.mapWindyTitle;
+      document.getElementById('toggleCoverageBtn').textContent = dict.btnCov;
       document.getElementById('toggleRingsBtn').textContent = dict.btnRings;
       document.getElementById('toggleRainBtn').textContent = dict.btnRain;
       document.getElementById('toggleCloudBtn').textContent = dict.btnCloud;
       document.getElementById('toggleIssBtn').textContent = dict.btnIss;
+      document.getElementById('resetRfMapBtn').textContent = dict.btnResetMap;
+      document.getElementById('resetWindyBtn').textContent = dict.btnResetMap;
       document.getElementById('legHome').textContent = dict.legHome;
-      document.getElementById('legTarget').textContent = dict.legTarget;
+      document.getElementById('legCov').textContent = dict.legCov;
+      document.getElementById('legHover').textContent = dict.legHover;
       document.getElementById('legRain').textContent = dict.legRain;
-      document.getElementById('legCloud').textContent = dict.legCloud;
       document.getElementById('legIss').textContent = dict.legIss;
 
       document.getElementById('wBtnWind').textContent = dict.wBtnWind;
@@ -2269,19 +2627,6 @@
       document.getElementById('wBtnRain').textContent = dict.wBtnRain;
       document.getElementById('wBtnPress').textContent = dict.wBtnPress;
       document.getElementById('rvPlayBtn').textContent = rvTimer ? dict.rvPause : dict.rvPlay;
-
-      document.getElementById('rfTitle').textContent = dict.rfTitle;
-      document.getElementById('lblFreq').textContent = dict.lblFreq;
-      document.getElementById('lblPwr').textContent = dict.lblPwr;
-      document.getElementById('lblGain').textContent = dict.lblGain;
-      document.getElementById('lblTxH').textContent = dict.lblTxH;
-      document.getElementById('lblRxH').textContent = dict.lblRxH;
-      document.getElementById('mLblTarget').textContent = dict.mLblTarget;
-      document.getElementById('mLblElev').textContent = dict.mLblElev;
-      document.getElementById('mLblClr').textContent = dict.mLblClr;
-      document.getElementById('mLblDiff').textContent = dict.mLblDiff;
-      document.getElementById('mLblRx').textContent = dict.mLblRx;
-      document.getElementById('smeterTitle').textContent = dict.smeterTitle;
 
       document.getElementById('dtmfTitle').textContent = dict.dtmfTitle;
       document.getElementById('optDtmf120').textContent = dict.optDtmf120;
@@ -2320,7 +2665,8 @@
       renderLookupState();
       renderIssData();
       renderSpaceData();
-      drawRfProfile(lastRfState);
+      drawRfProfile(lastRfState, rfHoverIdx);
+      drawPolarAndCoverage();
       if (rvRadarFrames.length) applyRainViewerFrame(rvIdx);
     }
 
@@ -2330,6 +2676,42 @@
         pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + ' UTC';
     }
 
+    const rfCanvasEl = document.getElementById('rfCanvas');
+    rfCanvasEl.addEventListener('mousemove', ev => {
+      if (!lastRfPlotMeta || !lastRfState) return;
+      const rect = rfCanvasEl.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const rel = (x - lastRfPlotMeta.padL) / Math.max(1, lastRfPlotMeta.plotW);
+      if (rel < 0 || rel > 1) return;
+      const idx = Math.min(lastRfPlotMeta.n - 1, Math.max(0, Math.round(rel * (lastRfPlotMeta.n - 1))));
+      if (idx === rfHoverIdx) return;
+      rfHoverIdx = idx;
+      drawRfProfile(lastRfState, idx);
+
+      const kmAt = ((idx / (lastRfPlotMeta.n - 1)) * lastRfPlotMeta.km).toFixed(1);
+      const terrRaw = Math.round(lastRfPlotMeta.elev[idx]);
+      const clr = Math.round(lastRfPlotMeta.losArr[idx] - lastRfPlotMeta.effTerrain[idx]);
+      const dict = t();
+      document.getElementById('fresnelHoverHud').textContent =
+        dict.hoverPrefix + kmAt + ' km · ' + dict.hoverTerr + terrRaw + ' m · ' + dict.hoverClr + (clr >= 0 ? '+' : '') + clr + ' m';
+
+      if (hoverLayer && lastRfPlotMeta.pts && lastRfPlotMeta.pts[idx]) {
+        hoverLayer.clearLayers();
+        L.circleMarker(lastRfPlotMeta.pts[idx], {
+          pane: 'targetPane', radius: 6, color: '#ffffff', fillColor: '#f5b041', fillOpacity: 0.95, weight: 2, interactive: false
+        }).addTo(hoverLayer);
+      }
+    });
+
+    rfCanvasEl.addEventListener('mouseleave', () => {
+      if (rfHoverIdx !== -1) {
+        rfHoverIdx = -1;
+        drawRfProfile(lastRfState, -1);
+        document.getElementById('fresnelHoverHud').textContent = '--';
+        if (hoverLayer) hoverLayer.clearLayers();
+      }
+    });
+
     document.getElementById('langPlBtn').addEventListener('click', () => { lang = 'pl'; localStorage.setItem('mb7iyw_lang_v1', 'pl'); renderUi(); });
     document.getElementById('langEnBtn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('mb7iyw_lang_v1', 'en'); renderUi(); });
 
@@ -2338,8 +2720,22 @@
         windyOverlay = btn.getAttribute('data-windy');
         document.querySelectorAll('button[data-windy]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        updateWindyIframe();
+        updateWindyIframe(false);
       });
+    });
+
+    document.getElementById('resetRfMapBtn').addEventListener('click', () => {
+      if (map) map.setView([HOME.lat, HOME.lon], 9);
+    });
+
+    document.getElementById('resetWindyBtn').addEventListener('click', () => {
+      updateWindyIframe(true);
+    });
+
+    document.getElementById('toggleCoverageBtn').addEventListener('click', e => {
+      coverageVisible = !coverageVisible;
+      e.target.classList.toggle('cyan-active', coverageVisible);
+      drawPolarAndCoverage();
     });
 
     document.getElementById('toggleRingsBtn').addEventListener('click', e => {
@@ -2397,19 +2793,22 @@
     document.getElementById('clearMapBtn').addEventListener('click', () => {
       document.getElementById('lookupInput').value = '';
       if (targetLayer) targetLayer.clearLayers();
-      if (map) map.setView([53.6, -1.35], 8);
+      if (hoverLayer) hoverLayer.clearLayers();
+      if (map) map.setView([HOME.lat, HOME.lon], 9);
       lastRfState = null;
+      rfHoverIdx = -1;
       lastLookupState = { kind: 'hint' };
       renderLookupState();
       drawRfProfile(null);
-      ['rfTargetName', 'rfDist', 'rfElevPair', 'rfMaxPeak', 'rfClearance', 'rfFresnelR1', 'rfDiffLoss', 'rfHorizon', 'rfFspl', 'rfEirp', 'rfRxEst', 'rfMargin', 'smeterReadout'].forEach(id => {
+      drawPolarAndCoverage();
+      ['rfTargetName', 'rfDist', 'rfElevPair', 'rfMaxPeak', 'rfClearance', 'rfFresnelR1', 'rfDiffLoss', 'rfHorizon', 'rfAntPwr', 'rfEirp', 'rfRxEst', 'rfMargin', 'smeterReadout', 'fresnelHoverHud'].forEach(id => {
         document.getElementById(id).textContent = '--';
       });
     });
 
-    ['rfFreqSelect', 'rfPowerSelect', 'rfGainSelect', 'txHeight', 'rxHeight'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => drawRfProfile(lastRfState));
-      document.getElementById(id).addEventListener('change', () => drawRfProfile(lastRfState));
+    ['rfFreqSelect', 'rfPowerSelect', 'rfAntSelect', 'rfCoaxType', 'rfCoaxLen', 'txHeight', 'rxHeight'].forEach(id => {
+      document.getElementById(id).addEventListener('input', handleRfParamChange);
+      document.getElementById(id).addEventListener('change', handleRfParamChange);
     });
 
     document.getElementById('dynTgForm').addEventListener('submit', e => {
@@ -2421,7 +2820,8 @@
     document.getElementById('dtmfStatBtn').addEventListener('click', () => playDtmfSequence('*#'));
 
     window.addEventListener('resize', () => {
-      drawRfProfile(lastRfState);
+      drawRfProfile(lastRfState, rfHoverIdx);
+      drawPolarAndCoverage();
       if (lastKpSeries.length) drawKpChart(lastKpSeries);
       if (map) map.invalidateSize();
     });
@@ -2429,12 +2829,13 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden && issVisible) loadIss(); });
 
     initMap();
-    updateWindyIframe();
+    updateWindyIframe(false);
     renderUi();
     updateClock();
     loadRainViewer();
     loadSpaceWeather();
     loadIss();
+    initPolarDemScan();
     runLookup('MB7IMM');
 
     setInterval(updateClock, 1000);
