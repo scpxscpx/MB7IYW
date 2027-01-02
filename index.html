@@ -542,9 +542,122 @@
       font-size: 0.65rem;
     }
 
+    .iss-pass-mode {
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 6px;
+      background: linear-gradient(120deg, rgba(192, 132, 252, 0.08), var(--bg) 58%);
+    }
+
+    .iss-pass-mode-head, .iss-pass-actions, .iss-pass-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .iss-pass-countdown {
+      color: var(--text);
+      font: 700 1.1rem var(--mono);
+      letter-spacing: 0.04em;
+    }
+
+    .iss-pass-progress {
+      height: 7px;
+      margin: 8px 0;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(192, 132, 252, 0.16);
+    }
+
+    .iss-pass-progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      transition: width 0.8s linear;
+    }
+
+    .iss-pass-sky {
+      display: block;
+      width: 100%;
+      height: 190px;
+      margin: 4px 0;
+    }
+
+    .iss-pass-summary, .iss-pass-alert-status {
+      color: var(--muted);
+      font: 0.65rem var(--mono);
+    }
+
+    .iss-pass-alert-status { min-height: 1em; }
+
+    .aprs-panel { border-color: rgba(56, 189, 248, 0.4); }
+    .aprs-panel h2 { color: var(--blue); }
+
+    .aprs-form {
+      display: flex;
+      gap: 7px;
+      margin: 8px 0;
+    }
+
+    .aprs-form input { flex: 1 1 260px; min-width: 0; }
+
+    .aprs-note, .aprs-status {
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+
+    .aprs-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .aprs-station {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 6px;
+      background: var(--bg);
+      font: 0.68rem var(--mono);
+    }
+
+    .aprs-station strong { color: var(--blue); }
+    .aprs-station a { color: var(--cyan); }
+
+    .rf-scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .rf-scenario-card {
+      min-width: 0;
+      padding: 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .rf-scenario-card strong { display: block; color: var(--cyan); }
+    .rf-scenario-value { margin-top: 4px; font: 700 0.95rem var(--mono); }
+    .rf-scenario-detail, .rf-scenario-note { color: var(--muted); font: 0.64rem var(--mono); }
+    .rf-scenario-note { margin: 0 0 8px; }
+
+    .app-status { display: inline-flex; align-items: center; gap: 6px; }
+    .app-status[data-online="false"] { color: var(--amber); border-color: rgba(245, 176, 65, 0.55); }
+
     @media (max-width: 620px) {
       .iss-orbit-tools { grid-template-columns: 1fr; }
       .iss-orbit-note { grid-column: auto; }
+      .rf-scenario-grid { grid-template-columns: 1fr; }
+      .aprs-form { flex-wrap: wrap; }
+      .aprs-form button { flex: 1 1 auto; }
     }
 
     .iss-track-readout, .iss-track-captions {
@@ -1149,6 +1262,8 @@
         <a class="btn-link" href="https://s1.d4a.uk" target="_blank" rel="noopener noreferrer">FM-261</a>
         <a id="lnkGwRef" class="btn-link" href="https://s1.d4a.uk/gateway.html" target="_blank" rel="noopener noreferrer">Mapa FM-261</a>
         <a class="btn-link" href="https://group312chicago.org/mobile.html" target="_blank" rel="noopener noreferrer">Group 312</a>
+        <span id="appStatusBadge" class="badge cyan app-status" data-online="true">Online</span>
+        <button id="installAppBtn" type="button" hidden>Install app</button>
         <button id="tvModeBtn" type="button">Tryb TV</button>
         <button id="fsBtn" type="button">Pełny ekran</button>
         <div id="clockLocal" class="clock">--:--:-- UTC</div>
@@ -1235,6 +1350,28 @@
           </div>
         </div>
         <div id="issFreqList" class="iss-freqs"></div>
+        <div class="iss-pass-mode" role="group" aria-labelledby="issPassModeTitle">
+          <div class="iss-pass-mode-head">
+            <div>
+              <div class="iss-orbit-title" id="issPassModeTitle">ISS PASS MODE</div>
+              <div id="issPassCountdown" class="iss-pass-countdown">--</div>
+            </div>
+            <div class="iss-pass-actions">
+              <span id="issPassPhase" class="badge purple">--</span>
+              <button id="issAlertBtn" type="button">Enable pass alert</button>
+            </div>
+          </div>
+          <div class="iss-pass-progress" role="progressbar" aria-label="ISS pass progress" aria-valuemin="0" aria-valuemax="100">
+            <div id="issPassProgressFill" class="iss-pass-progress-fill"></div>
+          </div>
+          <canvas id="issPassSky" class="iss-pass-sky" role="img" aria-label="ISS pass sky path"></canvas>
+          <div class="iss-pass-summary">
+            <span id="issPassAos">AOS --</span>
+            <strong id="issPassPeak">MAX --°</strong>
+            <span id="issPassLos">LOS --</span>
+          </div>
+          <div id="issAlertStatus" class="iss-pass-alert-status" aria-live="polite"></div>
+        </div>
         <div class="iss-orbit-tools">
           <div class="iss-orbit-block" role="group" aria-labelledby="issPassTitle" aria-live="polite">
             <div class="iss-orbit-title" id="issPassTitle">Następne przeloty nad IO93 (UTC)</div>
@@ -1376,6 +1513,10 @@
         </div>
       </div>
 
+      <div class="iss-orbit-title" id="rfScenarioTitle">RF WHAT-IF · LINK SCENARIOS</div>
+      <div id="rfScenarioGrid" class="rf-scenario-grid" role="group" aria-labelledby="rfScenarioTitle"></div>
+      <p class="rf-scenario-note" id="rfScenarioNote">Indicative model comparison; actual receiver, antenna pattern, local clutter, and propagation can differ.</p>
+
       <div class="smeter-bar">
         <div class="smeter-top">
           <span id="smeterTitle">Estymacja S-metra (IARU Region 1 VHF: S9 = -93 dBm · model naziemny Hata + Deygout P.526)</span>
@@ -1469,6 +1610,21 @@
       </section>
     </div>
 
+    <section class="panel aprs-panel" id="secAprs">
+      <div class="panel-head">
+        <h2 id="aprsTitle">APRS Live · tracked stations</h2>
+        <span id="aprsStatus" class="badge">Not configured</span>
+      </div>
+      <p class="aprs-note" id="aprsNote">Enter up to 20 known callsigns and query on demand. APRS.fi does not provide wildcard nearby-station search.</p>
+      <p class="aprs-note" id="aprsSetupNote">Add APRS_FI_API_KEY as a Worker secret after APRS.fi approves the use.</p>
+      <form id="aprsForm" class="aprs-form">
+        <input id="aprsCallsigns" type="text" maxlength="160" placeholder="MB7IYW, M7OYW" autocomplete="off" aria-label="APRS callsigns">
+        <button id="aprsFetchBtn" type="submit">Fetch APRS locations</button>
+      </form>
+      <div id="aprsResults" class="aprs-results" aria-live="polite"></div>
+      <p class="aprs-note"><a href="https://aprs.fi/" target="_blank" rel="noopener noreferrer">APRS.fi</a> · <span id="aprsAttribution">Location data provided by aprs.fi</span></p>
+    </section>
+
     <div class="grid-equal">
       <section class="panel" id="secDtmf">
         <div class="panel-head">
@@ -1552,7 +1708,9 @@
   <script src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js" crossorigin="anonymous"></script>
   <script>
     const HOME = { lat: 53.6000, lon: -1.4000, grid: 'IO93' };
-    const ISS_PROXY_URL = 'https://mb7iyw.bfb66k7hx9.workers.dev/api/iss/tle';
+    const MB7IYW_WORKER_BASE = 'https://mb7iyw.bfb66k7hx9.workers.dev';
+    const ISS_PROXY_URL = MB7IYW_WORKER_BASE + '/api/iss/tle';
+    const APRS_PROXY_URL = MB7IYW_WORKER_BASE + '/api/aprs/loc';
     const EARTH_R_KM = 6371.0;
     const EARTH_K_R = 6371000 * (4 / 3);
     const CONNECTOR_LOSS_DB = 0.6;
@@ -1725,10 +1883,32 @@
         targetWeatherAqiVeryPoor: 'Bardzo zła',
         targetWeatherAqiExtreme: 'Ekstremalna',
         notAvailable: '—',
+        appOnline: 'Online',
+        appOffline: 'Offline · dane mogą być nieaktualne',
+        appInstall: 'Zainstaluj aplikację',
+        appInstalled: 'Aplikacja zainstalowana',
+        targetWeatherStale: 'Wyświetlam zapisane, nieaktualne dane pogodowe.',
+        aprsTitle: 'APRS Live · śledzone stacje',
+        aprsNote: 'Wpisz do 20 znanych znaków i pobierz po kliknięciu. APRS.fi nie udostępnia wyszukiwania pobliskich stacji z wildcardem.',
+        aprsConfigured: 'Gotowe',
+        aprsNotConfigured: 'Wymagany klucz API',
+        aprsFetch: 'Pobierz lokalizacje',
+        aprsPlaceholder: 'MB7IYW, M7OYW',
+        aprsInputLabel: 'Znaki APRS',
+        aprsLoading: 'Pobieranie lokalizacji APRS…',
+        aprsUnavailable: 'APRS.fi jest chwilowo niedostępne.',
+        aprsNoResults: 'Brak lokalizacji dla podanych znaków.',
+        aprsBadInput: 'Wpisz poprawne znaki, rozdzielone przecinkami (maks. 20).',
+        aprsAttribution: 'Dane lokalizacyjne udostępnia aprs.fi',
+        aprsLastHeard: 'Ostatnio słyszany',
+        aprsBearing: 'Kierunek z MB7IYW',
+        aprsLocation: 'Otwórz na mapie',
+        aprsProviderSetup: 'Dodaj APRS_FI_API_KEY jako sekret Workera po uzyskaniu zgody APRS.fi.',
         homeWeatherTitle: 'Pogoda przy bramce MB7IYW',
         homeWeatherPlace: 'Grimethorpe · IO93 · 53.6000, -1.4000',
         homeWeatherLoading: 'Pobieranie pogody…',
         homeWeatherUnavailable: 'Brak aktualnych danych pogodowych',
+        homeWeatherStale: 'Dane zapisane · nieaktualne',
         homeWeatherUpdated: 'Dane',
         homeWeatherNote: 'Open-Meteo · prognoza dla okolicy QTH, wartości modelowe; jakość powietrza to estymacja, nie lokalny czujnik.',
         homeWeatherTemp: 'Temperatura',
@@ -1762,6 +1942,22 @@
         issPassNow: 'TERAZ',
         issPassMax: 'Maks.',
         issPassDuration: 'Czas',
+        issPassModeTitle: 'TRYB PRZELOTU ISS',
+        issPassCountdown: 'Do AOS',
+        issPassActive: 'PRZELOT TRWA · do LOS',
+        issPassWaiting: 'OCZEKIWANIE NA PRZELOT',
+        issPassUnavailableMode: 'Brak dostępnej ścieżki przelotu',
+        issPassAos: 'AOS',
+        issPassLos: 'LOS',
+        issAlertEnable: 'Włącz alert',
+        issAlertDisable: 'Wyłącz alert',
+        issAlertEnabled: 'Alert włączony · działa, gdy strona jest otwarta.',
+        issAlertDenied: 'Powiadomienia zablokowane przez przeglądarkę.',
+        issAlertUnsupported: 'Powiadomienia niedostępne w tej przeglądarce.',
+        issAlertPass: 'ISS zaczyna przelot nad IO93',
+        issStale: 'ZAPISANE',
+        issTleStale: 'TLE NIEAKTUALNE',
+        issAlertStaleTle: 'Alerty wstrzymane: orbitalne TLE jest nieaktualne.',
         issDopplerTitle: 'Korekta Dopplera (szacunek)',
         issDopplerUnavailable: 'Korekta dostępna po pobraniu efemerydy.',
         issDopplerRx145: '145.800 RX',
@@ -1781,6 +1977,15 @@
           ['Obraz SSTV:', '145.800 MHz FM (PD120)']
         ],
         rfTitle: 'Profil terenu RF (Hata + Deygout P.526), strefa Fresnela i skalowalny radar 360°',
+        rfScenarioTitle: 'RF WHAT-IF · PORÓWNANIE ŁĄCZA',
+        rfScenarioNote: 'Porównanie orientacyjne: zakłada klasę stacji po obu stronach. Rzeczywista antena, odbiornik i propagacja mogą się różnić.',
+        rfScenarioCurrent: 'Bieżące ustawienia',
+        rfScenarioMobile: 'Mobilna · 10 W',
+        rfScenarioHandheld: 'Ręczna HT · 5 W',
+        rfScenarioSignal: 'Sygnał RX',
+        rfScenarioMargin: 'Margines',
+        rfScenarioEirp: 'EIRP',
+        rfScenarioUnavailable: 'Wyszukaj stację, aby porównać scenariusze.',
         demOk: 'DEM: AWS TERRARIUM', demLoading: 'DEM: POBIERANIE...', demFallback: 'DEM: KRZYWIZNA ZIEMI',
         lblFreq: 'Pasmo:', lblPwr: 'Moc TX:', lblAnt: 'Antena:', lblCoax: 'Kabel:', lblCoaxLen: 'Dł. (m):',
         lblEnv: 'Teren:', lblRxMode: 'Próg RX:', lblTxH: 'IO93 (m):', lblRxH: 'Cel (m):',
@@ -1881,10 +2086,32 @@
         targetWeatherAqiVeryPoor: 'Very poor',
         targetWeatherAqiExtreme: 'Extremely poor',
         notAvailable: '—',
+        appOnline: 'Online',
+        appOffline: 'Offline · data may be stale',
+        appInstall: 'Install app',
+        appInstalled: 'App installed',
+        targetWeatherStale: 'Showing saved, stale weather data.',
+        aprsTitle: 'APRS Live · tracked stations',
+        aprsNote: 'Enter up to 20 known callsigns and fetch on demand. APRS.fi does not provide wildcard nearby-station search.',
+        aprsConfigured: 'Ready',
+        aprsNotConfigured: 'API key required',
+        aprsFetch: 'Fetch locations',
+        aprsPlaceholder: 'MB7IYW, M7OYW',
+        aprsInputLabel: 'APRS callsigns',
+        aprsLoading: 'Fetching APRS locations…',
+        aprsUnavailable: 'APRS.fi is temporarily unavailable.',
+        aprsNoResults: 'No locations found for those callsigns.',
+        aprsBadInput: 'Enter valid comma-separated callsigns (maximum 20).',
+        aprsAttribution: 'Location data provided by aprs.fi',
+        aprsLastHeard: 'Last heard',
+        aprsBearing: 'Bearing from MB7IYW',
+        aprsLocation: 'Open map',
+        aprsProviderSetup: 'Add APRS_FI_API_KEY as a Worker secret after APRS.fi approves the use.',
         homeWeatherTitle: 'Weather at MB7IYW gateway',
         homeWeatherPlace: 'Grimethorpe · IO93 · 53.6000, -1.4000',
         homeWeatherLoading: 'Loading weather…',
         homeWeatherUnavailable: 'Current weather data unavailable',
+        homeWeatherStale: 'Cached data · stale',
         homeWeatherUpdated: 'Data',
         homeWeatherNote: 'Open-Meteo · forecast for the QTH area, model values; air quality is an estimate, not a local sensor reading.',
         homeWeatherTemp: 'Temperature',
@@ -1918,6 +2145,22 @@
         issPassNow: 'NOW',
         issPassMax: 'Max',
         issPassDuration: 'Duration',
+        issPassModeTitle: 'ISS PASS MODE',
+        issPassCountdown: 'Until AOS',
+        issPassActive: 'PASS ACTIVE · to LOS',
+        issPassWaiting: 'WAITING FOR PASS',
+        issPassUnavailableMode: 'No pass path available',
+        issPassAos: 'AOS',
+        issPassLos: 'LOS',
+        issAlertEnable: 'Enable alert',
+        issAlertDisable: 'Disable alert',
+        issAlertEnabled: 'Alert enabled · works while this page is open.',
+        issAlertDenied: 'Notifications are blocked by the browser.',
+        issAlertUnsupported: 'Notifications are unavailable in this browser.',
+        issAlertPass: 'ISS pass starting over IO93',
+        issStale: 'CACHED',
+        issTleStale: 'STALE TLE',
+        issAlertStaleTle: 'Alerts paused because the orbital TLE is stale.',
         issDopplerTitle: 'Doppler correction (estimate)',
         issDopplerUnavailable: 'Correction will appear after orbital data loads.',
         issDopplerRx145: '145.800 RX',
@@ -1937,6 +2180,15 @@
           ['SSTV Events:', '145.800 MHz FM (PD120)']
         ],
         rfTitle: 'RF Terrain Profile (Hata + Deygout P.526), Fresnel Zone & Scalable 360° Radar',
+        rfScenarioTitle: 'RF WHAT-IF · LINK SCENARIOS',
+        rfScenarioNote: 'Indicative model comparison; it assumes the same station class at both ends. Actual antenna, receiver, and propagation can differ.',
+        rfScenarioCurrent: 'Current settings',
+        rfScenarioMobile: 'Mobile · 10 W',
+        rfScenarioHandheld: 'HT handheld · 5 W',
+        rfScenarioSignal: 'RX signal',
+        rfScenarioMargin: 'Margin',
+        rfScenarioEirp: 'EIRP',
+        rfScenarioUnavailable: 'Search for a station to compare scenarios.',
         demOk: 'DEM: AWS TERRARIUM', demLoading: 'DEM: LOADING...', demFallback: 'DEM: EARTH CURVATURE',
         lblFreq: 'Band:', lblPwr: 'TX Power:', lblAnt: 'Antenna:', lblCoax: 'Coax:', lblCoaxLen: 'Len (m):',
         lblEnv: 'Clutter:', lblRxMode: 'RX Thresh:', lblTxH: 'IO93 (m):', lblRxH: 'Target (m):',
@@ -2009,6 +2261,35 @@
     const ISS_PASS_WINDOW_MS = 24 * 60 * 60 * 1000;
     const ISS_PASS_STEP_MS = 30 * 1000;
 
+    function readStoredJson(key) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : null;
+      } catch (error) {
+        console.warn('Unable to read saved dashboard data:', error);
+        return null;
+      }
+    }
+
+    function writeStoredJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (error) {
+        console.warn('Unable to save dashboard data:', error);
+      }
+    }
+
+    function formatStoredTime(timestamp) {
+      if (!Number.isFinite(timestamp)) return '';
+      return new Intl.DateTimeFormat(lang === 'pl' ? 'pl-PL' : 'en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC'
+      }).format(new Date(timestamp)) + ' UTC';
+    }
+
+    const savedHomeWeather = readStoredJson('mb7iyw_weather_home_v1');
+    const savedIssSnapshot = readStoredJson('mb7iyw_iss_snapshot_v1');
     const urlParams = new URLSearchParams(window.location.search);
     let lang = (localStorage.getItem('mb7iyw_lang_v1') === 'en') ? 'en' : 'pl';
     let tvMode = urlParams.get('tv') === '1' || localStorage.getItem('mb7iyw_tv_v1') === '1';
@@ -2021,6 +2302,11 @@
     let issLayer = null;
     let rainLayer = null;
     let cloudLayer = null;
+    let aprsLayer = null;
+    let aprsMarkers = new Map();
+    let aprsEntries = [];
+    let aprsStatusState = 'unconfigured';
+    let deferredInstallPrompt = null;
 
     let rvHost = '';
     let rvRadarFrames = [];
@@ -2051,13 +2337,25 @@
 
     let lastKpSeries = [];
     let lastSpaceCache = null;
-    let lastIssCache = null;
+    let lastIssCache = savedIssSnapshot?.data &&
+      Number.isFinite(savedIssSnapshot.data.latitude) &&
+      Number.isFinite(savedIssSnapshot.data.longitude) &&
+      Number.isFinite(savedIssSnapshot.data.altitude)
+      ? savedIssSnapshot.data
+      : null;
+    let lastIssRetrievedAt = Number(savedIssSnapshot?.savedAt) || 0;
+    let issDataStale = Boolean(lastIssCache);
     let issSatrec = null;
+    let issOrbitTleStale = false;
     let issPasses = [];
     let issTleFetchedAt = 0;
     let issTleAttemptAt = 0;
     let issTlePromise = null;
     let issOrbitState = 'loading';
+    let issAlertEnabled = readStoredJson('mb7iyw_iss_alert_v1') === true;
+    let issAlertFiredKey = String(readStoredJson('mb7iyw_iss_alert_last_v1') || '');
+    let issSkyCacheKey = '';
+    let issSkyPoints = [];
     let lastIssRangeKm = null;
     let lastIssRangeSampleAt = 0;
     let issRangeDirection = 'unknown';
@@ -2069,9 +2367,9 @@
     let rfParamTimer = null;
     let targetWeatherSeq = 0;
     let targetWeatherCache = { key: '', at: 0, data: null };
-    let homeWeatherData = null;
-    let homeWeatherState = 'loading';
-    let homeWeatherTime = '';
+    let homeWeatherData = savedHomeWeather?.data || null;
+    let homeWeatherState = homeWeatherData ? 'stale' : 'loading';
+    let homeWeatherTime = Number(savedHomeWeather?.savedAt) ? formatStoredTime(Number(savedHomeWeather.savedAt)) : '';
     let homeWeatherReqSeq = 0;
 
     function t() { return I18N[lang] || I18N.pl; }
@@ -2258,21 +2556,21 @@
       return { ctx, w, h: cssHeight };
     }
 
-    function getStationRfConfig() {
+    function getStationRfConfig(overrides = {}) {
       const readBoundedNumber = (id, fallback, min, max) => {
         const raw = document.getElementById(id).value.trim();
         const value = raw === '' ? fallback : Number(raw);
         return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
       };
-      const freqMhz = Number(document.getElementById('rfFreqSelect').value) || 145.3375;
-      const txW = Number(document.getElementById('rfPowerSelect').value) || 25;
-      const antKey = document.getElementById('rfAntSelect').value || 'v2000';
-      const coaxKey = document.getElementById('rfCoaxType').value || 'lma240';
-      const coaxLenM = readBoundedNumber('rfCoaxLen', 0, 0, 200);
-      const env = document.getElementById('rfEnvSelect').value || 'suburban';
-      const rxThreshDbm = Number(document.getElementById('rfRxThresh').value) || -114;
-      const txH = readBoundedNumber('txHeight', 7, 1, 200);
-      const rxH = readBoundedNumber('rxHeight', 7, 1, 200);
+      const freqMhz = Number(overrides.freqMhz ?? document.getElementById('rfFreqSelect').value) || 145.3375;
+      const txW = Number(overrides.txW ?? document.getElementById('rfPowerSelect').value) || 25;
+      const antKey = overrides.antKey || document.getElementById('rfAntSelect').value || 'v2000';
+      const coaxKey = overrides.coaxKey || document.getElementById('rfCoaxType').value || 'lma240';
+      const coaxLenM = overrides.coaxLenM === undefined ? readBoundedNumber('rfCoaxLen', 0, 0, 200) : Math.min(200, Math.max(0, Number(overrides.coaxLenM) || 0));
+      const env = overrides.env || document.getElementById('rfEnvSelect').value || 'suburban';
+      const rxThreshDbm = Number(overrides.rxThreshDbm ?? document.getElementById('rfRxThresh').value) || -114;
+      const txH = overrides.txH === undefined ? readBoundedNumber('txHeight', 7, 1, 200) : Math.min(200, Math.max(1, Number(overrides.txH) || 1));
+      const rxH = overrides.rxH === undefined ? readBoundedNumber('rxHeight', 7, 1, 200) : Math.min(200, Math.max(1, Number(overrides.rxH) || 1));
 
       const antGainDbi = ANTENNAS[antKey]?.gain?.[freqMhz] ?? 2.15;
       const dbPer100m = COAX_DB_100M[coaxKey]?.[freqMhz] ?? 9.8;
@@ -2458,6 +2756,79 @@
       return { fspl, groundExcessDb: Math.max(0, lGround - fspl), baseLossDb: lGround };
     }
 
+    function calculateRfEstimate(state, cfg) {
+      const elev = state.elevations;
+      const n = elev.length;
+      const km = Math.max(0.2, state.geo.kmExact);
+      const totalM = km * 1000;
+      const wavelength = 299.792458 / cfg.freqMhz;
+      const deygout = calcDeygoutLoss(elev, cfg.txH, cfg.rxH, totalM, wavelength);
+      const groundModel = calcGroundPropagationLoss(cfg.freqMhz, km, cfg.txH, cfg.rxH, cfg.env, deygout.minRatio);
+      const totalPathLossDb = groundModel.baseLossDb + deygout.diffDb + RX_SYSTEM_LOSS_DB;
+      const rxDbm = cfg.eirpDbm - totalPathLossDb;
+      const marginDb = rxDbm - cfg.rxThreshDbm;
+      const sText = rxDbm >= -93
+        ? 'S9+' + Math.round(rxDbm + 93) + ' dB'
+        : (Math.max(0, Math.min(9, Math.round(9 + (rxDbm + 93) / 6))) === 0
+          ? '< S1'
+          : 'S' + Math.max(0, Math.min(9, Math.round(9 + (rxDbm + 93) / 6))));
+
+      return {
+        elev, n, km, totalM, wavelength, deygout, groundModel,
+        totalPathLossDb, rxDbm, marginDb, sText,
+        maxR1: Math.sqrt((wavelength * totalM) / 4),
+        maxRawElev: elev.reduce((max, value) => Math.max(max, value), -Infinity)
+      };
+    }
+
+    function renderRfScenarios(state) {
+      const dict = t();
+      const grid = document.getElementById('rfScenarioGrid');
+      if (!state?.geo || !state.elevations || state.elevations.length < 2) {
+        grid.textContent = dict.rfScenarioUnavailable;
+        return;
+      }
+
+      const current = getStationRfConfig();
+      const scenarios = [
+        { title: dict.rfScenarioCurrent, config: current },
+        {
+          title: dict.rfScenarioMobile,
+          config: getStationRfConfig({
+            ...current, txW: 10, antKey: 'mobile', coaxKey: 'rg58', coaxLenM: 4,
+            txH: 1.5, rxH: 1.5, rxThreshDbm: -108
+          })
+        },
+        {
+          title: dict.rfScenarioHandheld,
+          config: getStationRfConfig({
+            ...current, txW: 5, antKey: 'ht', coaxKey: 'rg58', coaxLenM: 0,
+            txH: 1.5, rxH: 1.5, rxThreshDbm: -102
+          })
+        }
+      ];
+      const reference = calculateRfEstimate(state, current);
+      grid.replaceChildren(...scenarios.map(({ title, config }, index) => {
+        const estimate = calculateRfEstimate(state, config);
+        const card = document.createElement('div');
+        card.className = 'rf-scenario-card';
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        const signal = document.createElement('div');
+        signal.className = 'rf-scenario-value';
+        signal.textContent = estimate.sText + ' · ' + estimate.rxDbm.toFixed(1) + ' dBm';
+        const detail = document.createElement('div');
+        detail.className = 'rf-scenario-detail';
+        const delta = estimate.marginDb - reference.marginDb;
+        const deltaText = (delta >= 0 ? '+' : '') + Math.round(delta) + ' dB';
+        detail.textContent = dict.rfScenarioMargin + ' ' + (estimate.marginDb >= 0 ? '+' : '') +
+          Math.round(estimate.marginDb) + ' dB · EIRP ' + Math.round(config.eirpW) + ' W' +
+          (index === 0 ? '' : ' · Δ ' + deltaText);
+        card.append(heading, signal, detail);
+        return card;
+      }));
+    }
+
     function drawRfProfile(state, hoverIndex = -1) {
       const { ctx, w, h } = setupCanvas(document.getElementById('rfCanvas'), getCanvasHeight('rf'));
       ctx.fillStyle = '#040906';
@@ -2477,20 +2848,18 @@
         document.getElementById('rfVerdict').className = 'badge';
         document.getElementById('smeterFill').style.width = '0%';
         lastRfPlotMeta = null;
+        renderRfScenarios(null);
         return;
       }
 
       const cfg = getStationRfConfig();
-      const elev = state.elevations;
-      const n = elev.length;
-      const km = Math.max(0.2, state.geo.kmExact);
-      const totalM = km * 1000;
-      const wavelength = 299.792458 / cfg.freqMhz;
+      const estimate = calculateRfEstimate(state, cfg);
+      const { elev, n, km, totalM, wavelength, deygout, groundModel,
+        totalPathLossDb, rxDbm, marginDb, maxR1, maxRawElev, sText } = estimate;
 
       const effTerrain = [], losArr = [], fLow = [], fHigh = [], f60Low = [], r1Arr = [];
       const h0 = elev[0] + cfg.txH;
       const h1 = elev[n - 1] + cfg.rxH;
-      let maxR1 = 0, maxRawElev = 0;
 
       for (let i = 0; i < n; i++) {
         const f = i / (n - 1);
@@ -2499,8 +2868,6 @@
         const terr = elev[i] + bulge;
         const los = h0 + f * (h1 - h0);
         const r1 = Math.sqrt((wavelength * d1 * d2) / totalM);
-        if (r1 > maxR1) maxR1 = r1;
-        if (elev[i] > maxRawElev) maxRawElev = elev[i];
 
         effTerrain.push(terr);
         losArr.push(los);
@@ -2509,12 +2876,6 @@
         fHigh.push(los + r1);
         f60Low.push(los - 0.6 * r1);
       }
-
-      const deygout = calcDeygoutLoss(elev, cfg.txH, cfg.rxH, totalM, wavelength);
-      const groundModel = calcGroundPropagationLoss(cfg.freqMhz, km, cfg.txH, cfg.rxH, cfg.env, deygout.minRatio);
-      const totalPathLossDb = groundModel.baseLossDb + deygout.diffDb + RX_SYSTEM_LOSS_DB;
-      const rxDbm = cfg.eirpDbm - totalPathLossDb;
-      const marginDb = rxDbm - cfg.rxThreshDbm;
 
       const allVals = [...effTerrain, ...fLow, ...fHigh, h0, h1];
       let minY = Math.min(...allVals), maxY = Math.max(...allVals);
@@ -2667,12 +3028,6 @@
         ctx.beginPath(); ctx.arc(hx, hyLos, 3.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      let sText = '';
-      if (rxDbm >= -93) sText = 'S9+' + Math.round(rxDbm + 93) + ' dB';
-      else {
-        const sVal = Math.max(0, Math.min(9, Math.round(9 + (rxDbm + 93) / 6)));
-        sText = sVal === 0 ? '< S1' : ('S' + sVal);
-      }
       const meterPct = Math.max(2, Math.min(100, ((rxDbm + 141) / 88) * 100));
       document.getElementById('smeterFill').style.width = meterPct.toFixed(1) + '%';
       document.getElementById('smeterReadout').textContent = sText + ' (' + rxDbm.toFixed(1) + ' dBm)';
@@ -2706,6 +3061,7 @@
       else if (marginDb >= 10) { verdict.textContent = dict.verdictSolid; verdict.className = 'badge ok'; }
       else if (marginDb >= 0) { verdict.textContent = dict.verdictMarginal; verdict.className = 'badge warn'; }
       else { verdict.textContent = dict.verdictNoLink; verdict.className = 'badge hot'; }
+      renderRfScenarios(state);
     }
 
     async function loadRfProfileForTarget(label, geo) {
@@ -3001,6 +3357,7 @@
       targetLayer = L.layerGroup().addTo(map);
       hoverLayer = L.layerGroup().addTo(map);
       issLayer = L.layerGroup().addTo(map);
+      aprsLayer = L.layerGroup().addTo(map);
 
       L.circleMarker([HOME.lat, HOME.lon], {
         pane: 'targetPane', radius: 8, color: '#ffffff', fillColor: '#00e676', fillOpacity: 0.98, weight: 2
@@ -3306,7 +3663,8 @@
         renderWeatherTile(dict.targetWeatherAir, aqiValue, pm25, aqi.className)
       ];
       return html + '<div class="target-weather-grid">' + tiles.join('') + '</div>' +
-        '<div class="target-weather-note">' + esc(dict.targetWeatherModelNote) + '</div></section>';
+        '<div class="target-weather-note">' + esc(dict.targetWeatherModelNote) +
+        (stateObj.weatherStatus === 'stale' ? ' · ' + esc(dict.targetWeatherStale) : '') + '</div></section>';
     }
 
     function getPrecipitationProbability(data) {
@@ -3393,7 +3751,9 @@
       const status = document.getElementById('homeWeatherStatus');
       if (homeWeatherState === 'loading') status.textContent = dict.homeWeatherLoading;
       else if (homeWeatherState === 'unavailable') status.textContent = dict.homeWeatherUnavailable;
+      else if (homeWeatherState === 'stale') status.textContent = dict.homeWeatherStale + (homeWeatherTime ? ' · ' + homeWeatherTime : '');
       else status.textContent = dict.homeWeatherUpdated + (homeWeatherTime ? ' · ' + homeWeatherTime : '');
+      status.className = 'badge ' + (homeWeatherState === 'stale' ? 'warn' : 'cyan');
     }
 
     async function loadHomeWeather() {
@@ -3405,15 +3765,16 @@
       const data = await fetchWeatherData(HOME.lat, HOME.lon);
       if (seq !== homeWeatherReqSeq) return;
       if (!data.weather && !data.air) {
-        homeWeatherState = 'unavailable';
+        homeWeatherState = homeWeatherData ? 'stale' : 'unavailable';
         renderHomeWeatherStatus();
-        if (!homeWeatherData) renderHomeWeather(null);
+        renderHomeWeather(homeWeatherData);
         return;
       }
       homeWeatherData = data;
       homeWeatherState = 'ready';
       const timestamp = data.weather?.time || data.air?.time || '';
-      homeWeatherTime = timestamp.match(/T(\d{2}:\d{2})/)?.[1] || '';
+      homeWeatherTime = timestamp.match(/T(\d{2}:\d{2})/)?.[1] || formatStoredTime(Date.now());
+      writeStoredJson('mb7iyw_weather_home_v1', { data, savedAt: Date.now() });
       renderHomeWeather(data);
       renderHomeWeatherStatus();
     }
@@ -3429,20 +3790,186 @@
         return;
       }
 
+      const saved = readStoredJson('mb7iyw_weather_target_v1');
+      if (saved?.key === key && saved.data) {
+        targetWeatherCache = { key, at: Number(saved.savedAt) || 0, data: saved.data };
+        stateObj.weather = saved.data;
+        stateObj.weatherStatus = Date.now() - targetWeatherCache.at < 10 * 60 * 1000 ? 'ready' : 'stale';
+        renderLookupState();
+        if (stateObj.weatherStatus === 'ready' && !force) return;
+      }
+
       stateObj.weatherStatus = 'loading';
       renderLookupState();
       const data = await fetchWeatherData(stateObj.geo.lat, stateObj.geo.lon);
       if (seq !== targetWeatherSeq || lastLookupState !== stateObj) return;
 
       if (!data.weather && !data.air) {
-        stateObj.weatherStatus = 'unavailable';
+        stateObj.weatherStatus = stateObj.weather ? 'stale' : 'unavailable';
         renderLookupState();
         return;
       }
       targetWeatherCache = { key, at: Date.now(), data };
+      writeStoredJson('mb7iyw_weather_target_v1', { key, data, savedAt: targetWeatherCache.at });
       stateObj.weather = data;
       stateObj.weatherStatus = 'ready';
       renderLookupState();
+    }
+
+    function parseAprsCallsignList(raw) {
+      const names = String(raw || '').split(',').map(name => name.trim().toUpperCase());
+      const pattern = /^[A-Z0-9]{1,3}\d[A-Z0-9]{1,4}(?:-\d{1,2})?$/;
+      if (!names.length || names.length > 20 || names.some(name => !pattern.test(name))) return null;
+      return [...new Set(names)];
+    }
+
+    function formatAprsHeardTime(epochSeconds) {
+      const seconds = Number(epochSeconds);
+      if (!Number.isFinite(seconds) || seconds <= 0) return t().notAvailable;
+      return new Intl.DateTimeFormat(lang === 'pl' ? 'pl-PL' : 'en-GB', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC'
+      }).format(new Date(seconds * 1000)) + ' UTC';
+    }
+
+    function renderAprsStatus() {
+      const dict = t();
+      const status = document.getElementById('aprsStatus');
+      if (aprsStatusState === 'loading') {
+        status.textContent = dict.aprsLoading;
+        status.className = 'badge cyan';
+      } else if (aprsStatusState === 'ready') {
+        status.textContent = dict.aprsConfigured + ' · ' + aprsEntries.length;
+        status.className = 'badge ok';
+      } else if (aprsStatusState === 'empty') {
+        status.textContent = dict.aprsNoResults;
+        status.className = 'badge warn';
+      } else if (aprsStatusState === 'invalid') {
+        status.textContent = dict.aprsBadInput;
+        status.className = 'badge warn';
+      } else if (aprsStatusState === 'unavailable') {
+        status.textContent = dict.aprsUnavailable;
+        status.className = 'badge warn';
+      } else {
+        status.textContent = dict.aprsNotConfigured;
+        status.className = 'badge warn';
+      }
+    }
+
+    function renderAprsLocations() {
+      const results = document.getElementById('aprsResults');
+      results.replaceChildren();
+      if (aprsLayer) aprsLayer.clearLayers();
+      aprsMarkers = new Map();
+      const dict = t();
+
+      aprsEntries.forEach(entry => {
+        const geo = computeGeoLatLon(entry.lat, entry.lng);
+        const card = document.createElement('article');
+        card.className = 'aprs-station';
+        const call = document.createElement('strong');
+        call.textContent = entry.name;
+        const lastHeard = document.createElement('div');
+        lastHeard.textContent = dict.aprsLastHeard + ': ' + formatAprsHeardTime(entry.lasttime);
+        const distance = document.createElement('div');
+        distance.textContent = geo.km.toFixed(1) + ' km · ' + geo.bearing + '° ' + geo.compass;
+        const comment = document.createElement('div');
+        comment.textContent = entry.comment || '';
+        const actions = document.createElement('div');
+        actions.className = 'toolbar';
+        const focus = document.createElement('button');
+        focus.type = 'button';
+        focus.textContent = dict.aprsLocation;
+        focus.addEventListener('click', () => {
+          if (!map) return;
+          map.setView([entry.lat, entry.lng], Math.max(map.getZoom(), 11));
+          aprsMarkers.get(entry.name)?.openPopup();
+        });
+        const source = document.createElement('a');
+        source.href = 'https://aprs.fi/#!call=' + encodeURIComponent(entry.name);
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.textContent = 'aprs.fi';
+        actions.append(focus, source);
+        card.append(call, lastHeard, distance);
+        if (comment.textContent) card.append(comment);
+        card.append(actions);
+        results.append(card);
+
+        if (aprsLayer && window.L) {
+          const popup = document.createElement('div');
+          const popupCall = document.createElement('strong');
+          popupCall.textContent = entry.name;
+          const popupDetail = document.createElement('div');
+          popupDetail.textContent = dict.aprsLastHeard + ': ' + formatAprsHeardTime(entry.lasttime);
+          popup.append(popupCall, popupDetail);
+          const marker = L.circleMarker([entry.lat, entry.lng], {
+            pane: 'targetPane', radius: 5, color: '#ffffff', fillColor: '#38bdf8', fillOpacity: 0.95, weight: 1.5
+          }).bindPopup(popup).addTo(aprsLayer);
+          aprsMarkers.set(entry.name, marker);
+        }
+      });
+    }
+
+    async function loadAprsLocations(raw) {
+      const dict = t();
+      const names = parseAprsCallsignList(raw);
+      const button = document.getElementById('aprsFetchBtn');
+      if (!names) {
+        aprsStatusState = 'invalid';
+        renderAprsStatus();
+        return;
+      }
+
+      button.disabled = true;
+      aprsStatusState = 'loading';
+      renderAprsStatus();
+      writeStoredJson('mb7iyw_aprs_calls_v1', names);
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6500);
+      try {
+        const url = new URL(APRS_PROXY_URL);
+        url.searchParams.set('callsigns', names.join(','));
+        const response = await fetch(url, {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal
+        });
+        const data = await response.json();
+        if (response.status === 503 && data.error === 'aprs_not_configured') {
+          aprsStatusState = 'unconfigured';
+          renderAprsStatus();
+          document.getElementById('aprsSetupNote').textContent = dict.aprsProviderSetup;
+          return;
+        }
+        if (!response.ok || !Array.isArray(data.entries)) throw new Error('APRS lookup failed');
+        aprsEntries = data.entries.filter(entry =>
+          typeof entry.name === 'string' &&
+          Number.isFinite(Number(entry.lat)) && Number(entry.lat) >= -90 && Number(entry.lat) <= 90 &&
+          Number.isFinite(Number(entry.lng)) && Number(entry.lng) >= -180 && Number(entry.lng) <= 180
+        ).map(entry => ({
+          name: entry.name,
+          lat: Number(entry.lat),
+          lng: Number(entry.lng),
+          lasttime: Number(entry.lasttime),
+          comment: typeof entry.comment === 'string' ? entry.comment : ''
+        }));
+        renderAprsLocations();
+        aprsStatusState = aprsEntries.length ? 'ready' : 'empty';
+        renderAprsStatus();
+        document.getElementById('aprsSetupNote').textContent = dict.aprsAttribution;
+      } catch (error) {
+        console.warn('APRS location lookup failed:', error);
+        aprsStatusState = 'unavailable';
+        renderAprsStatus();
+        document.getElementById('aprsSetupNote').textContent = dict.aprsUnavailable;
+      } finally {
+        clearTimeout(timeout);
+        button.disabled = false;
+      }
     }
 
     async function loadUkNodeToneDirectory() {
@@ -3980,8 +4507,9 @@
       );
 
       const badge = document.getElementById('issStatusBadge');
-      if (look.el > 0) { badge.textContent = dict.issAbove + ' (' + look.el.toFixed(0) + '°)'; badge.className = 'badge ok'; }
-      else { badge.textContent = dict.issBelow; badge.className = 'badge purple'; }
+      const locationStatus = look.el > 0 ? dict.issAbove + ' (' + look.el.toFixed(0) + '°)' : dict.issBelow;
+      badge.textContent = locationStatus + (issDataStale ? ' · ' + dict.issStale : '');
+      badge.className = issDataStale ? 'badge warn' : (look.el > 0 ? 'badge ok' : 'badge purple');
 
       document.getElementById('issValAzEl').textContent = look.az + '° ' + degToCompass(look.az) + ' · ' + look.el.toFixed(1) + '°';
       document.getElementById('issSubAzEl').textContent = look.el > 0 ? dict.issAbove : dict.issBelow;
@@ -4147,7 +4675,9 @@
           const row = document.createElement('div');
           row.className = 'iss-pass-row';
           const time = document.createElement('span');
-          time.textContent = pass.ongoing ? dict.issPassNow : formatIssPassTime(pass.aos);
+          const now = Date.now();
+          const active = now >= pass.aos.getTime() && now <= pass.los.getTime();
+          time.textContent = active ? dict.issPassNow : formatIssPassTime(pass.aos);
           const peak = document.createElement('strong');
           peak.textContent = dict.issPassMax + ' ' + Math.round(pass.maxElevation) + '°';
           const duration = document.createElement('span');
@@ -4157,6 +4687,214 @@
         }));
       }
       renderIssDoppler();
+      renderIssPassMode();
+    }
+
+    function formatIssCountdown(totalSeconds) {
+      const seconds = Math.max(0, Math.floor(totalSeconds));
+      const days = Math.floor(seconds / 86400);
+      const hours = Math.floor((seconds % 86400) / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const remainder = seconds % 60;
+      return (days ? days + 'd ' : '') + pad2(hours) + ':' + pad2(minutes) + ':' + pad2(remainder);
+    }
+
+    function getIssSkyPassPoints(pass) {
+      const cacheKey = issTleFetchedAt + ':' + pass.aos.getTime() + ':' + pass.los.getTime();
+      if (cacheKey === issSkyCacheKey) return issSkyPoints;
+      issSkyCacheKey = cacheKey;
+      const samples = 72;
+      issSkyPoints = [];
+      for (let i = 0; i <= samples; i++) {
+        const timeMs = pass.aos.getTime() + (pass.los.getTime() - pass.aos.getTime()) * i / samples;
+        const look = getIssOrbitLook(issSatrec, timeMs);
+        if (look && look.el >= 0) issSkyPoints.push({ az: look.az, el: look.el });
+      }
+      return issSkyPoints;
+    }
+
+    function drawIssSkyPass(pass, now) {
+      const canvas = document.getElementById('issPassSky');
+      const { ctx, w, h } = setupCanvas(canvas, 190);
+      ctx.fillStyle = '#040906';
+      ctx.fillRect(0, 0, w, h);
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = Math.max(35, Math.min(w * 0.39, h * 0.39));
+      const pointAt = (azimuth, elevation) => {
+        const angle = azimuth * Math.PI / 180;
+        const r = radius * (1 - Math.max(0, Math.min(90, elevation)) / 90);
+        return { x: cx + Math.sin(angle) * r, y: cy - Math.cos(angle) * r };
+      };
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.3)';
+      [0, 30, 60, 90].forEach(elevation => {
+        const r = radius * (1 - elevation / 90);
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(1, r), 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      [0, 90, 180, 270].forEach(azimuth => {
+        const edge = pointAt(azimuth, 0);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(edge.x, edge.y);
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#b2d8bf';
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('N', cx, cy - radius - 4);
+      ctx.fillText('E', cx + radius + 10, cy + 4);
+      ctx.fillText('S', cx, cy + radius + 12);
+      ctx.fillText('W', cx - radius - 10, cy + 4);
+
+      const points = getIssSkyPassPoints(pass);
+      if (points.length > 1) {
+        ctx.beginPath();
+        points.forEach((point, index) => {
+          const xy = pointAt(point.az, point.el);
+          if (index === 0) ctx.moveTo(xy.x, xy.y);
+          else ctx.lineTo(xy.x, xy.y);
+        });
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        const start = pointAt(points[0].az, points[0].el);
+        const end = pointAt(points[points.length - 1].az, points[points.length - 1].el);
+        [[start, '#2dd4bf'], [end, '#f5b041']].forEach(([point, color]) => {
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+      }
+
+      if (now >= pass.aos.getTime() && now <= pass.los.getTime()) {
+        const look = getIssOrbitLook(issSatrec, now);
+        if (look) {
+          const current = pointAt(look.az, look.el);
+          ctx.beginPath();
+          ctx.arc(current.x, current.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#5effa8';
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function renderIssPassMode() {
+      const dict = t();
+      const pass = issPasses.find(item => item.los && item.los.getTime() >= Date.now());
+      const countdown = document.getElementById('issPassCountdown');
+      const phase = document.getElementById('issPassPhase');
+      const fill = document.getElementById('issPassProgressFill');
+      const progress = fill.parentElement;
+      const alertButton = document.getElementById('issAlertBtn');
+      alertButton.textContent = issAlertEnabled ? dict.issAlertDisable : dict.issAlertEnable;
+      document.getElementById('issAlertStatus').textContent = issOrbitTleStale
+        ? dict.issAlertStaleTle
+        : (issAlertEnabled ? dict.issAlertEnabled : '');
+
+      if (!issSatrec || !pass) {
+        countdown.textContent = dict.issPassUnavailableMode;
+        phase.textContent = issOrbitState === 'loading' ? dict.issPassLoading : dict.issPassUnavailable;
+        fill.style.width = '0%';
+        progress.setAttribute('aria-valuenow', '0');
+        document.getElementById('issPassAos').textContent = dict.issPassAos + ' --';
+        document.getElementById('issPassLos').textContent = dict.issPassLos + ' --';
+        document.getElementById('issPassPeak').textContent = dict.issPassMax + ' --°';
+        const { ctx, w, h } = setupCanvas(document.getElementById('issPassSky'), 190);
+        ctx.fillStyle = '#040906';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#76a988';
+        ctx.font = '12px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(dict.issPassUnavailableMode, w / 2, h / 2);
+        return;
+      }
+
+      const now = Date.now();
+      const aos = pass.aos.getTime();
+      const los = pass.los.getTime();
+      const active = now >= aos && now <= los;
+      const duration = Math.max(1, los - aos);
+      const percent = active ? Math.min(100, Math.max(0, ((now - aos) / duration) * 100)) : 0;
+      const remaining = active ? (los - now) / 1000 : (aos - now) / 1000;
+      countdown.textContent = (active ? dict.issPassActive : dict.issPassCountdown) + ' · ' + formatIssCountdown(remaining);
+      phase.textContent = issOrbitTleStale ? dict.issTleStale : (active ? dict.issPassNow : dict.issPassWaiting);
+      phase.className = issOrbitTleStale ? 'badge warn' : (active ? 'badge ok' : 'badge purple');
+      fill.style.width = percent.toFixed(1) + '%';
+      progress.setAttribute('aria-valuenow', String(Math.round(percent)));
+      document.getElementById('issPassAos').textContent = dict.issPassAos + ' · ' + (active && pass.ongoing ? dict.issPassNow : formatIssPassTime(pass.aos));
+      document.getElementById('issPassLos').textContent = dict.issPassLos + ' · ' + formatIssPassTime(pass.los);
+      document.getElementById('issPassPeak').textContent = dict.issPassMax + ' ' + Math.round(pass.maxElevation) + '°';
+      drawIssSkyPass(pass, now);
+
+      const alertKey = String(aos);
+      if (issAlertEnabled && !issOrbitTleStale && active && now - aos <= 65000 && issAlertFiredKey !== alertKey) {
+        issAlertFiredKey = alertKey;
+        writeStoredJson('mb7iyw_iss_alert_last_v1', alertKey);
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(dict.issAlertPass, {
+              body: dict.issPassPeak + ' ' + Math.round(pass.maxElevation) + '° · ' + dict.issPassLos + ' ' + formatIssPassTime(pass.los),
+              icon: './icon.svg',
+              tag: 'mb7iyw-iss-' + alertKey
+            });
+          }
+          playIssAlertTone();
+        } catch (error) {
+          console.warn('ISS pass alert could not be shown:', error);
+        }
+      }
+    }
+
+    function playIssAlertTone() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') void audioCtx.resume();
+      const oscillator = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = 880;
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+      oscillator.connect(gain);
+      gain.connect(audioCtx.destination);
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.52);
+    }
+
+    async function toggleIssAlert() {
+      const dict = t();
+      if (!issAlertEnabled) {
+        if (!('Notification' in window)) {
+          document.getElementById('issAlertStatus').textContent = dict.issAlertUnsupported;
+          return;
+        }
+        let permission = Notification.permission;
+        if (permission === 'default') permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          document.getElementById('issAlertStatus').textContent = dict.issAlertDenied;
+          return;
+        }
+        issAlertEnabled = true;
+        writeStoredJson('mb7iyw_iss_alert_v1', true);
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+      } else {
+        issAlertEnabled = false;
+        writeStoredJson('mb7iyw_iss_alert_v1', false);
+      }
+      renderIssPassMode();
     }
 
     async function loadIssOrbit() {
@@ -4198,9 +4936,37 @@
           issTleFetchedAt = Date.now();
           issPasses = predictIssPasses(satrec, issTleFetchedAt);
           issOrbitState = 'ready';
+          issOrbitTleStale = false;
+          issSkyCacheKey = '';
+          writeStoredJson('mb7iyw_iss_tle_v1', {
+            noradId: data.noradId, line1: data.line1, line2: data.line2, savedAt: issTleFetchedAt
+          });
         } catch (error) {
           console.error('ISS pass prediction failed:', error);
-          issOrbitState = issSatrec ? 'ready' : 'error';
+          const saved = readStoredJson('mb7iyw_iss_tle_v1');
+          const savedAt = Number(saved?.savedAt);
+          const savedIsRecent = Number.isFinite(savedAt) && savedAt <= Date.now() &&
+            Date.now() - savedAt <= 24 * 60 * 60 * 1000;
+          const savedTleIsValid = saved?.noradId === 25544 &&
+            typeof saved.line1 === 'string' && /^1 25544U/.test(saved.line1) && saved.line1.length === 69 &&
+            typeof saved.line2 === 'string' && /^2 25544 /.test(saved.line2) && saved.line2.length === 69;
+          if (window.satellite && savedIsRecent && savedTleIsValid) {
+            const staleSatrec = window.satellite.twoline2satrec(saved.line1, saved.line2);
+            if (staleSatrec && !staleSatrec.error && getIssOrbitLook(staleSatrec, Date.now())) {
+              issSatrec = staleSatrec;
+              issTleFetchedAt = savedAt;
+              issPasses = predictIssPasses(staleSatrec, Date.now());
+              issOrbitState = 'stale';
+              issOrbitTleStale = true;
+              issSkyCacheKey = '';
+            } else {
+              issOrbitState = 'error';
+              issOrbitTleStale = false;
+            }
+          } else {
+            issOrbitState = issSatrec ? 'ready' : 'error';
+            issOrbitTleStale = Boolean(issSatrec && Date.now() - issTleFetchedAt > ISS_TLE_REFRESH_MS);
+          }
         } finally {
           clearTimeout(timeout);
           issTlePromise = null;
@@ -4225,6 +4991,12 @@
         lastIssRangeKm = rangeKm;
         lastIssRangeSampleAt = now;
         lastIssCache = d;
+        lastIssRetrievedAt = now;
+        issDataStale = false;
+        writeStoredJson('mb7iyw_iss_snapshot_v1', { data: d, savedAt: now });
+        renderIssData();
+      } else if (lastIssCache) {
+        issDataStale = true;
         renderIssData();
       }
     }
@@ -4401,6 +5173,7 @@
     }
 
     function handleRfParamChange() {
+      saveRfPreferences();
       drawRfProfile(lastRfState, rfHoverIdx);
       if (polarRawDem) drawPolarAndCoverage(true);
     }
@@ -4422,6 +5195,73 @@
       });
     }
 
+    const RF_CONFIG_IDS = [
+      'rfFreqSelect', 'rfPowerSelect', 'rfAntSelect', 'rfCoaxType', 'rfCoaxLen',
+      'rfEnvSelect', 'rfRxThresh', 'txHeight', 'rxHeight'
+    ];
+
+    function restoreRfPreferences() {
+      const saved = readStoredJson('mb7iyw_rf_config_v1');
+      if (!saved || typeof saved !== 'object') return;
+      RF_CONFIG_IDS.forEach(id => {
+        const input = document.getElementById(id);
+        const value = saved[id];
+        if (value === undefined) return;
+        if (input.tagName === 'SELECT') {
+          if (Array.from(input.options).some(option => option.value === String(value))) input.value = String(value);
+        } else if (Number.isFinite(Number(value))) {
+          input.value = String(value);
+        }
+      });
+      normalizeRfParamInputs();
+    }
+
+    function saveRfPreferences() {
+      const saved = {};
+      RF_CONFIG_IDS.forEach(id => { saved[id] = document.getElementById(id).value; });
+      writeStoredJson('mb7iyw_rf_config_v1', saved);
+    }
+
+    function updateAppConnectionStatus() {
+      const badge = document.getElementById('appStatusBadge');
+      if (!badge) return;
+      const online = navigator.onLine;
+      badge.dataset.online = String(online);
+      badge.textContent = online ? t().appOnline : t().appOffline;
+      badge.className = 'badge app-status ' + (online ? 'cyan' : 'warn');
+    }
+
+    function initPwa() {
+      window.addEventListener('online', updateAppConnectionStatus);
+      window.addEventListener('offline', updateAppConnectionStatus);
+      updateAppConnectionStatus();
+
+      const installButton = document.getElementById('installAppBtn');
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installButton.hidden = false;
+      });
+      installButton.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice.outcome === 'accepted') installButton.hidden = true;
+      });
+      window.addEventListener('appinstalled', () => {
+        installButton.hidden = true;
+        document.getElementById('appStatusBadge').textContent = t().appInstalled;
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
+        navigator.serviceWorker.register('./service-worker.js').catch(error => {
+          console.warn('Offline support could not register:', error);
+        });
+      }
+    }
+
     function renderUi() {
       const dict = t();
       document.documentElement.lang = lang;
@@ -4432,6 +5272,8 @@
 
       document.getElementById('tvModeBtn').textContent = tvMode ? dict.tvBtnOn : dict.tvBtn;
       document.getElementById('tvModeBtn').classList.toggle('active', tvMode);
+      document.getElementById('installAppBtn').textContent = dict.appInstall;
+      updateAppConnectionStatus();
       updateFsBtn();
 
       document.getElementById('navLookup').textContent = dict.navLookup;
@@ -4450,8 +5292,24 @@
       document.getElementById('homeWeatherNote').textContent = dict.homeWeatherNote;
       renderHomeWeather(homeWeatherData);
       renderHomeWeatherStatus();
+      document.getElementById('aprsTitle').textContent = dict.aprsTitle;
+      document.getElementById('aprsNote').textContent = dict.aprsNote;
+      document.getElementById('aprsSetupNote').textContent = aprsStatusState === 'ready'
+        ? dict.aprsAttribution
+        : dict.aprsProviderSetup;
+      document.getElementById('aprsCallsigns').placeholder = dict.aprsPlaceholder;
+      document.getElementById('aprsCallsigns').setAttribute('aria-label', dict.aprsInputLabel);
+      document.getElementById('aprsFetchBtn').textContent = dict.aprsFetch;
+      if (!document.getElementById('aprsCallsigns').value) {
+        const savedCalls = readStoredJson('mb7iyw_aprs_calls_v1');
+        if (Array.isArray(savedCalls)) document.getElementById('aprsCallsigns').value = savedCalls.join(', ');
+      }
+      renderAprsStatus();
+      renderAprsLocations();
       document.getElementById('issPanelTitle').textContent = dict.issPanelTitle;
       document.getElementById('issPassTitle').textContent = dict.issPassTitle;
+      document.getElementById('issPassModeTitle').textContent = dict.issPassModeTitle;
+      document.getElementById('issAlertBtn').textContent = issAlertEnabled ? dict.issAlertDisable : dict.issAlertEnable;
       document.getElementById('issDopplerTitle').textContent = dict.issDopplerTitle;
       document.getElementById('issOrbitNote').textContent = dict.issOrbitNote;
       document.getElementById('issCenterBtn').textContent = dict.issCenter;
@@ -4467,8 +5325,11 @@
         '<div><strong>' + esc(k) + '</strong> ' + esc(v) + '</div>'
       ).join('');
       renderIssOrbitInfo();
+      renderIssPassMode();
 
       document.getElementById('rfTitle').textContent = dict.rfTitle;
+      document.getElementById('rfScenarioTitle').textContent = dict.rfScenarioTitle;
+      document.getElementById('rfScenarioNote').textContent = dict.rfScenarioNote;
       document.getElementById('lblFreq').textContent = dict.lblFreq;
       document.getElementById('lblPwr').textContent = dict.lblPwr;
       document.getElementById('lblAnt').textContent = dict.lblAnt;
@@ -4496,6 +5357,7 @@
       document.getElementById('mLblFeeder').textContent = dict.mLblFeeder;
       document.getElementById('mLblRx').textContent = dict.mLblRx;
       document.getElementById('smeterTitle').textContent = dict.smeterTitle;
+      renderRfScenarios(lastRfState);
 
       document.getElementById('mapRfTitle').textContent = dict.mapRfTitle;
       document.getElementById('mapWindyTitle').textContent = dict.mapWindyTitle;
@@ -4794,7 +5656,8 @@
       });
     });
 
-    ['rfFreqSelect', 'rfPowerSelect', 'rfAntSelect', 'rfCoaxType', 'rfCoaxLen', 'rfEnvSelect', 'rfRxThresh', 'txHeight', 'rxHeight'].forEach(id => {
+    restoreRfPreferences();
+    RF_CONFIG_IDS.forEach(id => {
       const control = document.getElementById(id);
       if (control.tagName === 'SELECT') {
         control.addEventListener('change', handleRfParamChange);
@@ -4816,6 +5679,11 @@
     });
     document.getElementById('dtmfDiscBtn').addEventListener('click', () => playDtmfSequence('910#'));
     document.getElementById('dtmfStatBtn').addEventListener('click', () => playDtmfSequence('*#'));
+    document.getElementById('issAlertBtn').addEventListener('click', () => { void toggleIssAlert(); });
+    document.getElementById('aprsForm').addEventListener('submit', event => {
+      event.preventDefault();
+      void loadAprsLocations(document.getElementById('aprsCallsigns').value);
+    });
 
     window.addEventListener('resize', () => {
       drawRfProfile(lastRfState, rfHoverIdx);
@@ -4826,6 +5694,7 @@
 
     document.addEventListener('visibilitychange', () => { if (!document.hidden && issVisible) loadIss(); });
 
+    initPwa();
     initMap();
     updateWindyIframe(false);
     applyTvMode(false);
@@ -4839,6 +5708,7 @@
     runLookup('MB7IMM');
 
     setInterval(updateClock, 1000);
+    setInterval(renderIssPassMode, 1000);
     setInterval(loadIss, 10000);
     setInterval(loadRainViewer, 600000);
     setInterval(loadSpaceWeather, 600000);

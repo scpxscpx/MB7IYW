@@ -20,8 +20,12 @@ The page uses Leaflet from a CDN and calls public services for postcode and call
 - Shows eight detailed, automatically refreshed weather tiles for the MB7IYW gateway location between the RF profile and maps, including apparent temperature, dew point, cloud layers, precipitation chance, AQI, and pressure.
 - Estimates RF link conditions and 360-degree coverage from terrain data and the selected station settings.
 - Displays ISS position, range, and inferred approach/recession, with next-pass predictions and Doppler estimates from CelesTrak TLE data through the Cloudflare Worker in `workers/`.
+- Adds a live ISS pass countdown, sky plot, and optional in-page pass alert while the dashboard is open.
+- Compares the current RF setup with indicative mobile and handheld scenarios using the same terrain profile.
+- Tracks up to 20 APRS.fi callsigns on demand through the Worker; APRS.fi account approval and a Worker secret are required.
 - Shows live weather and space-weather layers.
 - Generates DTMF tones through the browser's audio output. It does not transmit directly over a radio.
+- Can be installed as a PWA. The app shell, vendor libraries, last weather/ISS snapshots, and RF settings are retained for offline viewing; live maps, weather, APRS, and other network data still require a connection.
 
 ## Interpreting estimates
 
@@ -32,3 +36,5 @@ Station weather is provided by Open-Meteo. The searched target and MB7IYW gatewa
 The local `uk-nodes.json` file supplies reference CTCSS tones for matching UK repeater and gateway callsigns. Treat these tones as unverified directory data and confirm them with the station owner before programming a radio.
 
 ISS pass times and Doppler offsets are estimates based on cached orbital elements and an ideal geometric horizon. They do not account for local obstructions and do not tune a radio automatically.
+
+APRS.fi tracking is limited to callsigns entered by the operator; it does not search for nearby stations. Configure `APRS_FI_API_KEY` as a Cloudflare Worker secret only after obtaining permission from APRS.fi. Never place the key in this static page.
