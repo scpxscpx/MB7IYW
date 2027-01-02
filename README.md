@@ -16,6 +16,7 @@ The page uses Leaflet from a CDN and calls public services for postcode and call
 
 - Resolves callsigns, postcodes, Maidenhead locators, and place names, then plots a route and terrain profile.
 - Accepts postcodes without a country prefix; the UK uses Postcodes.io, other and ambiguous postcodes use OpenStreetMap candidates.
+- Shows model-based current weather for the selected station coordinates, including wind, cloud cover, precipitation, UV, temperature, and estimated air quality.
 - Estimates RF link conditions and 360-degree coverage from terrain data and the selected station settings.
 - Displays ISS position, range, and inferred approach/recession, with next-pass predictions and Doppler estimates from CelesTrak TLE data through the Cloudflare Worker in `workers/`.
 - Shows live weather and space-weather layers.
@@ -24,6 +25,8 @@ The page uses Leaflet from a CDN and calls public services for postcode and call
 ## Interpreting estimates
 
 RF coverage and path results are model-based estimates, not measured reception or a guarantee of contact. They depend on the terrain data, selected antenna and equipment settings, and propagation-model assumptions. The ISS direction indicator needs consecutive telemetry samples; its direction is intentionally unknown until a range trend is available.
+
+Station weather is provided by Open-Meteo and updates every 15 minutes while a searched target is selected. Weather and air-quality values are model estimates for the target coordinates, not measurements from a sensor at the station.
 
 The local `uk-nodes.json` file supplies reference CTCSS tones for matching UK repeater and gateway callsigns. Treat these tones as unverified directory data and confirm them with the station owner before programming a radio.
 
