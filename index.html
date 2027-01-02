@@ -437,6 +437,40 @@
       font-size: 0.62rem;
     }
 
+    .home-weather-panel { border-color: rgba(45, 212, 191, 0.38); }
+    .home-weather-panel h2 { color: var(--cyan); }
+
+    .home-weather-place {
+      margin-top: 3px;
+      color: var(--muted);
+      font: 0.68rem var(--mono);
+    }
+
+    .home-weather-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .home-weather-grid .weather-tile {
+      min-height: 76px;
+      padding: 9px 11px;
+    }
+
+    .home-weather-grid .weather-tile-label { font-size: 0.67rem; }
+    .home-weather-grid .weather-tile-value { font-size: 1rem; }
+    .home-weather-grid .weather-tile-sub { font-size: 0.68rem; }
+
+    .home-weather-note {
+      margin-top: 8px;
+      color: var(--muted);
+      font: 0.67rem var(--mono);
+    }
+
+    @media (max-width: 760px) {
+      .home-weather-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
     .iss-panel { border-color: rgba(192, 132, 252, 0.42); }
     .iss-panel h2 { color: var(--purple); }
 
@@ -1360,6 +1394,18 @@
       </div>
     </section>
 
+    <section class="panel home-weather-panel" id="secHomeWeather" aria-labelledby="homeWeatherTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="homeWeatherTitle">Pogoda przy bramce MB7IYW</h2>
+          <div class="home-weather-place" id="homeWeatherPlace">Grimethorpe · IO93 · 53.6000, -1.4000</div>
+        </div>
+        <span id="homeWeatherStatus" class="badge cyan">Pobieranie pogody…</span>
+      </div>
+      <div id="homeWeatherGrid" class="home-weather-grid" role="group" aria-labelledby="homeWeatherTitle"></div>
+      <p class="home-weather-note" id="homeWeatherNote">Open-Meteo · prognoza dla okolicy QTH, wartości modelowe; jakość powietrza to estymacja, nie lokalny czujnik.</p>
+    </section>
+
     <div class="grid-maps" id="secMaps">
       <section class="panel">
         <div class="panel-head">
@@ -1665,6 +1711,7 @@
         targetWeatherTemp: 'Temperatura',
         targetWeatherHumidity: 'Wilgotność',
         targetWeatherGust: 'Porywy',
+        targetWeatherRainProbability: 'Szansa opadu (1 h)',
         targetWeatherModelNote: 'Open-Meteo · prognoza/model dla współrzędnych QTH, nie pomiar lokalny. AQI i PM2.5 są szacunkami.',
         targetWeatherUvLow: 'Niski',
         targetWeatherUvModerate: 'Umiarkowany',
@@ -1678,6 +1725,29 @@
         targetWeatherAqiVeryPoor: 'Bardzo zła',
         targetWeatherAqiExtreme: 'Ekstremalna',
         notAvailable: '—',
+        homeWeatherTitle: 'Pogoda przy bramce MB7IYW',
+        homeWeatherPlace: 'Grimethorpe · IO93 · 53.6000, -1.4000',
+        homeWeatherLoading: 'Pobieranie pogody…',
+        homeWeatherUnavailable: 'Brak aktualnych danych pogodowych',
+        homeWeatherUpdated: 'Dane',
+        homeWeatherNote: 'Open-Meteo · prognoza dla okolicy QTH, wartości modelowe; jakość powietrza to estymacja, nie lokalny czujnik.',
+        homeWeatherTemp: 'Temperatura',
+        homeWeatherFeels: 'Odczuwalna',
+        homeWeatherWind: 'Wiatr',
+        homeWeatherGust: 'Porywy',
+        homeWeatherHumidity: 'Wilgotność',
+        homeWeatherDewPoint: 'Punkt rosy',
+        homeWeatherCloud: 'Zachmurzenie',
+        homeWeatherLowCloud: 'Niskie',
+        homeWeatherMidCloud: 'Średnie',
+        homeWeatherHighCloud: 'Wysokie',
+        homeWeatherRain: 'Opad',
+        homeWeatherPrecip: 'Suma opadu',
+        homeWeatherProbability: 'Szansa opadu (1 h)',
+        homeWeatherUv: 'Indeks UV',
+        homeWeatherAir: 'Jakość powietrza · EU AQI',
+        homeWeatherPressure: 'Ciśnienie',
+        homeWeatherSeaLevel: 'Na poziomie morza',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
         issCenter: 'Pokaż na mapie',
         issOverLbl: 'Aktualnie nad:',
@@ -1797,6 +1867,7 @@
         targetWeatherTemp: 'Temperature',
         targetWeatherHumidity: 'Humidity',
         targetWeatherGust: 'Gusts',
+        targetWeatherRainProbability: 'Precipitation chance (1 h)',
         targetWeatherModelNote: 'Open-Meteo · forecast/model for the QTH coordinates, not a local measurement. AQI and PM2.5 are estimates.',
         targetWeatherUvLow: 'Low',
         targetWeatherUvModerate: 'Moderate',
@@ -1810,6 +1881,29 @@
         targetWeatherAqiVeryPoor: 'Very poor',
         targetWeatherAqiExtreme: 'Extremely poor',
         notAvailable: '—',
+        homeWeatherTitle: 'Weather at MB7IYW gateway',
+        homeWeatherPlace: 'Grimethorpe · IO93 · 53.6000, -1.4000',
+        homeWeatherLoading: 'Loading weather…',
+        homeWeatherUnavailable: 'Current weather data unavailable',
+        homeWeatherUpdated: 'Data',
+        homeWeatherNote: 'Open-Meteo · forecast for the QTH area, model values; air quality is an estimate, not a local sensor reading.',
+        homeWeatherTemp: 'Temperature',
+        homeWeatherFeels: 'Feels like',
+        homeWeatherWind: 'Wind',
+        homeWeatherGust: 'Gusts',
+        homeWeatherHumidity: 'Humidity',
+        homeWeatherDewPoint: 'Dew point',
+        homeWeatherCloud: 'Cloud cover',
+        homeWeatherLowCloud: 'Low',
+        homeWeatherMidCloud: 'Mid',
+        homeWeatherHighCloud: 'High',
+        homeWeatherRain: 'Precipitation',
+        homeWeatherPrecip: 'Total precipitation',
+        homeWeatherProbability: 'Precipitation chance (1 h)',
+        homeWeatherUv: 'UV index',
+        homeWeatherAir: 'Air quality · EU AQI',
+        homeWeatherPressure: 'Pressure',
+        homeWeatherSeaLevel: 'Sea level',
         issPanelTitle: 'International Space Station (ARISS Live)',
         issCenter: 'Center map',
         issOverLbl: 'Currently over:',
@@ -1975,6 +2069,10 @@
     let rfParamTimer = null;
     let targetWeatherSeq = 0;
     let targetWeatherCache = { key: '', at: 0, data: null };
+    let homeWeatherData = null;
+    let homeWeatherState = 'loading';
+    let homeWeatherTime = '';
+    let homeWeatherReqSeq = 0;
 
     function t() { return I18N[lang] || I18N.pl; }
     function pad2(n) { return String(n).padStart(2, '0'); }
@@ -3194,16 +3292,130 @@
       const pm25 = parseWeatherNumber(air?.pm2_5) !== null
         ? 'PM2.5 ' + weatherNumber(air.pm2_5, 1) + ' µg/m³'
         : '';
+      const precipProbability = getPrecipitationProbability(stateObj.weather);
+      const rainSub = [
+        'Σ ' + weatherNumber(weather?.precipitation, 1) + ' mm',
+        precipProbability === null ? '' : dict.targetWeatherRainProbability + ': ' + precipProbability + '%'
+      ].filter(Boolean).join(' · ');
       const tiles = [
         renderWeatherTile(dict.targetWeatherTemp, temperature, dict.targetWeatherHumidity + ': ' + humidityValue),
         renderWeatherTile(dict.targetWeatherWind, windValue, windSub + (gust !== null ? ' · ' + dict.targetWeatherGust.toLowerCase() + ' ' + gust.toFixed(0) + ' km/h' : '')),
         renderWeatherTile(dict.targetWeatherCloud, weatherNumber(weather?.cloud_cover) + '%'),
-        renderWeatherTile(dict.targetWeatherRain, weatherNumber(weather?.rain, 1) + ' mm', 'Σ ' + weatherNumber(weather?.precipitation, 1) + ' mm'),
+        renderWeatherTile(dict.targetWeatherRain, weatherNumber(weather?.rain, 1) + ' mm', rainSub),
         renderWeatherTile(dict.targetWeatherUv, uvValue, getUvCategory(weather?.uv_index)),
         renderWeatherTile(dict.targetWeatherAir, aqiValue, pm25, aqi.className)
       ];
       return html + '<div class="target-weather-grid">' + tiles.join('') + '</div>' +
         '<div class="target-weather-note">' + esc(dict.targetWeatherModelNote) + '</div></section>';
+    }
+
+    function getPrecipitationProbability(data) {
+      const times = data?.hourly?.time;
+      const probabilities = data?.hourly?.precipitation_probability;
+      if (!Array.isArray(times) || !Array.isArray(probabilities) || !times.length) return null;
+      const currentTime = data.weather?.time;
+      const index = currentTime ? times.findIndex(time => time >= currentTime) : 0;
+      return parseWeatherNumber(probabilities[index >= 0 ? index : 0]);
+    }
+
+    async function fetchWeatherData(lat, lon) {
+      const params = new URLSearchParams({
+        latitude: lat.toFixed(4),
+        longitude: lon.toFixed(4),
+        timezone: 'auto'
+      });
+      const forecastParams = new URLSearchParams(params);
+      forecastParams.set('current', 'temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,rain,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,surface_pressure,pressure_msl');
+      forecastParams.set('hourly', 'precipitation_probability');
+      forecastParams.set('wind_speed_unit', 'kmh');
+      const airParams = new URLSearchParams(params);
+      airParams.set('current', 'pm2_5,pm10,european_aqi');
+      const [forecast, airQuality] = await Promise.all([
+        fetchJson('https://api.open-meteo.com/v1/forecast?' + forecastParams.toString(), 7000),
+        fetchJson('https://air-quality-api.open-meteo.com/v1/air-quality?' + airParams.toString(), 7000)
+      ]);
+      return {
+        weather: forecast?.current && typeof forecast.current === 'object' ? forecast.current : null,
+        hourly: forecast?.hourly && typeof forecast.hourly === 'object' ? forecast.hourly : null,
+        air: airQuality?.current && typeof airQuality.current === 'object' ? airQuality.current : null
+      };
+    }
+
+    function renderHomeWeather(data) {
+      const dict = t();
+      const weather = data?.weather;
+      const air = data?.air;
+      const withUnit = (value, decimals, unit) => {
+        const formatted = weatherNumber(value, decimals);
+        return formatted === dict.notAvailable ? formatted : formatted + ' ' + unit;
+      };
+      const temperature = withUnit(weather?.temperature_2m, 1, '°C');
+      const apparent = withUnit(weather?.apparent_temperature, 1, '°C');
+      const speed = parseWeatherNumber(weather?.wind_speed_10m);
+      const direction = parseWeatherNumber(weather?.wind_direction_10m);
+      const gust = parseWeatherNumber(weather?.wind_gusts_10m);
+      const windSub = direction === null ? dict.notAvailable : degToCompass(direction) + ' · ' + Math.round(direction) + '°';
+      const dewPoint = withUnit(weather?.dew_point_2m, 1, '°C');
+      const cloudDetail = [
+        dict.homeWeatherLowCloud + ' ' + weatherNumber(weather?.cloud_cover_low) + '%',
+        dict.homeWeatherMidCloud + ' ' + weatherNumber(weather?.cloud_cover_mid) + '%',
+        dict.homeWeatherHighCloud + ' ' + weatherNumber(weather?.cloud_cover_high) + '%'
+      ].join(' · ');
+      const precipitationProbability = getPrecipitationProbability(data);
+      const aqi = getAqiCategory(air?.european_aqi);
+      const aqiValue = parseWeatherNumber(air?.european_aqi) === null
+        ? dict.notAvailable
+        : 'EU AQI ' + weatherNumber(air.european_aqi) + ' · ' + aqi.label;
+      const airDetails = [
+        parseWeatherNumber(air?.pm2_5) === null ? '' : 'PM2.5 ' + weatherNumber(air.pm2_5, 1),
+        parseWeatherNumber(air?.pm10) === null ? '' : 'PM10 ' + weatherNumber(air.pm10, 1)
+      ].filter(Boolean).join(' · ');
+      const pressure = withUnit(weather?.surface_pressure, 1, 'hPa');
+      const pressureSea = withUnit(weather?.pressure_msl, 1, 'hPa');
+      const uv = weatherNumber(weather?.uv_index, 1);
+      const tiles = [
+        renderWeatherTile(dict.homeWeatherTemp, temperature, dict.homeWeatherFeels + ': ' + apparent),
+        renderWeatherTile(dict.homeWeatherWind, speed === null ? dict.notAvailable : speed.toFixed(0) + ' km/h',
+          windSub + (gust === null ? '' : ' · ' + dict.homeWeatherGust.toLowerCase() + ' ' + gust.toFixed(0) + ' km/h')),
+        renderWeatherTile(dict.homeWeatherHumidity, withUnit(weather?.relative_humidity_2m, 0, '%'), dict.homeWeatherDewPoint + ': ' + dewPoint),
+        renderWeatherTile(dict.homeWeatherCloud, weatherNumber(weather?.cloud_cover) + '%', cloudDetail),
+        renderWeatherTile(dict.homeWeatherRain, withUnit(weather?.rain, 1, 'mm'),
+          dict.homeWeatherPrecip + ': ' + withUnit(weather?.precipitation, 1, 'mm') + (precipitationProbability === null ? '' : ' · ' + dict.homeWeatherProbability + ': ' + precipitationProbability + '%')),
+        renderWeatherTile(dict.homeWeatherUv, uv, getUvCategory(weather?.uv_index)),
+        renderWeatherTile(dict.homeWeatherAir, aqiValue, airDetails ? airDetails + ' µg/m³' : '', aqi.className),
+        renderWeatherTile(dict.homeWeatherPressure, pressure, dict.homeWeatherSeaLevel + ': ' + pressureSea)
+      ];
+      document.getElementById('homeWeatherGrid').innerHTML = tiles.join('');
+    }
+
+    function renderHomeWeatherStatus() {
+      const dict = t();
+      const status = document.getElementById('homeWeatherStatus');
+      if (homeWeatherState === 'loading') status.textContent = dict.homeWeatherLoading;
+      else if (homeWeatherState === 'unavailable') status.textContent = dict.homeWeatherUnavailable;
+      else status.textContent = dict.homeWeatherUpdated + (homeWeatherTime ? ' · ' + homeWeatherTime : '');
+    }
+
+    async function loadHomeWeather() {
+      const seq = ++homeWeatherReqSeq;
+      if (!homeWeatherData) {
+        homeWeatherState = 'loading';
+        renderHomeWeatherStatus();
+      }
+      const data = await fetchWeatherData(HOME.lat, HOME.lon);
+      if (seq !== homeWeatherReqSeq) return;
+      if (!data.weather && !data.air) {
+        homeWeatherState = 'unavailable';
+        renderHomeWeatherStatus();
+        if (!homeWeatherData) renderHomeWeather(null);
+        return;
+      }
+      homeWeatherData = data;
+      homeWeatherState = 'ready';
+      const timestamp = data.weather?.time || data.air?.time || '';
+      homeWeatherTime = timestamp.match(/T(\d{2}:\d{2})/)?.[1] || '';
+      renderHomeWeather(data);
+      renderHomeWeatherStatus();
     }
 
     async function loadTargetWeather(stateObj, force = false) {
@@ -3219,26 +3431,9 @@
 
       stateObj.weatherStatus = 'loading';
       renderLookupState();
-      const params = new URLSearchParams({
-        latitude: stateObj.geo.lat.toFixed(4),
-        longitude: stateObj.geo.lon.toFixed(4),
-        timezone: 'auto'
-      });
-      const forecastParams = new URLSearchParams(params);
-      forecastParams.set('current', 'temperature_2m,relative_humidity_2m,precipitation,rain,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index');
-      forecastParams.set('wind_speed_unit', 'kmh');
-      const airParams = new URLSearchParams(params);
-      airParams.set('current', 'pm2_5,pm10,european_aqi');
-      const [forecast, airQuality] = await Promise.all([
-        fetchJson('https://api.open-meteo.com/v1/forecast?' + forecastParams.toString(), 7000),
-        fetchJson('https://air-quality-api.open-meteo.com/v1/air-quality?' + airParams.toString(), 7000)
-      ]);
+      const data = await fetchWeatherData(stateObj.geo.lat, stateObj.geo.lon);
       if (seq !== targetWeatherSeq || lastLookupState !== stateObj) return;
 
-      const data = {
-        weather: forecast?.current && typeof forecast.current === 'object' ? forecast.current : null,
-        air: airQuality?.current && typeof airQuality.current === 'object' ? airQuality.current : null
-      };
       if (!data.weather && !data.air) {
         stateObj.weatherStatus = 'unavailable';
         renderLookupState();
@@ -4250,6 +4445,11 @@
       document.getElementById('lookupInput').placeholder = dict.placeholder;
       document.getElementById('lookupBtn').textContent = dict.btnCheck;
       document.getElementById('clearMapBtn').textContent = dict.btnReset;
+      document.getElementById('homeWeatherTitle').textContent = dict.homeWeatherTitle;
+      document.getElementById('homeWeatherPlace').textContent = dict.homeWeatherPlace;
+      document.getElementById('homeWeatherNote').textContent = dict.homeWeatherNote;
+      renderHomeWeather(homeWeatherData);
+      renderHomeWeatherStatus();
       document.getElementById('issPanelTitle').textContent = dict.issPanelTitle;
       document.getElementById('issPassTitle').textContent = dict.issPassTitle;
       document.getElementById('issDopplerTitle').textContent = dict.issDopplerTitle;
@@ -4631,6 +4831,7 @@
     applyTvMode(false);
     renderUi();
     updateClock();
+    loadHomeWeather();
     loadRainViewer();
     loadSpaceWeather();
     loadIss();
@@ -4641,6 +4842,7 @@
     setInterval(loadIss, 10000);
     setInterval(loadRainViewer, 600000);
     setInterval(loadSpaceWeather, 600000);
+    setInterval(loadHomeWeather, 15 * 60 * 1000);
     setInterval(() => {
       if (lastLookupState?.kind === 'result' && lastLookupState.geo) loadTargetWeather(lastLookupState, true);
     }, 15 * 60 * 1000);
