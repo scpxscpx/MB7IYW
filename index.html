@@ -368,6 +368,75 @@
       color: #e2fffb;
     }
 
+    .target-weather {
+      margin-top: auto;
+      padding-top: 8px;
+      font-family: var(--mono);
+    }
+
+    .target-weather-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--matrix-bright);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .target-weather-place {
+      color: var(--muted);
+      font-size: 0.65rem;
+      font-weight: 400;
+      text-align: right;
+    }
+
+    .target-weather-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 6px;
+    }
+
+    .weather-tile {
+      min-width: 0;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(3, 10, 6, 0.55);
+    }
+
+    .weather-tile-label {
+      color: var(--muted);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+    }
+
+    .weather-tile-value {
+      margin-top: 2px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .weather-tile-sub {
+      margin-top: 1px;
+      color: var(--text-soft);
+      font-size: 0.64rem;
+      overflow-wrap: anywhere;
+    }
+
+    .weather-tile.weather-aqi-good .weather-tile-value { color: var(--matrix-bright); }
+    .weather-tile.weather-aqi-moderate .weather-tile-value { color: var(--amber); }
+    .weather-tile.weather-aqi-poor .weather-tile-value { color: var(--red); }
+
+    .target-weather-note, .target-weather-state {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.62rem;
+    }
+
     .iss-panel { border-color: rgba(192, 132, 252, 0.42); }
     .iss-panel h2 { color: var(--purple); }
 
@@ -1584,6 +1653,31 @@
         searching: 'Łączenie danych z baz (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Nie rozpoznano celu. Spróbuj kodu pocztowego (np. 10001 lub DN5 0TW), znaku z miastem (M7ABC LEEDS) albo lokatora (JO81).',
         postcodeChoicesTitle: 'Ten kod pasuje do kilku miejsc — wybierz właściwe:',
+        targetWeatherTitle: 'Pogoda w wyszukanej stacji',
+        targetWeatherLoading: 'Pobieranie aktualnych warunków…',
+        targetWeatherUnavailable: 'Pogoda jest chwilowo niedostępna.',
+        targetWeatherPlace: 'dla QTH',
+        targetWeatherWind: 'Wiatr',
+        targetWeatherCloud: 'Zachmurzenie',
+        targetWeatherRain: 'Opad',
+        targetWeatherUv: 'Indeks UV',
+        targetWeatherAir: 'Jakość powietrza · EU AQI',
+        targetWeatherTemp: 'Temperatura',
+        targetWeatherHumidity: 'Wilgotność',
+        targetWeatherGust: 'Porywy',
+        targetWeatherModelNote: 'Open-Meteo · prognoza/model dla współrzędnych QTH, nie pomiar lokalny. AQI i PM2.5 są szacunkami.',
+        targetWeatherUvLow: 'Niski',
+        targetWeatherUvModerate: 'Umiarkowany',
+        targetWeatherUvHigh: 'Wysoki',
+        targetWeatherUvVeryHigh: 'Bardzo wysoki',
+        targetWeatherUvExtreme: 'Ekstremalny',
+        targetWeatherAqiGood: 'Dobra',
+        targetWeatherAqiFair: 'Umiarkowana',
+        targetWeatherAqiModerate: 'Średnia',
+        targetWeatherAqiPoor: 'Zła',
+        targetWeatherAqiVeryPoor: 'Bardzo zła',
+        targetWeatherAqiExtreme: 'Ekstremalna',
+        notAvailable: '—',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
         issCenter: 'Pokaż na mapie',
         issOverLbl: 'Aktualnie nad:',
@@ -1675,7 +1769,7 @@
         ituHint: ' (dopisz miasto lub kod pocztowy po spacji dla dokładnego QTH)', approx: ' (przybl.)',
         outcodePrefix: 'Sektor pocztowy UK',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero zapytań do s1.d4a.uk',
-        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, katalog CTCSS UK, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, satellite.js'
+        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, katalog CTCSS UK, Open-Meteo, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, satellite.js'
       },
       en: {
         title: 'MB7IYW | VHF Operator Hub v15.0',
@@ -1691,6 +1785,31 @@
         searching: 'Querying multi-source databases (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Target not recognized. Try a postcode (e.g. 10001 or DN5 0TW), callsign + town (M7ABC LEEDS) or grid square (JO81).',
         postcodeChoicesTitle: 'This postcode matches several places — choose the right one:',
+        targetWeatherTitle: 'Weather at searched station',
+        targetWeatherLoading: 'Loading current conditions…',
+        targetWeatherUnavailable: 'Weather is temporarily unavailable.',
+        targetWeatherPlace: 'at QTH',
+        targetWeatherWind: 'Wind',
+        targetWeatherCloud: 'Cloud cover',
+        targetWeatherRain: 'Precipitation',
+        targetWeatherUv: 'UV index',
+        targetWeatherAir: 'Air quality · EU AQI',
+        targetWeatherTemp: 'Temperature',
+        targetWeatherHumidity: 'Humidity',
+        targetWeatherGust: 'Gusts',
+        targetWeatherModelNote: 'Open-Meteo · forecast/model for the QTH coordinates, not a local measurement. AQI and PM2.5 are estimates.',
+        targetWeatherUvLow: 'Low',
+        targetWeatherUvModerate: 'Moderate',
+        targetWeatherUvHigh: 'High',
+        targetWeatherUvVeryHigh: 'Very high',
+        targetWeatherUvExtreme: 'Extreme',
+        targetWeatherAqiGood: 'Good',
+        targetWeatherAqiFair: 'Fair',
+        targetWeatherAqiModerate: 'Moderate',
+        targetWeatherAqiPoor: 'Poor',
+        targetWeatherAqiVeryPoor: 'Very poor',
+        targetWeatherAqiExtreme: 'Extremely poor',
+        notAvailable: '—',
         issPanelTitle: 'International Space Station (ARISS Live)',
         issCenter: 'Center map',
         issOverLbl: 'Currently over:',
@@ -1782,7 +1901,7 @@
         ituHint: ' (add town or postcode after space for an exact QTH)', approx: ' (approx.)',
         outcodePrefix: 'UK Postal District',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero requests to s1.d4a.uk',
-        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, UK CTCSS directory, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, satellite.js'
+        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, UK CTCSS directory, Open-Meteo, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, satellite.js'
       }
     };
 
@@ -1854,6 +1973,8 @@
     let dtmfPlaying = false;
     let lookupReqSeq = 0;
     let rfParamTimer = null;
+    let targetWeatherSeq = 0;
+    let targetWeatherCache = { key: '', at: 0, data: null };
 
     function t() { return I18N[lang] || I18N.pl; }
     function pad2(n) { return String(n).padStart(2, '0'); }
@@ -2994,9 +3115,139 @@
           links.push('<a href="https://www.openstreetmap.org/?mlat=' + s.geo.lat.toFixed(5) + '&mlon=' + s.geo.lon.toFixed(5) + '#map=13/' + s.geo.lat.toFixed(5) + '/' + s.geo.lon.toFixed(5) + '" target="_blank" rel="noopener noreferrer">OSM</a>');
         }
         html += '<div class="res-links">' + links.join('') + '</div>';
+        html += renderTargetWeather(s);
       }
 
       box.innerHTML = html;
+    }
+
+    function parseWeatherNumber(value) {
+      if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) return null;
+      return Number(value);
+    }
+
+    function weatherNumber(value, decimals = 0) {
+      const number = parseWeatherNumber(value);
+      return number === null ? t().notAvailable : number.toFixed(decimals);
+    }
+
+    function getUvCategory(value) {
+      const uv = parseWeatherNumber(value);
+      if (uv === null) return '';
+      if (uv < 3) return t().targetWeatherUvLow;
+      if (uv < 6) return t().targetWeatherUvModerate;
+      if (uv < 8) return t().targetWeatherUvHigh;
+      if (uv < 11) return t().targetWeatherUvVeryHigh;
+      return t().targetWeatherUvExtreme;
+    }
+
+    function getAqiCategory(value) {
+      const aqi = parseWeatherNumber(value);
+      if (aqi === null) return { label: '', className: '' };
+      if (aqi <= 20) return { label: t().targetWeatherAqiGood, className: 'weather-aqi-good' };
+      if (aqi <= 40) return { label: t().targetWeatherAqiFair, className: 'weather-aqi-good' };
+      if (aqi <= 60) return { label: t().targetWeatherAqiModerate, className: 'weather-aqi-moderate' };
+      if (aqi <= 80) return { label: t().targetWeatherAqiPoor, className: 'weather-aqi-poor' };
+      if (aqi <= 100) return { label: t().targetWeatherAqiVeryPoor, className: 'weather-aqi-poor' };
+      return { label: t().targetWeatherAqiExtreme, className: 'weather-aqi-poor' };
+    }
+
+    function renderWeatherTile(label, value, sub = '', className = '') {
+      return '<div class="weather-tile ' + className + '">' +
+        '<div class="weather-tile-label">' + esc(label) + '</div>' +
+        '<div class="weather-tile-value">' + esc(value) + '</div>' +
+        (sub ? '<div class="weather-tile-sub">' + esc(sub) + '</div>' : '') +
+        '</div>';
+    }
+
+    function renderTargetWeather(stateObj) {
+      const dict = t();
+      const location = Array.from(new Set([stateObj.ukPostcode, stateObj.call].filter(Boolean))).join(' · ');
+      let html = '<section class="target-weather" aria-label="' + esc(dict.targetWeatherTitle) + '">' +
+        '<div class="target-weather-head"><span>' + esc(dict.targetWeatherTitle) + '</span>' +
+        '<span class="target-weather-place">' + esc(dict.targetWeatherPlace + ': ' + (location || stateObj.geo.lat.toFixed(3) + ', ' + stateObj.geo.lon.toFixed(3))) + '</span></div>';
+
+      if (stateObj.weatherStatus === 'loading') {
+        return html + '<div class="target-weather-state">' + esc(dict.targetWeatherLoading) + '</div></section>';
+      }
+
+      const weather = stateObj.weather?.weather;
+      const air = stateObj.weather?.air;
+      if (!weather && !air) {
+        return html + '<div class="target-weather-state">' + esc(dict.targetWeatherUnavailable) + '</div></section>';
+      }
+
+      const temp = weatherNumber(weather?.temperature_2m, 1);
+      const humidity = weatherNumber(weather?.relative_humidity_2m);
+      const temperature = temp === dict.notAvailable ? temp : temp + ' °C';
+      const humidityValue = humidity === dict.notAvailable ? humidity : humidity + '%';
+      const speed = parseWeatherNumber(weather?.wind_speed_10m);
+      const direction = parseWeatherNumber(weather?.wind_direction_10m);
+      const windValue = speed !== null ? speed.toFixed(0) + ' km/h' : dict.notAvailable;
+      const windSub = direction !== null ? degToCompass(direction) + ' · ' + Math.round(direction) + '°' : dict.notAvailable;
+      const gust = parseWeatherNumber(weather?.wind_gusts_10m);
+      const uvValue = weatherNumber(weather?.uv_index, 1);
+      const aqi = getAqiCategory(air?.european_aqi);
+      const aqiValue = parseWeatherNumber(air?.european_aqi) !== null
+        ? weatherNumber(air.european_aqi) + ' · ' + aqi.label
+        : dict.notAvailable;
+      const pm25 = parseWeatherNumber(air?.pm2_5) !== null
+        ? 'PM2.5 ' + weatherNumber(air.pm2_5, 1) + ' µg/m³'
+        : '';
+      const tiles = [
+        renderWeatherTile(dict.targetWeatherTemp, temperature, dict.targetWeatherHumidity + ': ' + humidityValue),
+        renderWeatherTile(dict.targetWeatherWind, windValue, windSub + (gust !== null ? ' · ' + dict.targetWeatherGust.toLowerCase() + ' ' + gust.toFixed(0) + ' km/h' : '')),
+        renderWeatherTile(dict.targetWeatherCloud, weatherNumber(weather?.cloud_cover) + '%'),
+        renderWeatherTile(dict.targetWeatherRain, weatherNumber(weather?.rain, 1) + ' mm', 'Σ ' + weatherNumber(weather?.precipitation, 1) + ' mm'),
+        renderWeatherTile(dict.targetWeatherUv, uvValue, getUvCategory(weather?.uv_index)),
+        renderWeatherTile(dict.targetWeatherAir, aqiValue, pm25, aqi.className)
+      ];
+      return html + '<div class="target-weather-grid">' + tiles.join('') + '</div>' +
+        '<div class="target-weather-note">' + esc(dict.targetWeatherModelNote) + '</div></section>';
+    }
+
+    async function loadTargetWeather(stateObj, force = false) {
+      if (!stateObj?.geo) return;
+      const key = stateObj.geo.lat.toFixed(2) + ',' + stateObj.geo.lon.toFixed(2);
+      const seq = ++targetWeatherSeq;
+      if (!force && targetWeatherCache.key === key && Date.now() - targetWeatherCache.at < 10 * 60 * 1000) {
+        stateObj.weather = targetWeatherCache.data;
+        stateObj.weatherStatus = 'ready';
+        renderLookupState();
+        return;
+      }
+
+      stateObj.weatherStatus = 'loading';
+      renderLookupState();
+      const params = new URLSearchParams({
+        latitude: stateObj.geo.lat.toFixed(4),
+        longitude: stateObj.geo.lon.toFixed(4),
+        timezone: 'auto'
+      });
+      const forecastParams = new URLSearchParams(params);
+      forecastParams.set('current', 'temperature_2m,relative_humidity_2m,precipitation,rain,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index');
+      forecastParams.set('wind_speed_unit', 'kmh');
+      const airParams = new URLSearchParams(params);
+      airParams.set('current', 'pm2_5,pm10,european_aqi');
+      const [forecast, airQuality] = await Promise.all([
+        fetchJson('https://api.open-meteo.com/v1/forecast?' + forecastParams.toString(), 7000),
+        fetchJson('https://air-quality-api.open-meteo.com/v1/air-quality?' + airParams.toString(), 7000)
+      ]);
+      if (seq !== targetWeatherSeq || lastLookupState !== stateObj) return;
+
+      const data = {
+        weather: forecast?.current && typeof forecast.current === 'object' ? forecast.current : null,
+        air: airQuality?.current && typeof airQuality.current === 'object' ? airQuality.current : null
+      };
+      if (!data.weather && !data.air) {
+        stateObj.weatherStatus = 'unavailable';
+        renderLookupState();
+        return;
+      }
+      targetWeatherCache = { key, at: Date.now(), data };
+      stateObj.weather = data;
+      stateObj.weatherStatus = 'ready';
+      renderLookupState();
     }
 
     async function loadUkNodeToneDirectory() {
@@ -3111,6 +3362,7 @@
         plotTarget(data.call, (lang === 'en' ? data.detailsEn : data.detailsPl) || data.ukPostcode || '', data.geo, fitMap);
         loadRfProfileForTarget(data.call, data.geo);
         enrichResultWithGeoDatabases(lastLookupState);
+        loadTargetWeather(lastLookupState);
       }
     }
 
@@ -4389,6 +4641,9 @@
     setInterval(loadIss, 10000);
     setInterval(loadRainViewer, 600000);
     setInterval(loadSpaceWeather, 600000);
+    setInterval(() => {
+      if (lastLookupState?.kind === 'result' && lastLookupState.geo) loadTargetWeather(lastLookupState, true);
+    }, 15 * 60 * 1000);
   </script>
 </body>
 </html>
