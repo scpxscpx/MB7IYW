@@ -297,22 +297,6 @@
     input[type="number"] { width: 58px; text-align: center; }
     input:focus, select:focus { border-color: var(--matrix); }
 
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 9px;
-    }
-
-    .chip {
-      padding: 3px 8px;
-      font-size: 0.7rem;
-      border-radius: 4px;
-      background: var(--bg);
-      color: var(--text-soft);
-      border: 1px solid var(--border);
-    }
-
     .result-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -369,6 +353,81 @@
 
     .iss-panel { border-color: rgba(192, 132, 252, 0.42); }
     .iss-panel h2 { color: var(--purple); }
+
+    .lookup-helper {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .iss-track {
+      background: var(--bg);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 6px;
+      padding: 8px 11px 6px;
+      margin-bottom: 8px;
+      font-family: var(--mono);
+    }
+
+    .iss-track-readout, .iss-track-captions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.68rem;
+    }
+
+    .iss-track-readout { color: var(--text-soft); }
+    .iss-track-readout strong { color: var(--purple); }
+    .iss-track-distance { color: var(--text); font-weight: 700; }
+
+    .iss-track-line {
+      position: relative;
+      height: 24px;
+      margin: 2px 6px 0;
+    }
+
+    .iss-track-rail {
+      position: absolute;
+      left: 3%;
+      right: 3%;
+      top: 11px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple-dim), var(--border-strong), var(--purple-dim));
+    }
+
+    .iss-track-gateway {
+      position: absolute;
+      left: 50%;
+      top: 5px;
+      width: 2px;
+      height: 14px;
+      background: var(--matrix-bright);
+      box-shadow: 0 0 7px rgba(94, 255, 168, 0.7);
+    }
+
+    .iss-track-marker {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #f3e8ff;
+      border-radius: 50%;
+      background: var(--purple);
+      box-shadow: 0 0 8px rgba(192, 132, 252, 0.75);
+      transform: translateX(-50%);
+      transition: left 0.9s ease, background-color 0.3s ease;
+    }
+
+    .iss-track-marker[data-direction="receding"] { background: var(--cyan); }
+    .iss-track-marker[data-direction="unknown"] { background: var(--muted); box-shadow: none; }
+
+    .iss-track-captions { grid-template-columns: 1fr auto 1fr; color: var(--muted); }
+    .iss-track-captions span:last-child { text-align: right; }
+    .iss-track-captions strong { color: var(--matrix-bright); }
 
     .iss-over-bar {
       background: var(--bg);
@@ -792,7 +851,7 @@
     body.tv-mode .legend-row, body.tv-mode .timeline-bar, body.tv-mode .canvas-subhead { font-size: 0.86rem; }
     body.tv-mode #qsoMap { height: 540px; }
     body.tv-mode .windy-frame { min-height: 635px; }
-    body.tv-mode .chips, body.tv-mode .res-links, body.tv-mode #fresnelSubLbl { display: none; }
+    body.tv-mode .res-links, body.tv-mode #fresnelSubLbl { display: none; }
     body.tv-mode .mobile-nav { display: none !important; }
 
     /* ===== LARGE DESKTOP / 4K AUTO ENHANCEMENT ===== */
@@ -942,7 +1001,7 @@
           <button id="lookupBtn" type="submit">Trasa + Fresnel</button>
           <button id="clearMapBtn" type="button">Reset</button>
         </form>
-        <div class="chips" id="quickChips"></div>
+        <p id="lookupHelper" class="lookup-helper"></p>
         <div id="lookupResult" class="result-box"></div>
       </section>
 
@@ -958,6 +1017,23 @@
         <div class="iss-over-bar">
           <span class="iss-over-k" id="issOverLbl">Aktualnie nad:</span>
           <span class="iss-over-v" id="issOverVal">--</span>
+        </div>
+
+        <div class="iss-track">
+          <div class="iss-track-readout">
+            <strong id="issTrackStatus">--</strong>
+            <span><span id="issTrackDistanceLabel"></span> <span id="issTrackDistance" class="iss-track-distance">-- km</span></span>
+          </div>
+          <div id="issTrackLine" class="iss-track-line" role="img" aria-label="">
+            <span class="iss-track-rail"></span>
+            <span class="iss-track-gateway"></span>
+            <span id="issTrackMarker" class="iss-track-marker" data-direction="unknown"></span>
+          </div>
+          <div class="iss-track-captions" aria-hidden="true">
+            <span id="issTrackApproach"></span>
+            <strong>MB7IYW</strong>
+            <span id="issTrackRecede"></span>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -1419,16 +1495,17 @@
         lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy UK, miasto, lokator)',
         placeholder: 'np. MB7IMM, S72 7AA, DN1 1AA, G0MMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Trasa + Fresnel', btnReset: 'Reset',
-        chips: [
-          ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF'], ['G0MMM', 'G0MMM'],
-          ['EMLEY MOOR', 'Emley Moor'], ['S72', 'Kod S72'], ['DN1 1AA', 'DN1 1AA'], ['SP6KCN', 'SP6'], ['W9DX', 'Chicago (W9)']
-        ],
+        lookupHelper: '(znak wywoławczy, kod pocztowy, miasto, lokator Maidenhead itd.)',
         hint: 'Wpisz znak (także z miastem lub kodem po spacji), kod pocztowy UK (np. S72 7AA, DN1), lokator (IO93kn) lub miasto albo kliknij mapę. System łączy dane z wielu baz (Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud, DEM).',
         searching: 'Łączenie danych z baz (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Nie rozpoznano celu. Wpisz kod pocztowy UK (np. S72 7AA), znak z miastem (np. M7ABC LEEDS) lub lokator (np. JO81).',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
         issCenter: 'Pokaż na mapie',
         issOverLbl: 'Aktualnie nad:',
+        issTrackApproaching: 'Zbliża się',
+        issTrackReceding: 'Oddala się',
+        issTrackWaiting: 'Ustalanie kierunku',
+        issTrackDistanceLabel: 'Dystans do MB7IYW:',
         issLocLoading: 'Ustalanie kraju i obszaru...',
         issOceanFallback: 'Wody międzynarodowe',
         issAbove: 'NAD HORYZONTEM', issBelow: 'PONIŻEJ HORYZONTU',
@@ -1509,16 +1586,17 @@
         lookupTitle: 'Route & RF Link Finder (callsign, UK postcode, town, grid)',
         placeholder: 'e.g. MB7IMM, S72 7AA, DN1 1AA, G0MMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Route + Fresnel', btnReset: 'Reset',
-        chips: [
-          ['MB7IMM', 'MB7IMM (Doncaster)'], ['GB3HF', 'GB3HF'], ['G0MMM', 'G0MMM'],
-          ['EMLEY MOOR', 'Emley Moor'], ['S72', 'Postcode S72'], ['DN1 1AA', 'DN1 1AA'], ['SP6KCN', 'SP6'], ['W9DX', 'Chicago (W9)']
-        ],
+        lookupHelper: '(callsign, postcode, town, Maidenhead grid, etc.)',
         hint: 'Enter a callsign (or callsign + town/postcode), UK postcode (e.g. S72 7AA, DN1), Maidenhead grid or town, or click the map. Multi-source fusion combines Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud & DEM.',
         searching: 'Querying multi-source databases (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Target not recognized. Try a UK postcode (e.g. S72 7AA), callsign + town (e.g. M7ABC LEEDS) or grid square (e.g. JO81).',
         issPanelTitle: 'International Space Station (ARISS Live)',
         issCenter: 'Center map',
         issOverLbl: 'Currently over:',
+        issTrackApproaching: 'Approaching',
+        issTrackReceding: 'Receding',
+        issTrackWaiting: 'Direction pending',
+        issTrackDistanceLabel: 'Range to MB7IYW:',
         issLocLoading: 'Resolving country & area...',
         issOceanFallback: 'International Waters',
         issAbove: 'ABOVE HORIZON', issBelow: 'BELOW HORIZON',
@@ -1590,6 +1668,12 @@
       }
     };
 
+    const ISS_RANGE_TREND_THRESHOLD_KM = 1;
+    const ISS_RANGE_SAMPLE_MAX_AGE_MS = 30000;
+    const ISS_TRACK_NEAR_RANGE_KM = 420;
+    const ISS_TRACK_RANGE_SPAN_KM = 2200;
+    const ISS_TRACK_MAX_OFFSET_PERCENT = 42;
+
     const urlParams = new URLSearchParams(window.location.search);
     let lang = (localStorage.getItem('mb7iyw_lang_v1') === 'en') ? 'en' : 'pl';
     let tvMode = urlParams.get('tv') === '1' || localStorage.getItem('mb7iyw_tv_v1') === '1';
@@ -1632,6 +1716,9 @@
     let lastKpSeries = [];
     let lastSpaceCache = null;
     let lastIssCache = null;
+    let lastIssRangeKm = null;
+    let lastIssRangeSampleAt = 0;
+    let issRangeDirection = 'unknown';
     let lastIssGeo = { text: '', lat: null, lon: null, lang: '', at: 0 };
     let lastLookupState = null;
     let audioCtx = null;
@@ -3182,6 +3269,23 @@
       const grid = latLonToGrid(d.latitude, d.longitude);
       const dict = t();
 
+      const directionText = issRangeDirection === 'approaching' ? dict.issTrackApproaching :
+        issRangeDirection === 'receding' ? dict.issTrackReceding : dict.issTrackWaiting;
+      const rangeOffset = Math.min(
+        ISS_TRACK_MAX_OFFSET_PERCENT,
+        Math.max(0, (look.slantKm - ISS_TRACK_NEAR_RANGE_KM) / ISS_TRACK_RANGE_SPAN_KM * ISS_TRACK_MAX_OFFSET_PERCENT)
+      );
+      const markerPosition = issRangeDirection === 'approaching' ? 50 - rangeOffset :
+        issRangeDirection === 'receding' ? 50 + rangeOffset : 50;
+      const issTrackMarker = document.getElementById('issTrackMarker');
+      issTrackMarker.style.left = markerPosition + '%';
+      issTrackMarker.dataset.direction = issRangeDirection;
+      document.getElementById('issTrackStatus').textContent = directionText;
+      document.getElementById('issTrackDistance').textContent = Math.round(look.slantKm) + ' km';
+      document.getElementById('issTrackLine').setAttribute(
+        'aria-label', directionText + '. ' + dict.issTrackDistanceLabel + ' ' + Math.round(look.slantKm) + ' km.'
+      );
+
       const badge = document.getElementById('issStatusBadge');
       if (look.el > 0) { badge.textContent = dict.issAbove + ' (' + look.el.toFixed(0) + '°)'; badge.className = 'badge ok'; }
       else { badge.textContent = dict.issBelow; badge.className = 'badge purple'; }
@@ -3203,7 +3307,19 @@
     async function loadIss() {
       if (document.hidden) return;
       const d = await fetchJson('https://api.wheretheiss.at/v1/satellites/25544', 5000);
-      if (d) { lastIssCache = d; renderIssData(); }
+      if (d && Number.isFinite(d.latitude) && Number.isFinite(d.longitude) && Number.isFinite(d.altitude)) {
+        const rangeKm = computeIssLookAngles(d.latitude, d.longitude, d.altitude).slantKm;
+        const now = Date.now();
+        if (lastIssRangeKm !== null && now - lastIssRangeSampleAt <= ISS_RANGE_SAMPLE_MAX_AGE_MS) {
+          const changeKm = rangeKm - lastIssRangeKm;
+          issRangeDirection = changeKm < -ISS_RANGE_TREND_THRESHOLD_KM ? 'approaching' :
+            changeKm > ISS_RANGE_TREND_THRESHOLD_KM ? 'receding' : 'unknown';
+        } else issRangeDirection = 'unknown';
+        lastIssRangeKm = rangeKm;
+        lastIssRangeSampleAt = now;
+        lastIssCache = d;
+        renderIssData();
+      }
     }
 
     function drawKpChart(series) {
@@ -3393,21 +3509,14 @@
       document.getElementById('lookupInput').placeholder = dict.placeholder;
       document.getElementById('lookupBtn').textContent = dict.btnCheck;
       document.getElementById('clearMapBtn').textContent = dict.btnReset;
-
-      document.getElementById('quickChips').innerHTML = dict.chips.map(([q, label]) =>
-        '<button type="button" class="chip" data-q="' + esc(q) + '">' + esc(label) + '</button>'
-      ).join('');
-      document.querySelectorAll('#quickChips .chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const q = btn.getAttribute('data-q');
-          document.getElementById('lookupInput').value = q;
-          runLookup(q);
-        });
-      });
+      document.getElementById('lookupHelper').textContent = dict.lookupHelper;
 
       document.getElementById('issPanelTitle').textContent = dict.issPanelTitle;
       document.getElementById('issCenterBtn').textContent = dict.issCenter;
       document.getElementById('issOverLbl').textContent = dict.issOverLbl;
+      document.getElementById('issTrackApproach').textContent = dict.issTrackApproaching;
+      document.getElementById('issTrackRecede').textContent = dict.issTrackReceding;
+      document.getElementById('issTrackDistanceLabel').textContent = dict.issTrackDistanceLabel;
       document.getElementById('issLblAzEl').textContent = dict.issLblAzEl;
       document.getElementById('issLblDistAlt').textContent = dict.issLblDistAlt;
       document.getElementById('issLblVelVis').textContent = dict.issLblVelVis;
