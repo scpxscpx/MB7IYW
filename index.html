@@ -3378,11 +3378,11 @@
         renderWeatherTile(dict.homeWeatherWind, speed === null ? dict.notAvailable : speed.toFixed(0) + ' km/h',
           windSub + (gust === null ? '' : ' · ' + dict.homeWeatherGust.toLowerCase() + ' ' + gust.toFixed(0) + ' km/h')),
         renderWeatherTile(dict.homeWeatherHumidity, withUnit(weather?.relative_humidity_2m, 0, '%'), dict.homeWeatherDewPoint + ': ' + dewPoint),
-        renderWeatherTile(dict.homeWeatherCloud, weatherNumber(weather?.cloud_cover) + '%', cloudDetail),
+        renderWeatherTile(dict.homeWeatherAir, aqiValue, airDetails ? airDetails + ' µg/m³' : '', aqi.className),
         renderWeatherTile(dict.homeWeatherRain, withUnit(weather?.rain, 1, 'mm'),
           dict.homeWeatherPrecip + ': ' + withUnit(weather?.precipitation, 1, 'mm') + (precipitationProbability === null ? '' : ' · ' + dict.homeWeatherProbability + ': ' + precipitationProbability + '%')),
         renderWeatherTile(dict.homeWeatherUv, uv, getUvCategory(weather?.uv_index)),
-        renderWeatherTile(dict.homeWeatherAir, aqiValue, airDetails ? airDetails + ' µg/m³' : '', aqi.className),
+        renderWeatherTile(dict.homeWeatherCloud, weatherNumber(weather?.cloud_cover) + '%', cloudDetail),
         renderWeatherTile(dict.homeWeatherPressure, pressure, dict.homeWeatherSeaLevel + ': ' + pressureSea)
       ];
       document.getElementById('homeWeatherGrid').innerHTML = tiles.join('');
