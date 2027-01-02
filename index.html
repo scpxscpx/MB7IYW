@@ -371,13 +371,6 @@
     .iss-panel { border-color: rgba(192, 132, 252, 0.42); }
     .iss-panel h2 { color: var(--purple); }
 
-    .lookup-helper {
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      color: var(--muted);
-      margin: 0 0 8px;
-    }
-
     .iss-track {
       background: var(--bg);
       border: 1px solid rgba(192, 132, 252, 0.35);
@@ -1018,7 +1011,6 @@
           <button id="lookupBtn" type="submit">Trasa + Fresnel</button>
           <button id="clearMapBtn" type="button">Reset</button>
         </form>
-        <p id="lookupHelper" class="lookup-helper"></p>
         <div id="lookupResult" class="result-box" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
 
@@ -1512,7 +1504,6 @@
         lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy, miasto, lokator)',
         placeholder: 'np. 10001, DN5 0TW, MB7IMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Trasa + Fresnel', btnReset: 'Reset',
-        lookupHelper: '(znak wywoławczy, kod pocztowy, miasto, lokator Maidenhead itd.)',
         searching: 'Łączenie danych z baz (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Nie rozpoznano celu. Spróbuj kodu pocztowego (np. 10001 lub DN5 0TW), znaku z miastem (M7ABC LEEDS) albo lokatora (JO81).',
         postcodeChoicesTitle: 'Ten kod pasuje do kilku miejsc — wybierz właściwe:',
@@ -1607,7 +1598,6 @@
         lookupTitle: 'Route & RF Link Finder (callsign, postcode, town, grid)',
         placeholder: 'e.g. 10001, DN5 0TW, MB7IMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Route + Fresnel', btnReset: 'Reset',
-        lookupHelper: '(callsign, postcode, town, Maidenhead grid, etc.)',
         searching: 'Querying multi-source databases (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Target not recognized. Try a postcode (e.g. 10001 or DN5 0TW), callsign + town (M7ABC LEEDS) or grid square (JO81).',
         postcodeChoicesTitle: 'This postcode matches several places — choose the right one:',
@@ -3681,8 +3671,6 @@
       document.getElementById('lookupInput').placeholder = dict.placeholder;
       document.getElementById('lookupBtn').textContent = dict.btnCheck;
       document.getElementById('clearMapBtn').textContent = dict.btnReset;
-      document.getElementById('lookupHelper').textContent = dict.lookupHelper;
-
       document.getElementById('issPanelTitle').textContent = dict.issPanelTitle;
       document.getElementById('issCenterBtn').textContent = dict.issCenter;
       document.getElementById('issOverLbl').textContent = dict.issOverLbl;
