@@ -17,7 +17,8 @@ The page uses Leaflet from a CDN and calls public services for postcode and call
 - Resolves callsigns, postcodes, Maidenhead locators, and place names, then plots a route and terrain profile.
 - Accepts postcodes without a country prefix; the UK uses Postcodes.io, other and ambiguous postcodes use OpenStreetMap candidates.
 - Estimates RF link conditions and 360-degree coverage from terrain data and the selected station settings.
-- Displays ISS position, range, and inferred approach/recession, plus live weather and space-weather layers.
+- Displays ISS position, range, and inferred approach/recession, with next-pass predictions and Doppler estimates from CelesTrak TLE data through the Cloudflare Worker in `workers/`.
+- Shows live weather and space-weather layers.
 - Generates DTMF tones through the browser's audio output. It does not transmit directly over a radio.
 
 ## Interpreting estimates
@@ -25,3 +26,5 @@ The page uses Leaflet from a CDN and calls public services for postcode and call
 RF coverage and path results are model-based estimates, not measured reception or a guarantee of contact. They depend on the terrain data, selected antenna and equipment settings, and propagation-model assumptions. The ISS direction indicator needs consecutive telemetry samples; its direction is intentionally unknown until a range trend is available.
 
 The local `uk-nodes.json` file supplies reference CTCSS tones for matching UK repeater and gateway callsigns. Treat these tones as unverified directory data and confirm them with the station owner before programming a radio.
+
+ISS pass times and Doppler offsets are estimates based on cached orbital elements and an ideal geometric horizon. They do not account for local obstructions and do not tune a radio automatically.
