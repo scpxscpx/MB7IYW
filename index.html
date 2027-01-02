@@ -139,7 +139,7 @@
       position: relative;
     }
 
-    .iss-pass-popover > summary {
+    .iss-pass-trigger {
       padding: 6px 9px;
       border: 1px solid rgba(192, 132, 252, 0.45);
       border-radius: 6px;
@@ -147,34 +147,26 @@
       color: var(--purple);
       cursor: pointer;
       font: 600 0.74rem var(--mono);
-      list-style: none;
       white-space: nowrap;
     }
 
-    .iss-pass-popover > summary::-webkit-details-marker { display: none; }
-    .iss-pass-popover > summary::before { content: '▸'; margin-right: 6px; }
-    .iss-pass-popover[open] > summary::before { content: '▾'; }
-    .iss-pass-popover.has-pass > summary { border-color: var(--purple); color: #e9c7ff; }
+    .iss-pass-trigger.has-pass { border-color: var(--purple); color: #e9c7ff; }
 
-    .iss-pass-popover-panel { display: none; }
-
-    .iss-pass-popover[open] > .iss-pass-popover-panel {
-      display: block;
-      position: absolute;
-      z-index: 1200;
-      top: calc(100% + 8px);
-      right: 0;
+    .iss-pass-dialog {
       width: min(560px, calc(100vw - 24px));
-      max-height: calc(100vh - 110px);
+      max-width: none;
+      max-height: calc(100dvh - 24px);
       overflow: auto;
       padding: 6px;
       border: 1px solid rgba(192, 132, 252, 0.55);
       border-radius: 8px;
       background: var(--surface);
+      color: var(--text);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
-    .iss-pass-popover[open] .iss-pass-mode { margin: 0; }
+    .iss-pass-dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .iss-pass-dialog .iss-pass-mode { margin: 0; }
 
     .install-help-dialog {
       width: min(440px, calc(100vw - 28px));
@@ -405,7 +397,7 @@
       border-top: 1px solid rgba(26, 61, 39, 0.7);
     }
 
-    .res-links a {
+    .res-links a, .res-links button {
       font-size: 0.68rem;
       padding: 4px 8px;
       border-radius: 4px;
@@ -415,7 +407,9 @@
       text-decoration: none;
     }
 
-    .res-links a:hover {
+    .res-links button { cursor: pointer; font-family: var(--mono); }
+
+    .res-links a:hover, .res-links button:hover {
       border-color: var(--cyan);
       background: var(--cyan-dim);
       color: #e2fffb;
@@ -1329,34 +1323,7 @@
         <span id="appStatusBadge" class="badge cyan app-status" data-online="true">Online</span>
         <button id="installAppBtn" type="button">Install app</button>
         <button id="tvModeBtn" type="button">Tryb TV</button>
-        <details id="issPassPopover" class="iss-pass-popover">
-          <summary id="issPassShortcut">ISS Pass</summary>
-          <div class="iss-pass-popover-panel">
-            <div class="iss-pass-mode" role="group" aria-labelledby="issPassModeTitle">
-              <div class="iss-pass-mode-head">
-                <div>
-                  <div class="iss-orbit-title" id="issPassModeTitle">ISS PASS MODE</div>
-                  <div id="issPassCountdown" class="iss-pass-countdown">--</div>
-                </div>
-                <div class="iss-pass-actions">
-                  <span id="issPassPhase" class="badge purple">--</span>
-                  <button id="issAlertBtn" type="button">Enable pass alert</button>
-                  <button id="issPassClose" class="iss-pass-close" type="button" aria-label="Close ISS pass panel">×</button>
-                </div>
-              </div>
-              <div class="iss-pass-progress" role="progressbar" aria-label="ISS pass progress" aria-valuemin="0" aria-valuemax="100">
-                <div id="issPassProgressFill" class="iss-pass-progress-fill"></div>
-              </div>
-              <canvas id="issPassSky" class="iss-pass-sky" role="img" aria-label="ISS pass sky path"></canvas>
-              <div class="iss-pass-summary">
-                <span id="issPassAos">AOS --</span>
-                <strong id="issPassPeak">MAX --°</strong>
-                <span id="issPassLos">LOS --</span>
-              </div>
-              <div id="issAlertStatus" class="iss-pass-alert-status" aria-live="polite"></div>
-            </div>
-          </div>
-        </details>
+        <button id="issPassShortcut" class="iss-pass-trigger" type="button">ISS Pass</button>
         <button id="fsBtn" type="button">Pełny ekran</button>
         <div id="clockLocal" class="clock">--:--:-- UTC</div>
         <div class="seg-switch" role="group" aria-label="Language">
@@ -1365,6 +1332,31 @@
         </div>
       </div>
     </header>
+    <dialog id="issPassDialog" class="iss-pass-dialog" aria-labelledby="issPassModeTitle">
+      <div class="iss-pass-mode" role="group" aria-labelledby="issPassModeTitle">
+        <div class="iss-pass-mode-head">
+          <div>
+            <div class="iss-orbit-title" id="issPassModeTitle">ISS PASS MODE</div>
+            <div id="issPassCountdown" class="iss-pass-countdown">--</div>
+          </div>
+          <div class="iss-pass-actions">
+            <span id="issPassPhase" class="badge purple">--</span>
+            <button id="issAlertBtn" type="button">Enable pass alert</button>
+            <button id="issPassClose" class="iss-pass-close" type="button" aria-label="Close ISS pass dialog">×</button>
+          </div>
+        </div>
+        <div class="iss-pass-progress" role="progressbar" aria-label="ISS pass progress" aria-valuemin="0" aria-valuemax="100">
+          <div id="issPassProgressFill" class="iss-pass-progress-fill"></div>
+        </div>
+        <canvas id="issPassSky" class="iss-pass-sky" role="img" aria-label="ISS pass sky path"></canvas>
+        <div class="iss-pass-summary">
+          <span id="issPassAos">AOS --</span>
+          <strong id="issPassPeak">MAX --°</strong>
+          <span id="issPassLos">LOS --</span>
+        </div>
+        <div id="issAlertStatus" class="iss-pass-alert-status" aria-live="polite"></div>
+      </div>
+    </dialog>
     <dialog id="installHelpDialog" class="install-help-dialog" aria-labelledby="installHelpTitle">
       <h2 id="installHelpTitle">Install MB7IYW</h2>
       <p id="installHelpText"></p>
@@ -1958,8 +1950,9 @@
         targetWeatherAqiVeryPoor: 'Bardzo zła',
         targetWeatherAqiExtreme: 'Ekstremalna',
         notAvailable: '—',
-        appOnline: 'Online',
-        appOffline: 'Offline · dane mogą być nieaktualne',
+        appOnline: 'Internet: online',
+        appOffline: 'Internet: offline · dane mogą być nieaktualne',
+        appStatusTitle: 'Status sieci przeglądarki; nie sprawdza połączenia z bramką MB7IYW.',
         appInstall: 'Zainstaluj aplikację',
         appInstalled: 'Aplikacja zainstalowana',
         appInstallHelpTitle: 'Instalowanie MB7IYW',
@@ -1971,6 +1964,7 @@
         aprsConfigured: 'Gotowe',
         aprsNotConfigured: 'Wymagany klucz API',
         aprsFetch: 'Pobierz lokalizacje',
+        aprsTrack: 'Śledź w APRS Live',
         aprsPlaceholder: 'MB7IYW, M7OYW',
         aprsInputLabel: 'Znaki APRS',
         aprsLoading: 'Pobieranie lokalizacji APRS…',
@@ -2023,7 +2017,7 @@
         issPassDuration: 'Czas',
         issPassShortcut: 'Przelot ISS',
         issPassModeTitle: 'TRYB PRZELOTU ISS',
-        issPassClose: 'Zamknij panel przelotu ISS',
+        issPassClose: 'Zamknij okno przelotu ISS',
         issPassCountdown: 'Do AOS',
         issPassActive: 'PRZELOT TRWA · do LOS',
         issPassWaiting: 'OCZEKIWANIE NA PRZELOT',
@@ -2167,8 +2161,9 @@
         targetWeatherAqiVeryPoor: 'Very poor',
         targetWeatherAqiExtreme: 'Extremely poor',
         notAvailable: '—',
-        appOnline: 'Online',
-        appOffline: 'Offline · data may be stale',
+        appOnline: 'Internet: online',
+        appOffline: 'Internet: offline · data may be stale',
+        appStatusTitle: 'Browser network status; this does not check the MB7IYW gateway connection.',
         appInstall: 'Install app',
         appInstalled: 'App installed',
         appInstallHelpTitle: 'Install MB7IYW',
@@ -2180,6 +2175,7 @@
         aprsConfigured: 'Ready',
         aprsNotConfigured: 'API key required',
         aprsFetch: 'Fetch locations',
+        aprsTrack: 'Track in APRS Live',
         aprsPlaceholder: 'MB7IYW, M7OYW',
         aprsInputLabel: 'APRS callsigns',
         aprsLoading: 'Fetching APRS locations…',
@@ -2232,7 +2228,7 @@
         issPassDuration: 'Duration',
         issPassShortcut: 'ISS pass',
         issPassModeTitle: 'ISS PASS MODE',
-        issPassClose: 'Close ISS pass panel',
+        issPassClose: 'Close ISS pass dialog',
         issPassCountdown: 'Until AOS',
         issPassActive: 'PASS ACTIVE · to LOS',
         issPassWaiting: 'WAITING FOR PASS',
@@ -3663,6 +3659,16 @@
       }
 
       box.innerHTML = html;
+      if (s.isCall && parseAprsCallsignList(s.call)) {
+        const links = box.querySelector('.res-links');
+        if (links) {
+          const trackButton = document.createElement('button');
+          trackButton.type = 'button';
+          trackButton.dataset.aprsTrack = s.call;
+          trackButton.textContent = dict.aprsTrack;
+          links.append(trackButton);
+        }
+      }
     }
 
     function parseWeatherNumber(value) {
@@ -4888,8 +4894,7 @@
       const progress = fill.parentElement;
       const alertButton = document.getElementById('issAlertBtn');
       const shortcut = document.getElementById('issPassShortcut');
-      const popover = document.getElementById('issPassPopover');
-      if (popover) popover.classList.toggle('has-pass', Boolean(pass));
+      if (shortcut) shortcut.classList.toggle('has-pass', Boolean(pass));
       if (shortcut) {
         const active = pass && now >= pass.aos.getTime();
         const remaining = pass ? (active ? pass.los.getTime() - now : pass.aos.getTime() - now) / 1000 : 0;
@@ -5343,6 +5348,8 @@
       const online = navigator.onLine;
       badge.dataset.online = String(online);
       badge.textContent = online ? t().appOnline : t().appOffline;
+      badge.title = t().appStatusTitle;
+      badge.setAttribute('aria-label', t().appStatusTitle);
       badge.className = 'badge app-status ' + (online ? 'cyan' : 'warn');
     }
 
@@ -5766,6 +5773,17 @@
 
     document.getElementById('lookupForm').addEventListener('submit', e => { e.preventDefault(); runLookup(document.getElementById('lookupInput').value); });
     document.getElementById('lookupResult').addEventListener('click', e => {
+      const trackButton = e.target.closest('button[data-aprs-track]');
+      if (trackButton) {
+        const callsign = trackButton.dataset.aprsTrack;
+        if (!parseAprsCallsignList(callsign)) return;
+        const input = document.getElementById('aprsCallsigns');
+        const current = input.value.split(',').map(name => name.trim()).filter(Boolean);
+        input.value = [...new Set([...current, callsign.toUpperCase()])].join(', ');
+        document.getElementById('secAprs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        void loadAprsLocations(input.value);
+        return;
+      }
       const button = e.target.closest('button[data-postcode-choice]');
       if (!button || lastLookupState?.kind !== 'postcodeChoices') return;
       const choice = lastLookupState.choices[Number(button.dataset.postcodeChoice)];
@@ -5819,10 +5837,12 @@
     document.getElementById('dtmfDiscBtn').addEventListener('click', () => playDtmfSequence('910#'));
     document.getElementById('dtmfStatBtn').addEventListener('click', () => playDtmfSequence('*#'));
     document.getElementById('issAlertBtn').addEventListener('click', () => { void toggleIssAlert(); });
+    document.getElementById('issPassShortcut').addEventListener('click', () => {
+      document.getElementById('issPassDialog').showModal();
+    });
     document.getElementById('issPassClose').addEventListener('click', () => {
-      const popover = document.getElementById('issPassPopover');
-      popover.open = false;
-      popover.querySelector('summary').focus();
+      document.getElementById('issPassDialog').close();
+      document.getElementById('issPassShortcut').focus();
     });
     document.getElementById('aprsForm').addEventListener('submit', event => {
       event.preventDefault();
