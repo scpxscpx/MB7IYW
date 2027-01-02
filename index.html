@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#050a07">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <title>MB7IYW | Centrum operatora VHF v15.0</title>
   <style>
@@ -136,7 +136,60 @@
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
+      position: relative;
     }
+
+    .iss-pass-popover > summary {
+      padding: 6px 9px;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 6px;
+      background: rgba(192, 132, 252, 0.1);
+      color: var(--purple);
+      cursor: pointer;
+      font: 600 0.74rem var(--mono);
+      list-style: none;
+      white-space: nowrap;
+    }
+
+    .iss-pass-popover > summary::-webkit-details-marker { display: none; }
+    .iss-pass-popover > summary::before { content: '▸'; margin-right: 6px; }
+    .iss-pass-popover[open] > summary::before { content: '▾'; }
+    .iss-pass-popover.has-pass > summary { border-color: var(--purple); color: #e9c7ff; }
+
+    .iss-pass-popover-panel { display: none; }
+
+    .iss-pass-popover[open] > .iss-pass-popover-panel {
+      display: block;
+      position: absolute;
+      z-index: 1200;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(560px, calc(100vw - 24px));
+      max-height: calc(100vh - 110px);
+      overflow: auto;
+      padding: 6px;
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .iss-pass-popover[open] .iss-pass-mode { margin: 0; }
+
+    .install-help-dialog {
+      width: min(440px, calc(100vw - 28px));
+      padding: 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+    }
+
+    .install-help-dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .install-help-dialog h2 { margin: 0 0 10px; color: var(--matrix); font-size: 1rem; }
+    .install-help-dialog p { margin: 0 0 14px; color: var(--text-soft); font-size: 0.8rem; line-height: 1.6; }
+    .install-help-dialog button { display: block; margin-left: auto; }
 
     .clock {
       padding: 6px 10px;
@@ -256,7 +309,7 @@
       color: var(--matrix-bright);
     }
 
-    .grid-top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: stretch; }
+    .grid-top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: start; }
     .grid-rf-viz { display: grid; grid-template-columns: 1.85fr 1fr; gap: 12px; align-items: stretch; }
     .grid-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
     .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1263,8 +1316,35 @@
         <a id="lnkGwRef" class="btn-link" href="https://s1.d4a.uk/gateway.html" target="_blank" rel="noopener noreferrer">Mapa FM-261</a>
         <a class="btn-link" href="https://group312chicago.org/mobile.html" target="_blank" rel="noopener noreferrer">Group 312</a>
         <span id="appStatusBadge" class="badge cyan app-status" data-online="true">Online</span>
-        <button id="installAppBtn" type="button" hidden>Install app</button>
+        <button id="installAppBtn" type="button">Install app</button>
         <button id="tvModeBtn" type="button">Tryb TV</button>
+        <details id="issPassPopover" class="iss-pass-popover">
+          <summary id="issPassShortcut">ISS Pass</summary>
+          <div class="iss-pass-popover-panel">
+            <div class="iss-pass-mode" role="group" aria-labelledby="issPassModeTitle">
+              <div class="iss-pass-mode-head">
+                <div>
+                  <div class="iss-orbit-title" id="issPassModeTitle">ISS PASS MODE</div>
+                  <div id="issPassCountdown" class="iss-pass-countdown">--</div>
+                </div>
+                <div class="iss-pass-actions">
+                  <span id="issPassPhase" class="badge purple">--</span>
+                  <button id="issAlertBtn" type="button">Enable pass alert</button>
+                </div>
+              </div>
+              <div class="iss-pass-progress" role="progressbar" aria-label="ISS pass progress" aria-valuemin="0" aria-valuemax="100">
+                <div id="issPassProgressFill" class="iss-pass-progress-fill"></div>
+              </div>
+              <canvas id="issPassSky" class="iss-pass-sky" role="img" aria-label="ISS pass sky path"></canvas>
+              <div class="iss-pass-summary">
+                <span id="issPassAos">AOS --</span>
+                <strong id="issPassPeak">MAX --°</strong>
+                <span id="issPassLos">LOS --</span>
+              </div>
+              <div id="issAlertStatus" class="iss-pass-alert-status" aria-live="polite"></div>
+            </div>
+          </div>
+        </details>
         <button id="fsBtn" type="button">Pełny ekran</button>
         <div id="clockLocal" class="clock">--:--:-- UTC</div>
         <div class="seg-switch" role="group" aria-label="Language">
@@ -1273,6 +1353,11 @@
         </div>
       </div>
     </header>
+    <dialog id="installHelpDialog" class="install-help-dialog" aria-labelledby="installHelpTitle">
+      <h2 id="installHelpTitle">Install MB7IYW</h2>
+      <p id="installHelpText"></p>
+      <button id="installHelpClose" type="button">Close</button>
+    </dialog>
 
     <nav class="mobile-nav" aria-label="Quick navigation">
       <a href="#secLookup" id="navLookup">Szukaj</a>
@@ -1350,28 +1435,6 @@
           </div>
         </div>
         <div id="issFreqList" class="iss-freqs"></div>
-        <div class="iss-pass-mode" role="group" aria-labelledby="issPassModeTitle">
-          <div class="iss-pass-mode-head">
-            <div>
-              <div class="iss-orbit-title" id="issPassModeTitle">ISS PASS MODE</div>
-              <div id="issPassCountdown" class="iss-pass-countdown">--</div>
-            </div>
-            <div class="iss-pass-actions">
-              <span id="issPassPhase" class="badge purple">--</span>
-              <button id="issAlertBtn" type="button">Enable pass alert</button>
-            </div>
-          </div>
-          <div class="iss-pass-progress" role="progressbar" aria-label="ISS pass progress" aria-valuemin="0" aria-valuemax="100">
-            <div id="issPassProgressFill" class="iss-pass-progress-fill"></div>
-          </div>
-          <canvas id="issPassSky" class="iss-pass-sky" role="img" aria-label="ISS pass sky path"></canvas>
-          <div class="iss-pass-summary">
-            <span id="issPassAos">AOS --</span>
-            <strong id="issPassPeak">MAX --°</strong>
-            <span id="issPassLos">LOS --</span>
-          </div>
-          <div id="issAlertStatus" class="iss-pass-alert-status" aria-live="polite"></div>
-        </div>
         <div class="iss-orbit-tools">
           <div class="iss-orbit-block" role="group" aria-labelledby="issPassTitle" aria-live="polite">
             <div class="iss-orbit-title" id="issPassTitle">Następne przeloty nad IO93 (UTC)</div>
@@ -1887,6 +1950,9 @@
         appOffline: 'Offline · dane mogą być nieaktualne',
         appInstall: 'Zainstaluj aplikację',
         appInstalled: 'Aplikacja zainstalowana',
+        appInstallHelpTitle: 'Instalowanie MB7IYW',
+        appInstallHelp: 'Safari na Macu: z menu Plik wybierz Dodaj do Docka. Na iPhonie/iPadzie: Udostępnij → Dodaj do ekranu początkowego. W Chrome lub Edge użyj opcji instalacji w menu przeglądarki.',
+        appInstallHelpClose: 'Zamknij',
         targetWeatherStale: 'Wyświetlam zapisane, nieaktualne dane pogodowe.',
         aprsTitle: 'APRS Live · śledzone stacje',
         aprsNote: 'Wpisz do 20 znanych znaków i pobierz po kliknięciu. APRS.fi nie udostępnia wyszukiwania pobliskich stacji z wildcardem.',
@@ -1942,6 +2008,7 @@
         issPassNow: 'TERAZ',
         issPassMax: 'Maks.',
         issPassDuration: 'Czas',
+        issPassShortcut: 'Przelot ISS',
         issPassModeTitle: 'TRYB PRZELOTU ISS',
         issPassCountdown: 'Do AOS',
         issPassActive: 'PRZELOT TRWA · do LOS',
@@ -1963,7 +2030,7 @@
         issDopplerRx145: '145.800 RX',
         issDopplerRx438: '437.800 RX',
         issDopplerTx145: '145.990 TX',
-        issOrbitNote: 'Prognoza orbitalna z TLE CelesTrak; częstotliwości nie są automatycznie ustawiane.',
+        issOrbitNote: 'Prognoza orbitalna z TLE; częstotliwości nie są automatycznie ustawiane.',
         issLocLoading: 'Ustalanie kraju i obszaru...',
         issOceanFallback: 'Wody międzynarodowe',
         issAbove: 'NAD HORYZONTEM', issBelow: 'PONIŻEJ HORYZONTU',
@@ -2044,7 +2111,7 @@
         ituHint: ' (dopisz miasto lub kod pocztowy po spacji dla dokładnego QTH)', approx: ' (przybl.)',
         outcodePrefix: 'Sektor pocztowy UK',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero zapytań do s1.d4a.uk',
-        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, katalog CTCSS UK, Open-Meteo, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, satellite.js'
+        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, katalog CTCSS UK, Open-Meteo, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, AMSAT, satellite.js'
       },
       en: {
         title: 'MB7IYW | VHF Operator Hub v15.0',
@@ -2090,6 +2157,9 @@
         appOffline: 'Offline · data may be stale',
         appInstall: 'Install app',
         appInstalled: 'App installed',
+        appInstallHelpTitle: 'Install MB7IYW',
+        appInstallHelp: 'Safari on Mac: choose File → Add to Dock. On iPhone/iPad: Share → Add to Home Screen. In Chrome or Edge, use the install option in the browser menu.',
+        appInstallHelpClose: 'Close',
         targetWeatherStale: 'Showing saved, stale weather data.',
         aprsTitle: 'APRS Live · tracked stations',
         aprsNote: 'Enter up to 20 known callsigns and fetch on demand. APRS.fi does not provide wildcard nearby-station search.',
@@ -2145,6 +2215,7 @@
         issPassNow: 'NOW',
         issPassMax: 'Max',
         issPassDuration: 'Duration',
+        issPassShortcut: 'ISS pass',
         issPassModeTitle: 'ISS PASS MODE',
         issPassCountdown: 'Until AOS',
         issPassActive: 'PASS ACTIVE · to LOS',
@@ -2166,7 +2237,7 @@
         issDopplerRx145: '145.800 RX',
         issDopplerRx438: '437.800 RX',
         issDopplerTx145: '145.990 TX',
-        issOrbitNote: 'Orbital estimate from CelesTrak TLE; radio frequencies are not tuned automatically.',
+        issOrbitNote: 'Orbital estimate from TLE data; radio frequencies are not tuned automatically.',
         issLocLoading: 'Resolving country & area...',
         issOceanFallback: 'International Waters',
         issAbove: 'ABOVE HORIZON', issBelow: 'BELOW HORIZON',
@@ -2247,7 +2318,7 @@
         ituHint: ' (add town or postcode after space for an exact QTH)', approx: ' (approx.)',
         outcodePrefix: 'UK Postal District',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero requests to s1.d4a.uk',
-        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, UK CTCSS directory, Open-Meteo, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, satellite.js'
+        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, UK CTCSS directory, Open-Meteo, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, AMSAT, satellite.js'
       }
     };
 
@@ -2349,6 +2420,7 @@
     let issOrbitTleStale = false;
     let issPasses = [];
     let issTleFetchedAt = 0;
+    let issTleEpochAt = 0;
     let issTleAttemptAt = 0;
     let issTlePromise = null;
     let issOrbitState = 'loading';
@@ -4788,12 +4860,23 @@
 
     function renderIssPassMode() {
       const dict = t();
-      const pass = issPasses.find(item => item.los && item.los.getTime() >= Date.now());
+      const now = Date.now();
+      const pass = issPasses.find(item => item.los && item.los.getTime() >= now);
       const countdown = document.getElementById('issPassCountdown');
       const phase = document.getElementById('issPassPhase');
       const fill = document.getElementById('issPassProgressFill');
       const progress = fill.parentElement;
       const alertButton = document.getElementById('issAlertBtn');
+      const shortcut = document.getElementById('issPassShortcut');
+      const popover = document.getElementById('issPassPopover');
+      if (popover) popover.classList.toggle('has-pass', Boolean(pass));
+      if (shortcut) {
+        const active = pass && now >= pass.aos.getTime();
+        const remaining = pass ? (active ? pass.los.getTime() - now : pass.aos.getTime() - now) / 1000 : 0;
+        shortcut.textContent = dict.issPassShortcut + (pass
+          ? ' · ' + (active ? dict.issPassNow : formatIssCountdown(remaining))
+          : '');
+      }
       alertButton.textContent = issAlertEnabled ? dict.issAlertDisable : dict.issAlertEnable;
       document.getElementById('issAlertStatus').textContent = issOrbitTleStale
         ? dict.issAlertStaleTle
@@ -4817,7 +4900,6 @@
         return;
       }
 
-      const now = Date.now();
       const aos = pass.aos.getTime();
       const los = pass.los.getTime();
       const active = now >= aos && now <= los;
@@ -4913,7 +4995,7 @@
       }
       issTlePromise = (async () => {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
+        const timeout = setTimeout(() => controller.abort(), 12000);
         try {
           if (!window.satellite) throw new Error('satellite.js failed to load');
           const response = await fetch(ISS_PROXY_URL, {
@@ -4933,20 +5015,25 @@
           if (!getIssOrbitLook(satrec, Date.now())) throw new Error('ISS TLE propagation failed');
 
           issSatrec = satrec;
+          const epochAt = Date.parse(data.epoch);
+          const fetchedAt = Date.parse(data.fetchedAt);
           issTleFetchedAt = Date.now();
+          issTleEpochAt = Number.isFinite(epochAt) ? epochAt : (Number.isFinite(fetchedAt) ? fetchedAt : issTleFetchedAt);
           issPasses = predictIssPasses(satrec, issTleFetchedAt);
-          issOrbitState = 'ready';
-          issOrbitTleStale = false;
+          issOrbitTleStale = issTleFetchedAt - issTleEpochAt > ISS_TLE_REFRESH_MS;
+          issOrbitState = issOrbitTleStale ? 'stale' : 'ready';
           issSkyCacheKey = '';
           writeStoredJson('mb7iyw_iss_tle_v1', {
-            noradId: data.noradId, line1: data.line1, line2: data.line2, savedAt: issTleFetchedAt
+            noradId: data.noradId, line1: data.line1, line2: data.line2,
+            savedAt: issTleFetchedAt, epochAt: issTleEpochAt
           });
         } catch (error) {
           console.error('ISS pass prediction failed:', error);
           const saved = readStoredJson('mb7iyw_iss_tle_v1');
           const savedAt = Number(saved?.savedAt);
-          const savedIsRecent = Number.isFinite(savedAt) && savedAt <= Date.now() &&
-            Date.now() - savedAt <= 24 * 60 * 60 * 1000;
+          const savedEpochAt = Number(saved?.epochAt) || savedAt;
+          const savedIsRecent = Number.isFinite(savedEpochAt) && savedEpochAt <= Date.now() &&
+            Date.now() - savedEpochAt <= 24 * 60 * 60 * 1000;
           const savedTleIsValid = saved?.noradId === 25544 &&
             typeof saved.line1 === 'string' && /^1 25544U/.test(saved.line1) && saved.line1.length === 69 &&
             typeof saved.line2 === 'string' && /^2 25544 /.test(saved.line2) && saved.line2.length === 69;
@@ -4955,6 +5042,7 @@
             if (staleSatrec && !staleSatrec.error && getIssOrbitLook(staleSatrec, Date.now())) {
               issSatrec = staleSatrec;
               issTleFetchedAt = savedAt;
+              issTleEpochAt = savedEpochAt;
               issPasses = predictIssPasses(staleSatrec, Date.now());
               issOrbitState = 'stale';
               issOrbitTleStale = true;
@@ -4965,7 +5053,7 @@
             }
           } else {
             issOrbitState = issSatrec ? 'ready' : 'error';
-            issOrbitTleStale = Boolean(issSatrec && Date.now() - issTleFetchedAt > ISS_TLE_REFRESH_MS);
+            issOrbitTleStale = Boolean(issSatrec && Date.now() - issTleEpochAt > ISS_TLE_REFRESH_MS);
           }
         } finally {
           clearTimeout(timeout);
@@ -5237,19 +5325,39 @@
       updateAppConnectionStatus();
 
       const installButton = document.getElementById('installAppBtn');
+      const installDialog = document.getElementById('installHelpDialog');
+      const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      installButton.hidden = installed;
+      const showInstallHelp = () => {
+        const message = t().appInstallHelp;
+        if (typeof installDialog.showModal === 'function') {
+          installDialog.showModal();
+        } else {
+          window.alert(message);
+        }
+      };
       window.addEventListener('beforeinstallprompt', event => {
         event.preventDefault();
         deferredInstallPrompt = event;
-        installButton.hidden = false;
+        if (!installed) installButton.hidden = false;
       });
       installButton.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
+        if (!deferredInstallPrompt) {
+          showInstallHelp();
+          return;
+        }
         const promptEvent = deferredInstallPrompt;
         deferredInstallPrompt = null;
-        await promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice.outcome === 'accepted') installButton.hidden = true;
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice.outcome === 'accepted') installButton.hidden = true;
+        } catch (error) {
+          console.warn('Native app installation prompt failed:', error);
+          showInstallHelp();
+        }
       });
+      document.getElementById('installHelpClose').addEventListener('click', () => installDialog.close());
       window.addEventListener('appinstalled', () => {
         installButton.hidden = true;
         document.getElementById('appStatusBadge').textContent = t().appInstalled;
@@ -5273,6 +5381,9 @@
       document.getElementById('tvModeBtn').textContent = tvMode ? dict.tvBtnOn : dict.tvBtn;
       document.getElementById('tvModeBtn').classList.toggle('active', tvMode);
       document.getElementById('installAppBtn').textContent = dict.appInstall;
+      document.getElementById('installHelpTitle').textContent = dict.appInstallHelpTitle;
+      document.getElementById('installHelpText').textContent = dict.appInstallHelp;
+      document.getElementById('installHelpClose').textContent = dict.appInstallHelpClose;
       updateAppConnectionStatus();
       updateFsBtn();
 

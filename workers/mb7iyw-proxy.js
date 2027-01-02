@@ -6,9 +6,12 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:8765'
 ]);
 
-const TLE_URL = 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE';
+const TLE_SOURCES = [
+  { name: 'CelesTrak', url: 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE' },
+  { name: 'AMSAT', url: 'https://www.amsat.org/tle/current/nasa.all' }
+];
 const CACHE_TTL_SECONDS = 3600;
-const UPSTREAM_TIMEOUT_MS = 8000;
+const UPSTREAM_TIMEOUT_MS = 5000;
 const APRS_CACHE_TTL_SECONDS = 120;
 const APRS_UPSTREAM_TIMEOUT_MS = 5000;
 const APRS_CALLSIGN_PATTERN = /^[A-Z0-9]{1,3}\d[A-Z0-9]{1,4}(?:-\d{1,2})?$/;
@@ -46,7 +49,7 @@ function parseAprsCallsigns(raw) {
   return [...new Set(names)].sort();
 }
 
-function parseTle(text) {
+function parseTle(text, source) {
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const line1Index = lines.findIndex(line => /^1 25544U/.test(line));
   const line2Index = lines.findIndex(line => /^2 25544 /.test(line));
@@ -56,14 +59,20 @@ function parseTle(text) {
   const line1 = lines[line1Index];
   const line2 = lines[line2Index];
   if (line1.length !== 69 || line2.length !== 69) return null;
+  const epochYearPart = Number(line1.slice(18, 20));
+  const epochDay = Number(line1.slice(20, 32));
+  if (!Number.isInteger(epochYearPart) || !Number.isFinite(epochDay) || epochDay < 1 || epochDay >= 367) return null;
+  const epochYear = epochYearPart >= 57 ? 1900 + epochYearPart : 2000 + epochYearPart;
+  const epoch = new Date(Date.UTC(epochYear, 0, 1) + (epochDay - 1) * 86400000).toISOString();
 
   return {
     satellite: lines.slice(0, line1Index).find(line => !/^[12]\s/.test(line)) || 'ISS',
     noradId: 25544,
     line1,
     line2,
+    epoch,
     fetchedAt: new Date().toISOString(),
-    source: 'CelesTrak'
+    source
   };
 }
 
@@ -125,7 +134,7 @@ export default {
         upstream = await fetch(upstreamUrl, {
           headers: {
             Accept: 'application/json',
-            'User-Agent': 'MB7IYW-VHF-Dashboard/16 (+https://mb7iyw.szczepanik.uk/)'
+            'User-Agent': 'MB7IYW-VHF-Dashboard/15.0.0 (+https://mb7iyw.szczepanik.uk/)'
           },
           signal: controller.signal
         });
@@ -191,29 +200,34 @@ export default {
       return jsonResponse(await cached.json(), 200, origin, 'public, max-age=900');
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
-    let upstream;
-    try {
-      upstream = await fetch(TLE_URL, {
-        headers: { Accept: 'text/plain' },
-        signal: controller.signal
-      });
-    } catch (error) {
-      console.error('CelesTrak request failed:', error);
-      return jsonResponse({ error: 'upstream_unavailable' }, 502, origin);
-    } finally {
-      clearTimeout(timeout);
+    let tle = null;
+    for (const source of TLE_SOURCES) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+      let upstream;
+      try {
+        upstream = await fetch(source.url, {
+          headers: { Accept: 'text/plain' },
+          signal: controller.signal
+        });
+      } catch {
+        console.warn(source.name + ' TLE request failed.');
+        continue;
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      if (!upstream.ok) {
+        console.warn(source.name + ' returned HTTP', upstream.status);
+        continue;
+      }
+      tle = parseTle(await upstream.text(), source.name);
+      if (tle) break;
+      console.warn(source.name + ' returned an invalid ISS TLE.');
     }
 
-    if (!upstream.ok) {
-      console.error('CelesTrak returned HTTP', upstream.status);
-      return jsonResponse({ error: 'upstream_unavailable' }, 502, origin);
-    }
-
-    const tle = parseTle(await upstream.text());
     if (!tle) {
-      console.error('CelesTrak returned an invalid ISS TLE.');
+      console.error('All ISS TLE sources failed.');
       return jsonResponse({ error: 'invalid_upstream_data' }, 502, origin);
     }
 
