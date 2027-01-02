@@ -183,6 +183,31 @@
     .install-help-dialog p { margin: 0 0 14px; color: var(--text-soft); font-size: 0.8rem; line-height: 1.6; }
     .install-help-dialog button { display: block; margin-left: auto; }
 
+    .qso-mission-dialog {
+      width: min(720px, calc(100vw - 24px));
+      max-width: none;
+      max-height: calc(100dvh - 24px);
+      overflow: auto;
+      padding: 16px;
+      border: 1px solid rgba(45, 212, 191, 0.55);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65);
+      font-family: var(--mono);
+    }
+
+    .qso-mission-dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .qso-mission-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .qso-mission-head h2 { margin: 0; color: var(--cyan); font-size: 1rem; }
+    .qso-mission-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .qso-mission-field { min-width: 0; padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); }
+    .qso-mission-key { color: var(--muted); font-size: 0.65rem; text-transform: uppercase; }
+    .qso-mission-value { margin-top: 4px; color: var(--text); font-size: 0.82rem; overflow-wrap: anywhere; }
+    .qso-mission-note { margin: 10px 0; color: var(--muted); font-size: 0.68rem; line-height: 1.5; }
+    .qso-mission-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; margin-top: 12px; }
+    .qso-mission-copy-status { min-height: 1.2em; margin-right: auto; color: var(--cyan); font-size: 0.68rem; align-self: center; }
+
     .clock {
       padding: 6px 10px;
       border-radius: 6px;
@@ -514,8 +539,35 @@
       font: 0.67rem var(--mono);
     }
 
+    .tropo-panel { border-color: rgba(192, 132, 252, 0.42); }
+    .tropo-panel h2 { color: var(--purple); }
+    .tropo-map {
+      width: 100%;
+      height: 460px;
+      min-height: 320px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .tropo-controls { display: grid; grid-template-columns: minmax(240px, 1fr) auto; gap: 12px; align-items: center; margin: 4px 0 10px; }
+    .tropo-time-control { display: grid; grid-template-columns: auto minmax(100px, 1fr) auto; align-items: center; gap: 8px; }
+    .tropo-time-control label, .tropo-note { color: var(--muted); font: 0.68rem var(--mono); }
+    .tropo-time-control input { min-width: 0; width: 100%; }
+    .tropo-legend { display: flex; flex-wrap: wrap; gap: 7px 10px; color: var(--muted); font: 0.66rem var(--mono); }
+    .tropo-legend-item { white-space: nowrap; }
+    .tropo-swatch { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; vertical-align: middle; }
+    .tropo-note { margin: 8px 0 0; line-height: 1.5; }
+
     @media (max-width: 760px) {
       .home-weather-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tropo-map { height: 350px; }
+      .tropo-controls { grid-template-columns: 1fr; }
+      .tropo-time-control { grid-template-columns: 1fr auto; }
+      .tropo-time-control label { grid-column: 1 / -1; }
+      .qso-mission-grid { grid-template-columns: 1fr; }
+      .qso-mission-actions { justify-content: stretch; }
+      .qso-mission-actions button { flex: 1 1 30%; }
     }
 
     .iss-panel { border-color: rgba(192, 132, 252, 0.42); }
@@ -1296,6 +1348,31 @@
       .dtmf-controls button { flex: 1 1 auto; }
       .th-dtmf-col, .td-dtmf-col { display: none; }
     }
+
+    @media print {
+      body.qso-print-mode > .container { display: block !important; min-height: 0 !important; }
+      body.qso-print-mode > .container > :not(#qsoMissionDialog) { display: none !important; }
+      body.qso-print-mode #qsoMissionDialog[open] {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        color: #111 !important;
+      }
+      body.qso-print-mode #qsoMissionDialog * { color: #111 !important; }
+      body.qso-print-mode #qsoMissionDialog .qso-mission-actions { display: none !important; }
+      body.qso-print-mode #qsoMissionDialog .qso-mission-field { border-color: #bbb !important; background: #fff !important; }
+      body.qso-print-mode #qsoMissionDialog::backdrop { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1361,6 +1438,20 @@
       <h2 id="installHelpTitle">Install MB7IYW</h2>
       <p id="installHelpText"></p>
       <button id="installHelpClose" type="button">Close</button>
+    </dialog>
+    <dialog id="qsoMissionDialog" class="qso-mission-dialog" aria-labelledby="qsoMissionTitle">
+      <div class="qso-mission-head">
+        <h2 id="qsoMissionTitle">QSO Mission Card</h2>
+        <button id="qsoMissionClose" type="button" aria-label="Close QSO mission card">×</button>
+      </div>
+      <div id="qsoMissionGrid" class="qso-mission-grid"></div>
+      <p id="qsoMissionNote" class="qso-mission-note"></p>
+      <div class="qso-mission-actions">
+        <span id="qsoMissionCopyStatus" class="qso-mission-copy-status" aria-live="polite"></span>
+        <button id="qsoMissionCopy" type="button">Copy</button>
+        <button id="qsoMissionShare" type="button">Share</button>
+        <button id="qsoMissionPrint" type="button">Print / Save PDF</button>
+      </div>
     </dialog>
 
     <nav class="mobile-nav" aria-label="Quick navigation">
@@ -1612,6 +1703,30 @@
       </div>
       <div id="homeWeatherGrid" class="home-weather-grid" role="group" aria-labelledby="homeWeatherTitle"></div>
       <p class="home-weather-note" id="homeWeatherNote">Open-Meteo · prognoza dla okolicy QTH, wartości modelowe; jakość powietrza to estymacja, nie lokalny czujnik.</p>
+    </section>
+
+    <section class="panel tropo-panel" id="secTropo" aria-labelledby="tropoTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="tropoTitle">Prognoza tropo/VHF · Wyspy Brytyjskie · 48 h</h2>
+          <p id="tropoNote" class="tropo-note">Szacunek z profili temperatury, wilgotności i wysokości Open-Meteo; to nie jest gwarancja łączności.</p>
+        </div>
+        <div class="toolbar">
+          <span id="tropoStatus" class="badge">Prognoza niepobrana</span>
+          <button id="tropoFetchBtn" type="button">Pobierz prognozę</button>
+        </div>
+      </div>
+      <div class="tropo-controls">
+        <div class="tropo-time-control">
+          <label id="tropoTimeLabel" for="tropoTimeRange">Czas prognozy (UTC)</label>
+          <input id="tropoTimeRange" type="range" min="0" max="0" step="1" value="0" disabled>
+          <span id="tropoSelectedTime" class="badge">--</span>
+        </div>
+        <div class="tropo-legend" id="tropoLegend" role="group" aria-label="Tropo forecast legend"></div>
+      </div>
+      <p id="tropoSummary" class="tropo-note" aria-live="polite">Brak danych</p>
+      <div id="tropoMap" class="tropo-map" role="application" aria-label="Tropo forecast map"></div>
+      <p id="tropoDisclaimer" class="tropo-note">Open-Meteo pressure-level model; estimated modified-refractivity gradient in the lower atmosphere. Coarse model layers cannot resolve every shallow duct.</p>
     </section>
 
     <div class="grid-maps" id="secMaps">
@@ -1924,6 +2039,37 @@
         searching: 'Łączenie danych z baz (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Nie rozpoznano celu. Spróbuj kodu pocztowego (np. 10001 lub DN5 0TW), znaku z miastem (M7ABC LEEDS) albo lokatora (JO81).',
         postcodeChoicesTitle: 'Ten kod pasuje do kilku miejsc — wybierz właściwe:',
+        qsoMissionButton: 'Karta misji QSO',
+        qsoMissionTitle: 'Karta misji QSO',
+        qsoMissionClose: 'Zamknij kartę misji QSO',
+        qsoMissionTarget: 'Cel / znak',
+        qsoMissionGrid: 'Lokator',
+        qsoMissionCoordinates: 'Współrzędne',
+        qsoMissionDistance: 'Odległość od MB7IYW',
+        qsoMissionBearing: 'Kierunek',
+        qsoMissionFrequency: 'Częstotliwość',
+        qsoMissionBand2m: '2 m FM',
+        qsoMissionBand70cm: '70 cm FM',
+        qsoMissionBand6m: '6 m FM',
+        qsoMissionBand: 'Pasmo',
+        qsoMissionTone: 'CTCSS',
+        qsoMissionPower: 'Moc TX',
+        qsoMissionAntenna: 'Antena',
+        qsoMissionCoax: 'Kabel / długość',
+        qsoMissionHeight: 'Wysokość anten TX / RX',
+        qsoMissionLink: 'Szacowany odbiór',
+        qsoMissionMargin: 'Zapas do progu RX',
+        qsoMissionRfPending: 'Profil terenu / RF jest obliczany',
+        qsoMissionRfUnavailable: 'Brak wiarygodnego modelu terenu dla tej trasy',
+        qsoMissionNoTone: 'Brak danych w katalogu',
+        qsoMissionMap: 'Otwórz cel w Google Maps',
+        qsoMissionNote: 'Szacunek RF zakłada wybrany sprzęt i uproszczony model propagacji. Sprawdź częstotliwość i CTCSS przed nadawaniem.',
+        qsoMissionCopy: 'Kopiuj',
+        qsoMissionShare: 'Udostępnij',
+        qsoMissionPrint: 'Drukuj / Zapisz PDF',
+        qsoMissionCopyDone: 'Skopiowano kartę misji.',
+        qsoMissionCopyFailed: 'Nie udało się skopiować karty.',
+        qsoMissionShareFailed: 'Nie udało się udostępnić karty.',
         targetWeatherTitle: 'Pogoda w wyszukanej stacji',
         targetWeatherLoading: 'Pobieranie aktualnych warunków…',
         targetWeatherUnavailable: 'Pogoda jest chwilowo niedostępna.',
@@ -1983,6 +2129,23 @@
         homeWeatherStale: 'Dane zapisane · nieaktualne',
         homeWeatherUpdated: 'Dane',
         homeWeatherNote: 'Open-Meteo · prognoza dla okolicy QTH, wartości modelowe; jakość powietrza to estymacja, nie lokalny czujnik.',
+        tropoTitle: 'Prognoza tropo/VHF · Wyspy Brytyjskie · 48 h',
+        tropoNote: 'Mapa szans na podwyższoną refrakcję troposferyczną. Pobieranie uruchamia się ręcznie.',
+        tropoIdle: 'Prognoza niepobrana',
+        tropoLoading: 'Pobieranie profili atmosferycznych…',
+        tropoReady: 'Prognoza gotowa',
+        tropoStale: 'Pokazuję zapisaną prognozę',
+        tropoUnavailable: 'Prognoza tropo chwilowo niedostępna.',
+        tropoFetch: 'Pobierz prognozę',
+        tropoTimeLabel: 'Czas prognozy (UTC)',
+        tropoLegendLabel: 'Legenda prognozy tropo',
+        tropoDuct: 'Możliwy duct',
+        tropoStrong: 'Silna superrefrakcja',
+        tropoEnhanced: 'Podwyższona refrakcja',
+        tropoStandard: 'Warunki standardowe / słabsze',
+        tropoNoData: 'Brak danych',
+        tropoGradient: 'gradient zmodyfikowanej refraktywności',
+        tropoDisclaimer: 'Open-Meteo · modelowe poziomy ciśnienia. Szacunek gradientu M w dolnej atmosferze nie rozdziela wszystkich płytkich inwersji i nie gwarantuje łączności.',
         homeWeatherTemp: 'Temperatura',
         homeWeatherFeels: 'Odczuwalna',
         homeWeatherWind: 'Wiatr',
@@ -2135,6 +2298,37 @@
         searching: 'Querying multi-source databases (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Target not recognized. Try a postcode (e.g. 10001 or DN5 0TW), callsign + town (M7ABC LEEDS) or grid square (JO81).',
         postcodeChoicesTitle: 'This postcode matches several places — choose the right one:',
+        qsoMissionButton: 'QSO Mission Card',
+        qsoMissionTitle: 'QSO MISSION CARD',
+        qsoMissionClose: 'Close QSO mission card',
+        qsoMissionTarget: 'Target / callsign',
+        qsoMissionGrid: 'Locator',
+        qsoMissionCoordinates: 'Coordinates',
+        qsoMissionDistance: 'Range from MB7IYW',
+        qsoMissionBearing: 'Bearing',
+        qsoMissionFrequency: 'Frequency',
+        qsoMissionBand2m: '2 m FM',
+        qsoMissionBand70cm: '70 cm FM',
+        qsoMissionBand6m: '6 m FM',
+        qsoMissionBand: 'Band',
+        qsoMissionTone: 'CTCSS',
+        qsoMissionPower: 'TX power',
+        qsoMissionAntenna: 'Antenna',
+        qsoMissionCoax: 'Coax / length',
+        qsoMissionHeight: 'TX / RX antenna height',
+        qsoMissionLink: 'Estimated receive',
+        qsoMissionMargin: 'Margin to RX threshold',
+        qsoMissionRfPending: 'Terrain / RF profile is calculating',
+        qsoMissionRfUnavailable: 'No reliable terrain model is available for this path',
+        qsoMissionNoTone: 'No directory entry',
+        qsoMissionMap: 'Open target in Google Maps',
+        qsoMissionNote: 'RF estimate uses the selected equipment and a simplified propagation model. Verify the frequency and CTCSS before transmitting.',
+        qsoMissionCopy: 'Copy',
+        qsoMissionShare: 'Share',
+        qsoMissionPrint: 'Print / Save PDF',
+        qsoMissionCopyDone: 'Mission card copied.',
+        qsoMissionCopyFailed: 'Could not copy the mission card.',
+        qsoMissionShareFailed: 'Could not share the mission card.',
         targetWeatherTitle: 'Weather at searched station',
         targetWeatherLoading: 'Loading current conditions…',
         targetWeatherUnavailable: 'Weather is temporarily unavailable.',
@@ -2194,6 +2388,23 @@
         homeWeatherStale: 'Cached data · stale',
         homeWeatherUpdated: 'Data',
         homeWeatherNote: 'Open-Meteo · forecast for the QTH area, model values; air quality is an estimate, not a local sensor reading.',
+        tropoTitle: 'Tropo / VHF forecast · British Isles · 48 h',
+        tropoNote: 'Map of elevated tropospheric-refraction potential. Forecasts are fetched on demand.',
+        tropoIdle: 'Forecast not loaded',
+        tropoLoading: 'Loading atmospheric profiles…',
+        tropoReady: 'Forecast ready',
+        tropoStale: 'Showing saved forecast',
+        tropoUnavailable: 'Tropo forecast is temporarily unavailable.',
+        tropoFetch: 'Load forecast',
+        tropoTimeLabel: 'Forecast time (UTC)',
+        tropoLegendLabel: 'Tropo forecast legend',
+        tropoDuct: 'Possible duct',
+        tropoStrong: 'Strong super-refraction',
+        tropoEnhanced: 'Enhanced refraction',
+        tropoStandard: 'Standard / weaker conditions',
+        tropoNoData: 'No data',
+        tropoGradient: 'modified refractivity gradient',
+        tropoDisclaimer: 'Open-Meteo · model pressure levels. Estimated lower-atmosphere M-gradient cannot resolve every shallow inversion and does not guarantee a contact.',
         homeWeatherTemp: 'Temperature',
         homeWeatherFeels: 'Feels like',
         homeWeatherWind: 'Wind',
@@ -2456,6 +2667,26 @@
     let homeWeatherState = homeWeatherData ? 'stale' : 'loading';
     let homeWeatherTime = Number(savedHomeWeather?.savedAt) ? formatStoredTime(Number(savedHomeWeather.savedAt)) : '';
     let homeWeatherReqSeq = 0;
+    let qsoMissionState = null;
+    let qsoMissionTrigger = null;
+    let tropoMap = null;
+    let tropoLayer = null;
+    let tropoForecast = null;
+    let tropoFetchedAt = 0;
+    let tropoStatusState = 'idle';
+    let tropoSelectedIndex = 0;
+    let tropoRequestInFlight = false;
+    const TROPO_CACHE_KEY = 'mb7iyw_tropo_forecast_v2';
+    const TROPO_CACHE_TTL_MS = 3 * 60 * 60 * 1000;
+    const TROPO_LEVELS_HPA = [1000, 975, 950, 925, 900, 850];
+    const TROPO_COLORS = { duct: '#fb7185', strong: '#c084fc', enhanced: '#38bdf8', standard: '#64748b' };
+    const TROPO_GRID_LON_STEP = 4 / 3;
+    const TROPO_GRID = [];
+    for (let lat = 50; lat <= 59; lat += 1) {
+      for (let column = 0; column < 10; column += 1) {
+        TROPO_GRID.push({ lat, lon: -10 + column * TROPO_GRID_LON_STEP });
+      }
+    }
 
     function t() { return I18N[lang] || I18N.pl; }
     function pad2(n) { return String(n).padStart(2, '0'); }
@@ -2667,6 +2898,96 @@
       const eirpW = Math.pow(10, (eirpDbm - 30) / 10);
 
       return { freqMhz, txW, antKey, coaxKey, coaxLenM, env, rxThreshDbm, txH, rxH, antGainDbi, coaxLossDb, powerAtAntW, effPct, eirpDbm, eirpW };
+    }
+
+    function getQsoMissionRows(stateObj) {
+      const dict = t();
+      const geo = stateObj.geo;
+      const cfg = getStationRfConfig();
+      const band = cfg.freqMhz >= 420
+        ? dict.qsoMissionBand70cm
+        : (cfg.freqMhz < 70 ? dict.qsoMissionBand6m : dict.qsoMissionBand2m);
+      const sameTarget = lastRfState?.geo &&
+        Math.abs(lastRfState.geo.lat - geo.lat) < 0.00001 &&
+        Math.abs(lastRfState.geo.lon - geo.lon) < 0.00001;
+      const hasProfile = sameTarget && Array.isArray(lastRfState.elevations) && lastRfState.elevations.length >= 2;
+      const estimate = hasProfile && lastRfState.demOk ? calculateRfEstimate(lastRfState, cfg) : null;
+      const pendingText = hasProfile && !lastRfState.demOk ? dict.qsoMissionRfUnavailable : dict.qsoMissionRfPending;
+      const distanceKm = Number.isFinite(Number(geo.km)) ? Number(geo.km).toFixed(1) : dict.notAvailable;
+      const distanceMi = Number.isFinite(Number(geo.mi)) ? Number(geo.mi).toFixed(1) : dict.notAvailable;
+      const antenna = document.getElementById('rfAntSelect').selectedOptions[0]?.textContent.trim() || cfg.antKey;
+      const coax = document.getElementById('rfCoaxType').selectedOptions[0]?.textContent.trim() || cfg.coaxKey;
+      const target = [stateObj.call, stateObj.grid].filter(Boolean).join(' · ') || dict.notAvailable;
+      const margin = estimate
+        ? (estimate.marginDb >= 0 ? '+' : '') + estimate.marginDb.toFixed(1) + ' dB'
+        : pendingText;
+      const rows = [
+        [dict.qsoMissionTarget, target],
+        [dict.qsoMissionGrid, stateObj.grid || dict.notAvailable],
+        [dict.qsoMissionCoordinates, geo.lat.toFixed(4) + ', ' + geo.lon.toFixed(4)],
+        [dict.qsoMissionDistance, distanceKm + ' km / ' + distanceMi + ' mi'],
+        [dict.qsoMissionBearing, Number.isFinite(Number(geo.bearing)) ? Math.round(geo.bearing) + '° ' + (geo.compass || '') : dict.notAvailable],
+        [dict.qsoMissionFrequency, cfg.freqMhz.toFixed(4) + ' MHz'],
+        [dict.qsoMissionBand, band],
+        [dict.qsoMissionTone, stateObj.ctcss ? stateObj.ctcss + ' Hz' : dict.qsoMissionNoTone],
+        [dict.qsoMissionPower, cfg.txW + ' W'],
+        [dict.qsoMissionAntenna, antenna],
+        [dict.qsoMissionCoax, coax + ' · ' + cfg.coaxLenM + ' m · ' + cfg.coaxLossDb.toFixed(1) + ' dB loss'],
+        [dict.qsoMissionHeight, cfg.txH + ' m / ' + cfg.rxH + ' m'],
+        [dict.qsoMissionLink, estimate ? estimate.sText + ' · ' + Math.round(estimate.rxDbm) + ' dBm' : pendingText],
+        [dict.qsoMissionMargin, margin]
+      ];
+      return {
+        rows,
+        note: dict.qsoMissionNote,
+        mapUrl: 'https://www.google.com/maps?q=' + encodeURIComponent(geo.lat + ',' + geo.lon)
+      };
+    }
+
+    function getQsoMissionText(stateObj = qsoMissionState) {
+      if (!stateObj?.geo) return '';
+      const mission = getQsoMissionRows(stateObj);
+      return [t().qsoMissionTitle, ...mission.rows.map(([label, value]) => label + ': ' + value), mission.mapUrl, mission.note].join('\n');
+    }
+
+    function renderQsoMission(stateObj = qsoMissionState) {
+      if (!stateObj?.geo) return;
+      const mission = getQsoMissionRows(stateObj);
+      const grid = document.getElementById('qsoMissionGrid');
+      grid.replaceChildren();
+      mission.rows.forEach(([label, value]) => {
+        const field = document.createElement('div');
+        field.className = 'qso-mission-field';
+        const key = document.createElement('div');
+        key.className = 'qso-mission-key';
+        key.textContent = label;
+        const detail = document.createElement('div');
+        detail.className = 'qso-mission-value';
+        detail.textContent = value;
+        field.append(key, detail);
+        grid.append(field);
+      });
+      const mapField = document.createElement('div');
+      mapField.className = 'qso-mission-field';
+      const mapKey = document.createElement('div');
+      mapKey.className = 'qso-mission-key';
+      mapKey.textContent = t().qsoMissionMap;
+      const mapValue = document.createElement('div');
+      mapValue.className = 'qso-mission-value';
+      const mapLink = document.createElement('a');
+      mapLink.href = mission.mapUrl;
+      mapLink.target = '_blank';
+      mapLink.rel = 'noopener noreferrer';
+      mapLink.textContent = mission.mapUrl;
+      mapValue.append(mapLink);
+      mapField.append(mapKey, mapValue);
+      grid.append(mapField);
+      document.getElementById('qsoMissionNote').textContent = mission.note;
+      document.getElementById('qsoMissionTitle').textContent = t().qsoMissionTitle;
+      document.getElementById('qsoMissionClose').setAttribute('aria-label', t().qsoMissionClose);
+      document.getElementById('qsoMissionCopy').textContent = t().qsoMissionCopy;
+      document.getElementById('qsoMissionShare').textContent = t().qsoMissionShare;
+      document.getElementById('qsoMissionPrint').textContent = t().qsoMissionPrint;
     }
 
     function setRfFrequencyForNode(freqMhz) {
@@ -3169,6 +3490,9 @@
         lastLookupState.targetElevM = Math.round(res.elevations[res.elevations.length - 1]);
         renderLookupState();
       }
+      if (qsoMissionState === lastLookupState && document.getElementById('qsoMissionDialog').open) {
+        renderQsoMission(qsoMissionState);
+      }
       drawRfProfile(lastRfState);
       if (polarRawDem) drawPolarAndCoverage(false);
     }
@@ -3448,6 +3772,8 @@
         pane: 'targetPane', radius: 8, color: '#ffffff', fillColor: '#00e676', fillOpacity: 0.98, weight: 2
       }).bindPopup('<strong>MB7IYW</strong><br>145.33750 MHz · CTCSS 110.9 Hz<br>QTH: IO93 · FM261').addTo(map);
 
+      initTropoMap();
+
       map.on('click', ev => {
         const lat = ev.latlng.lat, lon = ev.latlng.lng;
         const geo = computeGeoLatLon(lat, lon);
@@ -3669,6 +3995,17 @@
           links.append(trackButton);
         }
       }
+      if (s.geo) {
+        const links = box.querySelector('.res-links');
+        if (links) {
+          const missionButton = document.createElement('button');
+          missionButton.type = 'button';
+          missionButton.dataset.qsoMission = 'true';
+          missionButton.textContent = dict.qsoMissionButton;
+          links.append(missionButton);
+        }
+      }
+      if (qsoMissionState === s && document.getElementById('qsoMissionDialog').open) renderQsoMission(s);
     }
 
     function parseWeatherNumber(value) {
@@ -3872,6 +4209,272 @@
       writeStoredJson('mb7iyw_weather_home_v1', { data, savedAt: Date.now() });
       renderHomeWeather(data);
       renderHomeWeatherStatus();
+    }
+
+    function parseTropoTime(value) {
+      const timeText = String(value || '');
+      const normalized = /(?:Z|[+-]\d{2}:\d{2})$/i.test(timeText) ? timeText : timeText + 'Z';
+      const timestamp = Date.parse(normalized);
+      return Number.isFinite(timestamp) ? timestamp : null;
+    }
+
+    function formatTropoTime(timestamp) {
+      if (!Number.isFinite(timestamp)) return t().notAvailable;
+      return new Intl.DateTimeFormat(lang === 'pl' ? 'pl-PL' : 'en-GB', {
+        weekday: 'short',
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC'
+      }).format(new Date(timestamp)) + ' UTC';
+    }
+
+    function calculateTropoMGradient(hourly, hourIndex) {
+      const profile = TROPO_LEVELS_HPA.map(pressure => {
+        const temperature = parseWeatherNumber(hourly['temperature_' + pressure + 'hPa']?.[hourIndex]);
+        const humidity = parseWeatherNumber(hourly['relative_humidity_' + pressure + 'hPa']?.[hourIndex]);
+        const heightM = parseWeatherNumber(hourly['geopotential_height_' + pressure + 'hPa']?.[hourIndex]);
+        if (temperature === null || humidity === null || heightM === null) return null;
+        const kelvin = temperature + 273.15;
+        if (kelvin <= 0 || !Number.isFinite(kelvin)) return null;
+        const saturation = 6.112 * Math.exp((17.67 * temperature) / (temperature + 243.5));
+        if (!Number.isFinite(saturation)) return null;
+        const vaporPressure = Math.min(pressure, Math.max(0, saturation * Math.max(0, Math.min(100, humidity)) / 100));
+        const refractivity = 77.6 * (pressure - vaporPressure) / kelvin +
+          3.73e5 * vaporPressure / (kelvin * kelvin);
+        const modifiedRefractivity = refractivity + 157 * (heightM / 1000);
+        return Number.isFinite(modifiedRefractivity) ? { heightKm: heightM / 1000, modifiedRefractivity } : null;
+      });
+
+      const gradients = [];
+      for (let index = 0; index < profile.length - 1; index += 1) {
+        const lower = profile[index];
+        const upper = profile[index + 1];
+        if (!lower || !upper) continue;
+        const deltaHeightKm = upper.heightKm - lower.heightKm;
+        if (deltaHeightKm < 0.08 || deltaHeightKm > 0.8) continue;
+        const gradient = (upper.modifiedRefractivity - lower.modifiedRefractivity) / deltaHeightKm;
+        if (Number.isFinite(gradient) && gradient >= -500 && gradient <= 300) gradients.push(gradient);
+      }
+      return gradients.length ? Math.min(...gradients) : null;
+    }
+
+    function getTropoClass(gradient) {
+      if (gradient < 0) return { key: 'duct', color: TROPO_COLORS.duct, label: t().tropoDuct };
+      if (gradient < 60) return { key: 'strong', color: TROPO_COLORS.strong, label: t().tropoStrong };
+      if (gradient < 118) return { key: 'enhanced', color: TROPO_COLORS.enhanced, label: t().tropoEnhanced };
+      return { key: 'standard', color: TROPO_COLORS.standard, label: t().tropoStandard };
+    }
+
+    function renderTropoLegend() {
+      const legend = document.getElementById('tropoLegend');
+      const dict = t();
+      legend.setAttribute('aria-label', dict.tropoLegendLabel);
+      const entries = [
+        ['duct', dict.tropoDuct],
+        ['strong', dict.tropoStrong],
+        ['enhanced', dict.tropoEnhanced],
+        ['standard', dict.tropoStandard]
+      ];
+      legend.replaceChildren(...entries.map(([key, label]) => {
+        const item = document.createElement('span');
+        item.className = 'tropo-legend-item';
+        const swatch = document.createElement('i');
+        swatch.className = 'tropo-swatch';
+        swatch.style.backgroundColor = TROPO_COLORS[key];
+        const text = document.createElement('span');
+        text.textContent = label;
+        item.append(swatch, text);
+        return item;
+      }));
+    }
+
+    function renderTropoStatus() {
+      const status = document.getElementById('tropoStatus');
+      const button = document.getElementById('tropoFetchBtn');
+      const dict = t();
+      const labels = {
+        idle: dict.tropoIdle,
+        loading: dict.tropoLoading,
+        ready: dict.tropoReady,
+        stale: dict.tropoStale,
+        unavailable: dict.tropoUnavailable
+      };
+      status.textContent = labels[tropoStatusState] || dict.tropoIdle;
+      status.className = 'badge ' + (tropoStatusState === 'ready' ? 'ok' :
+        (tropoStatusState === 'stale' || tropoStatusState === 'unavailable' ? 'warn' : 'cyan'));
+      button.textContent = dict.tropoFetch;
+      button.disabled = tropoStatusState === 'loading';
+      const slider = document.getElementById('tropoTimeRange');
+      slider.disabled = !tropoForecast?.times?.length;
+      slider.setAttribute('aria-label', dict.tropoTimeLabel);
+    }
+
+    function renderTropoForecast() {
+      if (!tropoLayer) return;
+      tropoLayer.clearLayers();
+      const slider = document.getElementById('tropoTimeRange');
+      const selectedTime = document.getElementById('tropoSelectedTime');
+      const summary = document.getElementById('tropoSummary');
+      if (!tropoForecast?.times?.length || !Array.isArray(tropoForecast.points)) {
+        selectedTime.textContent = '--';
+        summary.textContent = t().tropoNoData;
+        slider.min = '0';
+        slider.max = '0';
+        slider.value = '0';
+        slider.disabled = true;
+        return;
+      }
+
+      tropoSelectedIndex = Math.max(0, Math.min(tropoForecast.times.length - 1, tropoSelectedIndex));
+      slider.min = '0';
+      slider.max = String(tropoForecast.times.length - 1);
+      slider.value = String(tropoSelectedIndex);
+      slider.disabled = false;
+      selectedTime.textContent = formatTropoTime(tropoForecast.times[tropoSelectedIndex]);
+
+      const counts = { duct: 0, strong: 0, enhanced: 0, standard: 0 };
+      tropoForecast.points.forEach(point => {
+        const gradient = point.gradients[tropoSelectedIndex];
+        if (!Number.isFinite(gradient)) return;
+        const category = getTropoClass(gradient);
+        counts[category.key] += 1;
+        const cell = L.rectangle([
+          [point.lat - 0.5, point.lon - TROPO_GRID_LON_STEP / 2],
+          [point.lat + 0.5, point.lon + TROPO_GRID_LON_STEP / 2]
+        ], {
+          color: category.color,
+          weight: 0.35,
+          opacity: 0.75,
+          fillColor: category.color,
+          fillOpacity: 0.42
+        });
+        const popup = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = category.label;
+        const detail = document.createElement('div');
+        detail.textContent = formatTropoTime(tropoForecast.times[tropoSelectedIndex]) + ' · ' +
+          t().tropoGradient + ': ' + gradient.toFixed(0) + ' M/km';
+        popup.append(title, detail);
+        cell.bindPopup(popup).addTo(tropoLayer);
+      });
+
+      const dict = t();
+      summary.textContent = [
+        counts.duct + ' ' + dict.tropoDuct,
+        counts.strong + ' ' + dict.tropoStrong,
+        counts.enhanced + ' ' + dict.tropoEnhanced,
+        counts.standard + ' ' + dict.tropoStandard
+      ].join(' · ');
+    }
+
+    function isValidTropoForecast(forecast) {
+      return Array.isArray(forecast?.times) &&
+        forecast.times.length >= 2 &&
+        Array.isArray(forecast.points) &&
+        forecast.points.length === TROPO_GRID.length &&
+        forecast.points.every(point =>
+          Number.isFinite(point.lat) &&
+          Number.isFinite(point.lon) &&
+          Array.isArray(point.gradients) &&
+          point.gradients.length === forecast.times.length
+        );
+    }
+
+    function restoreTropoForecast() {
+      const saved = readStoredJson(TROPO_CACHE_KEY);
+      if (!saved || !Number.isFinite(Number(saved.savedAt)) || !isValidTropoForecast(saved.forecast)) return;
+      tropoForecast = saved.forecast;
+      tropoFetchedAt = Number(saved.savedAt);
+      tropoStatusState = Date.now() - tropoFetchedAt < TROPO_CACHE_TTL_MS ? 'ready' : 'stale';
+      renderTropoStatus();
+      renderTropoForecast();
+    }
+
+    async function loadTropoForecast() {
+      if (tropoRequestInFlight) return;
+      if (tropoForecast && Date.now() - tropoFetchedAt < TROPO_CACHE_TTL_MS) {
+        tropoStatusState = 'ready';
+        renderTropoStatus();
+        renderTropoForecast();
+        return;
+      }
+
+      tropoRequestInFlight = true;
+      tropoStatusState = 'loading';
+      renderTropoStatus();
+      try {
+        const params = new URLSearchParams({
+          latitude: TROPO_GRID.map(point => point.lat).join(','),
+          longitude: TROPO_GRID.map(point => point.lon).join(','),
+          hourly: TROPO_LEVELS_HPA.flatMap(pressure => [
+            'temperature_' + pressure + 'hPa',
+            'relative_humidity_' + pressure + 'hPa',
+            'geopotential_height_' + pressure + 'hPa'
+          ]).join(','),
+          forecast_days: '3',
+          timezone: 'UTC'
+        });
+        const response = await fetchJson('https://api.open-meteo.com/v1/forecast?' + params.toString(), 20000);
+        if (!Array.isArray(response) || response.length !== TROPO_GRID.length) {
+          throw new Error('Open-Meteo did not return the full tropo grid');
+        }
+
+        const times = response[0]?.hourly?.time;
+        if (!Array.isArray(times)) throw new Error('Open-Meteo returned no hourly timestamps');
+        const now = Date.now();
+        const firstIndex = times.findIndex(value => {
+          const timestamp = parseTropoTime(value);
+          return timestamp !== null && timestamp >= now;
+        });
+        if (firstIndex < 0) throw new Error('Open-Meteo returned no future forecast hours');
+        const firstTime = parseTropoTime(times[firstIndex]);
+        const indices = [];
+        for (let index = firstIndex; index < times.length; index += 1) {
+          const timestamp = parseTropoTime(times[index]);
+          if (timestamp === null || timestamp > now + 48 * 60 * 60 * 1000) break;
+          if ((index - firstIndex) % 3 === 0) indices.push(index);
+        }
+        if (indices.length < 2 || firstTime === null) throw new Error('Open-Meteo returned too few forecast hours');
+
+        const forecast = {
+          times: indices.map(index => parseTropoTime(times[index])),
+          points: response.map((location, pointIndex) => ({
+            lat: TROPO_GRID[pointIndex].lat,
+            lon: TROPO_GRID[pointIndex].lon,
+            gradients: indices.map(index => calculateTropoMGradient(location.hourly || {}, index))
+          }))
+        };
+        if (!isValidTropoForecast(forecast) ||
+            !forecast.points.some(point => point.gradients.some(Number.isFinite))) {
+          throw new Error('Open-Meteo forecast did not contain usable pressure-level profiles');
+        }
+
+        tropoForecast = forecast;
+        tropoFetchedAt = Date.now();
+        tropoSelectedIndex = 0;
+        tropoStatusState = 'ready';
+        writeStoredJson(TROPO_CACHE_KEY, { savedAt: tropoFetchedAt, forecast });
+      } catch (error) {
+        console.warn('Tropo forecast lookup failed:', error);
+        tropoStatusState = tropoForecast ? 'stale' : 'unavailable';
+      } finally {
+        tropoRequestInFlight = false;
+        renderTropoStatus();
+        renderTropoForecast();
+      }
+    }
+
+    function initTropoMap() {
+      tropoMap = L.map('tropoMap', { center: [54.5, -4], zoom: 5, scrollWheelZoom: false });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 9,
+        minZoom: 4,
+        attribution: '&copy; OpenStreetMap',
+        className: 'base-tiles'
+      }).addTo(tropoMap);
+      tropoLayer = L.layerGroup().addTo(tropoMap);
     }
 
     async function loadTargetWeather(stateObj, force = false) {
@@ -5437,6 +6040,22 @@
       document.getElementById('homeWeatherNote').textContent = dict.homeWeatherNote;
       renderHomeWeather(homeWeatherData);
       renderHomeWeatherStatus();
+      document.getElementById('tropoTitle').textContent = dict.tropoTitle;
+      document.getElementById('tropoNote').textContent = dict.tropoNote;
+      document.getElementById('tropoTimeLabel').textContent = dict.tropoTimeLabel;
+      const tropoDisclaimer = document.getElementById('tropoDisclaimer');
+      const tropoSource = document.createElement('a');
+      tropoSource.href = 'https://open-meteo.com/';
+      tropoSource.target = '_blank';
+      tropoSource.rel = 'noopener noreferrer';
+      tropoSource.textContent = 'Open-Meteo';
+      tropoDisclaimer.replaceChildren(
+        tropoSource,
+        document.createTextNode(' · ' + dict.tropoDisclaimer.replace(/^Open-Meteo\s*·\s*/, ''))
+      );
+      renderTropoLegend();
+      renderTropoStatus();
+      renderTropoForecast();
       document.getElementById('aprsTitle').textContent = dict.aprsTitle;
       document.getElementById('aprsNote').textContent = dict.aprsNote;
       document.getElementById('aprsSetupNote').textContent = aprsStatusState === 'ready'
@@ -5784,6 +6403,16 @@
         void loadAprsLocations(input.value);
         return;
       }
+      const missionButton = e.target.closest('button[data-qso-mission]');
+      if (missionButton) {
+        if (lastLookupState?.kind !== 'result' || !lastLookupState.geo) return;
+        qsoMissionState = lastLookupState;
+        qsoMissionTrigger = missionButton;
+        renderQsoMission(qsoMissionState);
+        document.getElementById('qsoMissionCopyStatus').textContent = '';
+        document.getElementById('qsoMissionDialog').showModal();
+        return;
+      }
       const button = e.target.closest('button[data-postcode-choice]');
       if (!button || lastLookupState?.kind !== 'postcodeChoices') return;
       const choice = lastLookupState.choices[Number(button.dataset.postcodeChoice)];
@@ -5844,9 +6473,57 @@
       document.getElementById('issPassDialog').close();
       document.getElementById('issPassShortcut').focus();
     });
+    document.getElementById('qsoMissionClose').addEventListener('click', () => {
+      document.getElementById('qsoMissionDialog').close();
+      if (qsoMissionTrigger?.isConnected) qsoMissionTrigger.focus();
+    });
+    document.getElementById('qsoMissionCopy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(getQsoMissionText());
+        document.getElementById('qsoMissionCopyStatus').textContent = t().qsoMissionCopyDone;
+      } catch (error) {
+        console.warn('QSO mission card could not be copied:', error);
+        document.getElementById('qsoMissionCopyStatus').textContent = t().qsoMissionCopyFailed;
+      }
+    });
+    document.getElementById('qsoMissionShare').addEventListener('click', async () => {
+      const text = getQsoMissionText();
+      if (typeof navigator.share !== 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          document.getElementById('qsoMissionCopyStatus').textContent = t().qsoMissionCopyDone;
+        } catch (error) {
+          console.warn('QSO mission card could not be shared:', error);
+          document.getElementById('qsoMissionCopyStatus').textContent = t().qsoMissionShareFailed;
+        }
+        return;
+      }
+      try {
+        await navigator.share({ title: t().qsoMissionTitle, text });
+        document.getElementById('qsoMissionCopyStatus').textContent = '';
+      } catch (error) {
+        if (error?.name !== 'AbortError') {
+          console.warn('QSO mission card could not be shared:', error);
+          document.getElementById('qsoMissionCopyStatus').textContent = t().qsoMissionShareFailed;
+        }
+      }
+    });
+    document.getElementById('qsoMissionPrint').addEventListener('click', () => {
+      document.body.classList.add('qso-print-mode');
+      try {
+        window.print();
+      } finally {
+        document.body.classList.remove('qso-print-mode');
+      }
+    });
     document.getElementById('aprsForm').addEventListener('submit', event => {
       event.preventDefault();
       void loadAprsLocations(document.getElementById('aprsCallsigns').value);
+    });
+    document.getElementById('tropoFetchBtn').addEventListener('click', () => { void loadTropoForecast(); });
+    document.getElementById('tropoTimeRange').addEventListener('input', event => {
+      tropoSelectedIndex = Number(event.target.value) || 0;
+      renderTropoForecast();
     });
 
     window.addEventListener('resize', () => {
@@ -5854,6 +6531,7 @@
       drawPolarAndCoverage(false);
       if (lastKpSeries.length) drawKpChart(lastKpSeries);
       if (map) map.invalidateSize();
+      if (tropoMap) tropoMap.invalidateSize();
     });
 
     document.addEventListener('visibilitychange', () => { if (!document.hidden && issVisible) loadIss(); });
@@ -5863,6 +6541,7 @@
     updateWindyIframe(false);
     applyTvMode(false);
     renderUi();
+    restoreTropoForecast();
     updateClock();
     loadHomeWeather();
     loadRainViewer();
