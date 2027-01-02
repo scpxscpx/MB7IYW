@@ -611,6 +611,17 @@
       flex-wrap: wrap;
     }
 
+    .iss-pass-close {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-color: rgba(192, 132, 252, 0.55);
+      color: var(--purple);
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
     .iss-pass-countdown {
       color: var(--text);
       font: 700 1.1rem var(--mono);
@@ -1330,6 +1341,7 @@
                 <div class="iss-pass-actions">
                   <span id="issPassPhase" class="badge purple">--</span>
                   <button id="issAlertBtn" type="button">Enable pass alert</button>
+                  <button id="issPassClose" class="iss-pass-close" type="button" aria-label="Close ISS pass panel">×</button>
                 </div>
               </div>
               <div class="iss-pass-progress" role="progressbar" aria-label="ISS pass progress" aria-valuemin="0" aria-valuemax="100">
@@ -2004,12 +2016,14 @@
         issPassTitle: 'Następne przeloty nad IO93 (UTC)',
         issPassLoading: 'Pobieranie efemerydy ISS…',
         issPassUnavailable: 'Brak prognozy — nie udało się pobrać TLE ISS.',
+        issWorkerUpdateRequired: 'Worker ISS jest w starej wersji. Wdróż workers/mb7iyw-proxy.js w Cloudflare.',
         issPassNone: 'Brak widocznych przelotów w ciągu 24 godzin.',
         issPassNow: 'TERAZ',
         issPassMax: 'Maks.',
         issPassDuration: 'Czas',
         issPassShortcut: 'Przelot ISS',
         issPassModeTitle: 'TRYB PRZELOTU ISS',
+        issPassClose: 'Zamknij panel przelotu ISS',
         issPassCountdown: 'Do AOS',
         issPassActive: 'PRZELOT TRWA · do LOS',
         issPassWaiting: 'OCZEKIWANIE NA PRZELOT',
@@ -2211,12 +2225,14 @@
         issPassTitle: 'Next ISS passes over IO93 (UTC)',
         issPassLoading: 'Loading ISS orbital elements…',
         issPassUnavailable: 'No prediction — unable to load the ISS TLE.',
+        issWorkerUpdateRequired: 'ISS Worker is outdated. Deploy workers/mb7iyw-proxy.js in Cloudflare.',
         issPassNone: 'No visible passes in the next 24 hours.',
         issPassNow: 'NOW',
         issPassMax: 'Max',
         issPassDuration: 'Duration',
         issPassShortcut: 'ISS pass',
         issPassModeTitle: 'ISS PASS MODE',
+        issPassClose: 'Close ISS pass panel',
         issPassCountdown: 'Until AOS',
         issPassActive: 'PASS ACTIVE · to LOS',
         issPassWaiting: 'WAITING FOR PASS',
@@ -2424,6 +2440,7 @@
     let issTleAttemptAt = 0;
     let issTlePromise = null;
     let issOrbitState = 'loading';
+    let issProxyNeedsUpdate = false;
     let issAlertEnabled = readStoredJson('mb7iyw_iss_alert_v1') === true;
     let issAlertFiredKey = String(readStoredJson('mb7iyw_iss_alert_last_v1') || '');
     let issSkyCacheKey = '';
@@ -4694,7 +4711,8 @@
     function renderIssDoppler() {
       const list = document.getElementById('issDopplerList');
       if (!issSatrec || !window.satellite) {
-        list.textContent = t().issDopplerUnavailable;
+        const dict = t();
+        list.textContent = issProxyNeedsUpdate ? dict.issWorkerUpdateRequired : dict.issDopplerUnavailable;
         return;
       }
 
@@ -4736,7 +4754,9 @@
       if (!passList || !dopplerList) return;
 
       if (!issSatrec) {
-        passList.textContent = issOrbitState === 'loading' ? dict.issPassLoading : dict.issPassUnavailable;
+        passList.textContent = issOrbitState === 'loading'
+          ? dict.issPassLoading
+          : (issProxyNeedsUpdate ? dict.issWorkerUpdateRequired : dict.issPassUnavailable);
         renderIssDoppler();
         return;
       }
@@ -4884,7 +4904,9 @@
 
       if (!issSatrec || !pass) {
         countdown.textContent = dict.issPassUnavailableMode;
-        phase.textContent = issOrbitState === 'loading' ? dict.issPassLoading : dict.issPassUnavailable;
+        phase.textContent = issOrbitState === 'loading'
+          ? dict.issPassLoading
+          : (issProxyNeedsUpdate ? dict.issWorkerUpdateRequired : dict.issPassUnavailable);
         fill.style.width = '0%';
         progress.setAttribute('aria-valuenow', '0');
         document.getElementById('issPassAos').textContent = dict.issPassAos + ' --';
@@ -4996,13 +5018,18 @@
       issTlePromise = (async () => {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 12000);
+        issProxyNeedsUpdate = false;
         try {
           if (!window.satellite) throw new Error('satellite.js failed to load');
           const response = await fetch(ISS_PROXY_URL, {
             headers: { Accept: 'application/json' },
             signal: controller.signal
           });
-          if (!response.ok) throw new Error('ISS TLE proxy returned HTTP ' + response.status);
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => null);
+            issProxyNeedsUpdate = errorData?.error === 'upstream_unavailable';
+            throw new Error('ISS TLE proxy returned HTTP ' + response.status);
+          }
           const data = await response.json();
           if (data.noradId !== 25544 ||
               typeof data.line1 !== 'string' || !/^1 25544U/.test(data.line1) || data.line1.length !== 69 ||
@@ -5420,6 +5447,7 @@
       document.getElementById('issPanelTitle').textContent = dict.issPanelTitle;
       document.getElementById('issPassTitle').textContent = dict.issPassTitle;
       document.getElementById('issPassModeTitle').textContent = dict.issPassModeTitle;
+      document.getElementById('issPassClose').setAttribute('aria-label', dict.issPassClose);
       document.getElementById('issAlertBtn').textContent = issAlertEnabled ? dict.issAlertDisable : dict.issAlertEnable;
       document.getElementById('issDopplerTitle').textContent = dict.issDopplerTitle;
       document.getElementById('issOrbitNote').textContent = dict.issOrbitNote;
@@ -5791,6 +5819,11 @@
     document.getElementById('dtmfDiscBtn').addEventListener('click', () => playDtmfSequence('910#'));
     document.getElementById('dtmfStatBtn').addEventListener('click', () => playDtmfSequence('*#'));
     document.getElementById('issAlertBtn').addEventListener('click', () => { void toggleIssAlert(); });
+    document.getElementById('issPassClose').addEventListener('click', () => {
+      const popover = document.getElementById('issPassPopover');
+      popover.open = false;
+      popover.querySelector('summary').focus();
+    });
     document.getElementById('aprsForm').addEventListener('submit', event => {
       event.preventDefault();
       void loadAprsLocations(document.getElementById('aprsCallsigns').value);
