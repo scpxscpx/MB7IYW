@@ -9,6 +9,9 @@ const ALLOWED_ORIGINS = new Set([
 const TLE_URL = 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE';
 const CACHE_TTL_SECONDS = 3600;
 const UPSTREAM_TIMEOUT_MS = 8000;
+const APRS_CACHE_TTL_SECONDS = 120;
+const APRS_UPSTREAM_TIMEOUT_MS = 5000;
+const APRS_CALLSIGN_PATTERN = /^[A-Z0-9]{1,3}\d[A-Z0-9]{1,4}(?:-\d{1,2})?$/;
 
 function jsonResponse(data, status, origin, cacheControl = 'no-store') {
   const headers = new Headers({
@@ -36,6 +39,13 @@ function corsPreflight(origin) {
   return new Response(null, { status: 204, headers });
 }
 
+function parseAprsCallsigns(raw) {
+  if (typeof raw !== 'string' || raw.length > 160) return null;
+  const names = raw.split(',').map(name => name.trim().toUpperCase());
+  if (!names.length || names.length > 20 || names.some(name => !APRS_CALLSIGN_PATTERN.test(name))) return null;
+  return [...new Set(names)].sort();
+}
+
 function parseTle(text) {
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const line1Index = lines.findIndex(line => /^1 25544U/.test(line));
@@ -58,7 +68,7 @@ function parseTle(text) {
 }
 
 export default {
-  async fetch(request, _env, ctx) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin');
 
@@ -67,7 +77,8 @@ export default {
     }
 
     if (request.method === 'OPTIONS') {
-      if (url.pathname !== '/api/iss/tle' || url.search) {
+      if (!['/api/iss/tle', '/api/aprs/loc'].includes(url.pathname) ||
+          (url.pathname === '/api/iss/tle' && url.search)) {
         return jsonResponse({ error: 'not_found' }, 404, origin);
       }
       return corsPreflight(origin);
@@ -82,8 +93,91 @@ export default {
       return jsonResponse({
         service: 'MB7IYW ISS data proxy',
         status: 'ok',
-        routes: ['/api/iss/tle']
+        routes: ['/api/iss/tle', '/api/aprs/loc']
       }, 200, origin);
+    }
+
+    if (url.pathname === '/api/aprs/loc') {
+      if ([...url.searchParams.keys()].some(key => key !== 'callsigns')) {
+        return jsonResponse({ error: 'invalid_query' }, 400, origin);
+      }
+      const callsigns = parseAprsCallsigns(url.searchParams.get('callsigns'));
+      if (!callsigns) return jsonResponse({ error: 'invalid_callsigns' }, 400, origin);
+      if (typeof env.APRS_FI_API_KEY !== 'string' || !env.APRS_FI_API_KEY.trim()) {
+        return jsonResponse({ error: 'aprs_not_configured' }, 503, origin);
+      }
+
+      const cacheKey = new Request(`${url.origin}/api/aprs/loc?callsigns=${encodeURIComponent(callsigns.join(','))}`);
+      const cache = caches.default;
+      const cached = await cache.match(cacheKey);
+      if (cached) return jsonResponse(await cached.json(), 200, origin, 'public, max-age=60');
+
+      const upstreamUrl = new URL('https://api.aprs.fi/api/get');
+      upstreamUrl.searchParams.set('name', callsigns.join(','));
+      upstreamUrl.searchParams.set('what', 'loc');
+      upstreamUrl.searchParams.set('apikey', env.APRS_FI_API_KEY.trim());
+      upstreamUrl.searchParams.set('format', 'json');
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), APRS_UPSTREAM_TIMEOUT_MS);
+      let upstream;
+      try {
+        upstream = await fetch(upstreamUrl, {
+          headers: {
+            Accept: 'application/json',
+            'User-Agent': 'MB7IYW-VHF-Dashboard/16 (+https://mb7iyw.szczepanik.uk/)'
+          },
+          signal: controller.signal
+        });
+      } catch {
+        console.error('APRS.fi request failed.');
+        return jsonResponse({ error: 'upstream_unavailable' }, 502, origin);
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      if (!upstream.ok) {
+        console.error('APRS.fi returned HTTP', upstream.status);
+        return jsonResponse({ error: 'upstream_unavailable' }, 502, origin);
+      }
+
+      let sourceData;
+      try {
+        sourceData = await upstream.json();
+      } catch (error) {
+        console.error('APRS.fi returned invalid JSON:', error);
+        return jsonResponse({ error: 'invalid_upstream_data' }, 502, origin);
+      }
+      if (sourceData?.result !== 'ok' || !Array.isArray(sourceData.entries)) {
+        console.error('APRS.fi returned an unsuccessful location query.');
+        return jsonResponse({ error: 'upstream_unavailable' }, 502, origin);
+      }
+
+      const entries = sourceData.entries.map(entry => ({
+        name: typeof entry.name === 'string' ? entry.name : '',
+        lat: Number(entry.lat),
+        lng: Number(entry.lng),
+        lasttime: Number(entry.lasttime),
+        symbol: typeof entry.symbol === 'string' ? entry.symbol : '',
+        comment: typeof entry.comment === 'string' ? entry.comment.slice(0, 180) : ''
+      })).filter(entry =>
+        entry.name && Number.isFinite(entry.lat) && entry.lat >= -90 && entry.lat <= 90 &&
+        Number.isFinite(entry.lng) && entry.lng >= -180 && entry.lng <= 180 &&
+        Number.isFinite(entry.lasttime)
+      );
+      const data = {
+        source: 'aprs.fi',
+        fetchedAt: new Date().toISOString(),
+        entries
+      };
+      const cachedResponse = new Response(JSON.stringify(data), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': `public, max-age=${APRS_CACHE_TTL_SECONDS}`
+        }
+      });
+      ctx.waitUntil(cache.put(cacheKey, cachedResponse));
+      return jsonResponse(data, 200, origin, 'public, max-age=60');
     }
 
     if (url.pathname !== '/api/iss/tle' || url.search) {
