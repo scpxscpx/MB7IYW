@@ -1,6 +1,9 @@
 const SHELL_CACHE = 'mb7iyw-shell-v1';
 const VENDOR_CACHE = 'mb7iyw-vendor-v1';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './uk-nodes.json'];
+const APP_SHELL = [
+  './', './index.html', './manifest.json', './icon.svg',
+  './icon-192.png', './icon-512.png', './apple-touch-icon.png', './uk-nodes.json'
+];
 const VENDOR_ASSETS = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',

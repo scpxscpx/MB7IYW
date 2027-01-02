@@ -19,13 +19,13 @@ The page uses Leaflet from a CDN and calls public services for postcode and call
 - Shows model-based current weather for the selected station coordinates, including wind, cloud cover, precipitation, UV, temperature, and estimated air quality.
 - Shows eight detailed, automatically refreshed weather tiles for the MB7IYW gateway location between the RF profile and maps, including apparent temperature, dew point, cloud layers, precipitation chance, AQI, and pressure.
 - Estimates RF link conditions and 360-degree coverage from terrain data and the selected station settings.
-- Displays ISS position, range, and inferred approach/recession, with next-pass predictions and Doppler estimates from CelesTrak TLE data through the Cloudflare Worker in `workers/`.
-- Adds a live ISS pass countdown, sky plot, and optional in-page pass alert while the dashboard is open.
+- Displays ISS position, range, and inferred approach/recession, with next-pass predictions and Doppler estimates from TLE data through the Cloudflare Worker, using AMSAT's public feed when CelesTrak is unavailable.
+- Keeps the ISS pass countdown and sky path in a compact header popover beside TV Mode; next-pass predictions remain visible in the ISS panel.
 - Compares the current RF setup with indicative mobile and handheld scenarios using the same terrain profile.
 - Tracks up to 20 APRS.fi callsigns on demand through the Worker; APRS.fi account approval and a Worker secret are required.
 - Shows live weather and space-weather layers.
 - Generates DTMF tones through the browser's audio output. It does not transmit directly over a radio.
-- Can be installed as a PWA. The app shell, vendor libraries, last weather/ISS snapshots, and RF settings are retained for offline viewing; live maps, weather, APRS, and other network data still require a connection.
+- Can be installed as a PWA. Chrome/Edge use the native install prompt; Safari shows its Add to Dock / Add to Home Screen steps. The app shell, vendor libraries, last weather/ISS snapshots, and RF settings are retained for offline viewing; live maps, weather, APRS, and other network data still require a connection.
 
 ## Interpreting estimates
 

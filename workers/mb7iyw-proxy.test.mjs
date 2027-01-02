@@ -21,13 +21,17 @@ const tleText = [
   '2 25544  51.6329  38.3162 0006337 191.1458 168.9392 15.50094557602501'
 ].join('\n');
 let upstreamCalls = 0;
+let celestrakCalls = 0;
+let amsatCalls = 0;
 let aprsUpstreamCalls = 0;
-globalThis.fetch = async input => {
+let aprsUserAgent = '';
+globalThis.fetch = async (input, options = {}) => {
   const url = input instanceof URL
     ? input
     : new URL(typeof input === 'string' ? input : input.url);
   if (url.hostname === 'api.aprs.fi') {
     aprsUpstreamCalls += 1;
+    aprsUserAgent = options.headers?.['User-Agent'] || '';
     return new Response(JSON.stringify({
       result: 'ok',
       entries: [
@@ -35,6 +39,16 @@ globalThis.fetch = async input => {
         { name: 'BROKEN', lat: 'not-a-coordinate', lng: '0', lasttime: '0' }
       ]
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
+  if (url.hostname === 'celestrak.org') {
+    upstreamCalls += 1;
+    celestrakCalls += 1;
+    return new Response('upstream unavailable', { status: 500 });
+  }
+  if (url.hostname === 'www.amsat.org') {
+    upstreamCalls += 1;
+    amsatCalls += 1;
+    return new Response(tleText, { status: 200 });
   }
   upstreamCalls += 1;
   return new Response(tleText, { status: 200 });
@@ -69,12 +83,16 @@ test('TLE endpoint validates and caches the fixed ISS feed', async () => {
   assert.equal(data.noradId, 25544);
   assert.match(data.line1, /^1 25544U/);
   assert.match(data.line2, /^2 25544 /);
-  assert.equal(upstreamCalls, 1);
+  assert.equal(data.source, 'AMSAT');
+  assert.ok(Number.isFinite(Date.parse(data.epoch)));
+  assert.equal(celestrakCalls, 1);
+  assert.equal(amsatCalls, 1);
+  assert.equal(upstreamCalls, 2);
 
   const second = await invoke('/api/iss/tle');
   assert.equal(second.status, 200);
   assert.equal((await second.json()).noradId, 25544);
-  assert.equal(upstreamCalls, 1);
+  assert.equal(upstreamCalls, 2);
 });
 
 test('unknown origins, paths, and methods are rejected', async () => {
@@ -140,6 +158,7 @@ test('APRS endpoint returns sanitized location data and caches the result', asyn
     comment: 'test'.repeat(45)
   });
   assert.equal(aprsUpstreamCalls, 1);
+  assert.equal(aprsUserAgent, 'MB7IYW-VHF-Dashboard/15.0.0 (+https://mb7iyw.szczepanik.uk/)');
 
   const second = await invoke('/api/aprs/loc?callsigns=M7TEST', {}, env);
   assert.equal(second.status, 200);
