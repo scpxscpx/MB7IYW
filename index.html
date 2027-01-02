@@ -175,6 +175,21 @@
     button.btn-iss { border-color: rgba(192, 132, 252, 0.55); color: var(--purple); background: var(--purple-dim); font-weight: 700; }
     button.btn-iss:hover { border-color: var(--purple); background: rgba(192, 132, 252, 0.26); color: #f4e6ff; }
 
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--matrix-bright);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     .mini-btn {
       padding: 2px 6px;
       font-size: 0.67rem;
@@ -325,6 +340,8 @@
     .res-val { color: var(--text); font-weight: 600; text-align: right; word-break: break-word; }
     .res-geo { color: var(--cyan); font-weight: 700; }
     .res-pc { color: var(--matrix-bright); font-weight: 700; }
+    .postcode-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+    .postcode-choice span { color: var(--text-soft); font-size: 0.72rem; white-space: normal; }
 
     .res-links {
       display: flex;
@@ -994,7 +1011,7 @@
     <div class="grid-top">
       <section class="panel" id="secLookup">
         <div class="panel-head">
-          <h2 id="lookupTitle">Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy UK, miasto, lokator)</h2>
+          <h2 id="lookupTitle">Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy, miasto, lokator)</h2>
         </div>
         <form id="lookupForm" class="search-form">
           <input id="lookupInput" type="text" maxlength="40" placeholder="" autocomplete="off">
@@ -1002,7 +1019,7 @@
           <button id="clearMapBtn" type="button">Reset</button>
         </form>
         <p id="lookupHelper" class="lookup-helper"></p>
-        <div id="lookupResult" class="result-box"></div>
+        <div id="lookupResult" class="result-box" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
 
       <section class="panel iss-panel" id="secIss">
@@ -1492,13 +1509,13 @@
         tvBtn: 'Tryb TV', tvBtnOn: 'Tryb TV: WŁ',
         fsBtn: 'Pełny ekran', fsBtnExit: 'Zamknij pełny',
         navLookup: 'Szukaj', navIss: 'ISS', navRf: 'RF / 360°', navMaps: 'Mapy', navDtmf: 'DTMF', navSpace: 'NOAA',
-        lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy UK, miasto, lokator)',
-        placeholder: 'np. MB7IMM, S72 7AA, DN1 1AA, G0MMM, SP6KCN, M7ABC LEEDS',
+        lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy, miasto, lokator)',
+        placeholder: 'np. 10001, DN5 0TW, MB7IMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Trasa + Fresnel', btnReset: 'Reset',
         lookupHelper: '(znak wywoławczy, kod pocztowy, miasto, lokator Maidenhead itd.)',
-        hint: 'Wpisz znak (także z miastem lub kodem po spacji), kod pocztowy UK (np. S72 7AA, DN1), lokator (IO93kn) lub miasto albo kliknij mapę. System łączy dane z wielu baz (Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud, DEM).',
         searching: 'Łączenie danych z baz (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
-        notFound: 'Nie rozpoznano celu. Wpisz kod pocztowy UK (np. S72 7AA), znak z miastem (np. M7ABC LEEDS) lub lokator (np. JO81).',
+        notFound: 'Nie rozpoznano celu. Spróbuj kodu pocztowego (np. 10001 lub DN5 0TW), znaku z miastem (M7ABC LEEDS) albo lokatora (JO81).',
+        postcodeChoicesTitle: 'Ten kod pasuje do kilku miejsc — wybierz właściwe:',
         issPanelTitle: 'Stacja Kosmiczna ISS (ARISS na żywo)',
         issCenter: 'Pokaż na mapie',
         issOverLbl: 'Aktualnie nad:',
@@ -1553,6 +1570,8 @@
         thName: 'Nazwa grupy', thAction: 'Akcja', playTone: 'Nadaj',
         dynPlaceholder: 'Dynamiczna TG (np. 260)', dynBtn: 'Nadaj 91<TG>#', discBtn: '910# Rozłącz', statBtn: '*# Status',
         dtmfReady: 'GOTOWY · przyłóż mikrofon radia do głośnika', dtmfSending: 'NADAWANIE SEKWENCJI: ',
+        dtmfError: 'BŁĄD AUDIO · sprawdź obsługę dźwięku w przeglądarce',
+        languageLabel: 'Język',
         propTitle: 'Pogoda kosmiczna i warunki pasm (NOAA SWPC)',
         lblSwind: 'Wiatr słoneczny / Bz', lblScales: 'Skale NOAA (R / S / G)', scalesSub: 'Aktywność geomagnetyczna',
         kpChartLabel: 'Indeks Kp (ostatnie 24h, czerwona linia = próg zorzy dla Yorkshire: Kp 5)',
@@ -1561,19 +1580,21 @@
         bands: ['2m Zorza', '6m / 4m', '10m - 15m', '20m - 40m'],
         bandOpen: 'OTWARTE', bandGood: 'DOBRE', bandFair: 'ŚREDNIE', bandPoor: 'SŁABE', bandClosed: 'ZAMKNIĘTE',
         lblCall: 'Cel / stacja', lblSources: 'Źródła danych', lblDetails: 'Operator / QTH',
-        lblLicense: 'Licencja / DMR ID', lblPostcode: 'Kod pocztowy UK / obszar',
+        lblLicense: 'Licencja / DMR ID', lblPostcode: 'Kod pocztowy / obszar',
+        lblCtcss: 'CTCSS (katalog · zweryfikuj)',
         lblGrids: 'Lokator · OS Grid · WAB', lblGeo: 'Trasa od IO93 (SP / LP)',
         lblCoords: 'Współrzędne / strefy',
         localGrid: 'Lokalnie (punkt IO93)',
         srcLocal: 'Rejestr Yorkshire', srcMap: 'Kliknięcie mapy', srcRadar: 'Kliknięcie radaru 360°',
         srcPostcode: 'Postcodes.io (UK)', srcOutcode: 'Postcodes.io (sektor)', srcGrid: 'Maidenhead',
-        srcCallGrid: 'Znak + lokator', srcCallPc: 'Znak + kod UK', srcCallGeo: 'Znak + OSM',
+        srcCallGrid: 'Znak + lokator', srcCallPc: 'Znak + kod pocztowy', srcCallGeo: 'Znak + OSM',
         srcHamDb: 'HamDB', srcCallook: 'Callook FCC', srcRadioId: 'RadioID DMR', srcItu: 'Prefiks ITU',
         srcOsm: 'OSM Nominatim', srcBdc: 'BigDataCloud',
-        ituHint: ' (dopisz miasto lub kod UK po spacji dla dokładnego QTH)', approx: ' (przybl.)',
+        srcUkNodeTone: 'Katalog UK CTCSS',
+        ituHint: ' (dopisz miasto lub kod pocztowy po spacji dla dokładnego QTH)', approx: ' (przybl.)',
         outcodePrefix: 'Sektor pocztowy UK',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero zapytań do s1.d4a.uk',
-        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
+        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, katalog CTCSS UK, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
       },
       en: {
         title: 'MB7IYW | VHF Operator Hub v15.0',
@@ -1583,13 +1604,13 @@
         tvBtn: 'TV Mode', tvBtnOn: 'TV Mode: ON',
         fsBtn: 'Fullscreen', fsBtnExit: 'Exit Full',
         navLookup: 'Finder', navIss: 'ISS', navRf: 'RF / 360°', navMaps: 'Maps', navDtmf: 'DTMF', navSpace: 'NOAA',
-        lookupTitle: 'Route & RF Link Finder (callsign, UK postcode, town, grid)',
-        placeholder: 'e.g. MB7IMM, S72 7AA, DN1 1AA, G0MMM, SP6KCN, M7ABC LEEDS',
+        lookupTitle: 'Route & RF Link Finder (callsign, postcode, town, grid)',
+        placeholder: 'e.g. 10001, DN5 0TW, MB7IMM, SP6KCN, M7ABC LEEDS',
         btnCheck: 'Route + Fresnel', btnReset: 'Reset',
         lookupHelper: '(callsign, postcode, town, Maidenhead grid, etc.)',
-        hint: 'Enter a callsign (or callsign + town/postcode), UK postcode (e.g. S72 7AA, DN1), Maidenhead grid or town, or click the map. Multi-source fusion combines Postcodes.io, HamDB, Callook, RadioID, OSM, BigDataCloud & DEM.',
         searching: 'Querying multi-source databases (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
-        notFound: 'Target not recognized. Try a UK postcode (e.g. S72 7AA), callsign + town (e.g. M7ABC LEEDS) or grid square (e.g. JO81).',
+        notFound: 'Target not recognized. Try a postcode (e.g. 10001 or DN5 0TW), callsign + town (M7ABC LEEDS) or grid square (JO81).',
+        postcodeChoicesTitle: 'This postcode matches several places — choose the right one:',
         issPanelTitle: 'International Space Station (ARISS Live)',
         issCenter: 'Center map',
         issOverLbl: 'Currently over:',
@@ -1644,6 +1665,8 @@
         thName: 'Talkgroup', thAction: 'Action', playTone: 'Play',
         dynPlaceholder: 'Dynamic TG (e.g. 260)', dynBtn: 'Send 91<TG>#', discBtn: '910# Disc', statBtn: '*# Status',
         dtmfReady: 'READY · hold radio mic near speaker', dtmfSending: 'SENDING SEQUENCE: ',
+        dtmfError: 'AUDIO ERROR · check browser audio support or permissions',
+        languageLabel: 'Language',
         propTitle: 'Space Weather & Band Conditions (NOAA SWPC)',
         lblSwind: 'Solar wind / Bz', lblScales: 'NOAA Scales (R / S / G)', scalesSub: 'Geomagnetic activity',
         kpChartLabel: 'Kp Index (last 24h, red line = Yorkshire aurora threshold: Kp 5)',
@@ -1652,19 +1675,21 @@
         bands: ['2m Aurora', '6m / 4m', '10m - 15m', '20m - 40m'],
         bandOpen: 'OPEN', bandGood: 'GOOD', bandFair: 'FAIR', bandPoor: 'POOR', bandClosed: 'CLOSED',
         lblCall: 'Target / station', lblSources: 'Data sources', lblDetails: 'Operator / QTH',
-        lblLicense: 'License / DMR ID', lblPostcode: 'UK Postcode / area',
+        lblLicense: 'License / DMR ID', lblPostcode: 'Postcode / area',
+        lblCtcss: 'CTCSS (directory · verify)',
         lblGrids: 'Grid · OS Ref · WAB', lblGeo: 'Path from IO93 (SP / LP)',
         lblCoords: 'Coords / zones',
         localGrid: 'Local (IO93 point)',
         srcLocal: 'Yorkshire Registry', srcMap: 'Map click', srcRadar: '360° Radar click',
         srcPostcode: 'Postcodes.io (UK)', srcOutcode: 'Postcodes.io (outcode)', srcGrid: 'Maidenhead',
-        srcCallGrid: 'Callsign + grid', srcCallPc: 'Callsign + UK postcode', srcCallGeo: 'Callsign + OSM',
+        srcCallGrid: 'Callsign + grid', srcCallPc: 'Callsign + postcode', srcCallGeo: 'Callsign + OSM',
         srcHamDb: 'HamDB', srcCallook: 'Callook FCC', srcRadioId: 'RadioID DMR', srcItu: 'ITU Prefix',
         srcOsm: 'OSM Nominatim', srcBdc: 'BigDataCloud',
-        ituHint: ' (add town or UK postcode after space for exact QTH)', approx: ' (approx.)',
+        srcUkNodeTone: 'UK CTCSS directory',
+        ituHint: ' (add town or postcode after space for an exact QTH)', approx: ' (approx.)',
         outcodePrefix: 'UK Postal District',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero requests to s1.d4a.uk',
-        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
+        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, UK CTCSS directory, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
       }
     };
 
@@ -1703,6 +1728,7 @@
     const demTileCache = new Map();
     let rfReqSeq = 0;
     let enrichSeq = 0;
+    let ukNodeToneDirectoryPromise = null;
     let lastRfState = null;
     let rfHoverIdx = -1;
     let lastRfPlotMeta = null;
@@ -1723,6 +1749,8 @@
     let lastLookupState = null;
     let audioCtx = null;
     let dtmfPlaying = false;
+    let lookupReqSeq = 0;
+    let rfParamTimer = null;
 
     function t() { return I18N[lang] || I18N.pl; }
     function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1909,15 +1937,20 @@
     }
 
     function getStationRfConfig() {
+      const readBoundedNumber = (id, fallback, min, max) => {
+        const raw = document.getElementById(id).value.trim();
+        const value = raw === '' ? fallback : Number(raw);
+        return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+      };
       const freqMhz = Number(document.getElementById('rfFreqSelect').value) || 145.3375;
       const txW = Number(document.getElementById('rfPowerSelect').value) || 25;
       const antKey = document.getElementById('rfAntSelect').value || 'v2000';
       const coaxKey = document.getElementById('rfCoaxType').value || 'lma240';
-      const coaxLenM = Math.max(0, Number(document.getElementById('rfCoaxLen').value) || 0);
+      const coaxLenM = readBoundedNumber('rfCoaxLen', 0, 0, 200);
       const env = document.getElementById('rfEnvSelect').value || 'suburban';
       const rxThreshDbm = Number(document.getElementById('rfRxThresh').value) || -114;
-      const txH = Math.max(1, Number(document.getElementById('txHeight').value) || 7);
-      const rxH = Math.max(1, Number(document.getElementById('rxHeight').value) || 7);
+      const txH = readBoundedNumber('txHeight', 7, 1, 200);
+      const rxH = readBoundedNumber('rxHeight', 7, 1, 200);
 
       const antGainDbi = ANTENNAS[antKey]?.gain?.[freqMhz] ?? 2.15;
       const dbPer100m = COAX_DB_100M[coaxKey]?.[freqMhz] ?? 9.8;
@@ -2786,11 +2819,21 @@
       const box = document.getElementById('lookupResult');
       const dict = t();
       if (!lastLookupState || lastLookupState.kind === 'hint') {
-        box.innerHTML = '<span style="color:var(--muted);">' + esc(dict.hint) + '</span>';
+        box.hidden = true;
+        box.replaceChildren();
         return;
       }
+      box.hidden = false;
       if (lastLookupState.kind === 'searching') {
         box.innerHTML = '<span style="color:var(--muted);">' + esc(dict.searching) + '</span>';
+        return;
+      }
+      if (lastLookupState.kind === 'postcodeChoices') {
+        box.innerHTML = '<span style="color:var(--muted);">' + esc(dict.postcodeChoicesTitle) + '</span>' +
+          lastLookupState.choices.map((choice, index) =>
+            '<button type="button" class="postcode-choice" data-postcode-choice="' + index + '">' +
+            '<strong>' + esc(choice.postcode) + '</strong><span>' + esc(choice.details) + '</span></button>'
+          ).join('');
         return;
       }
       if (lastLookupState.kind === 'notFound') {
@@ -2808,6 +2851,7 @@
       ];
       if (details) rows.push([dict.lblDetails, details]);
       if (s.licenseInfo) rows.push([dict.lblLicense, s.licenseInfo]);
+      if (s.ctcss) rows.push([dict.lblCtcss, s.ctcss + ' Hz']);
 
       if (s.ukPostcode || s.ukArea) {
         const pcStr = [s.ukPostcode, s.ukArea].filter(Boolean).join(' · ');
@@ -2852,9 +2896,42 @@
       box.innerHTML = html;
     }
 
+    async function loadUkNodeToneDirectory() {
+      if (!ukNodeToneDirectoryPromise) {
+        ukNodeToneDirectoryPromise = (async () => {
+          const data = await fetchJson('./uk-nodes.json', 2500);
+          if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            console.warn('UK CTCSS directory unavailable; reference tones will be omitted.');
+            return new Map();
+          }
+          const tones = new Map();
+          Object.entries(data).forEach(([call, entry]) => {
+            const rawTone = String(entry?.c ?? '').trim();
+            const tone = Number(rawTone);
+            if (rawTone && Number.isFinite(tone) && tone >= 60 && tone <= 260) {
+              tones.set(call.toUpperCase(), tone.toFixed(1));
+            }
+          });
+          return tones;
+        })();
+      }
+      return ukNodeToneDirectoryPromise;
+    }
+
     async function enrichResultWithGeoDatabases(stateObj) {
       const seq = ++enrichSeq;
-      if (!stateObj || !stateObj.geo) return;
+      if (!stateObj) return;
+      if (stateObj.isCall && /^(GB[37]|MB7)/.test(String(stateObj.call || '').toUpperCase())) {
+        const tones = await loadUkNodeToneDirectory();
+        if (seq !== enrichSeq) return;
+        const tone = tones.get(String(stateObj.call).toUpperCase());
+        if (tone) {
+          stateObj.ctcss = tone;
+          if (!stateObj.sources.includes('srcUkNodeTone')) stateObj.sources.push('srcUkNodeTone');
+          renderLookupState();
+        }
+      }
+      if (!stateObj.geo) return;
       const { lat, lon } = stateObj.geo;
       const inGbBox = lat >= 49.8 && lat <= 60.9 && lon >= -8.3 && lon <= 1.9;
 
@@ -2902,7 +2979,10 @@
       }
     }
 
-    function activateLookupResult(data, fitMap = true) {
+    function activateLookupResult(data, fitMap = true, requestId = null) {
+      if (requestId !== null && requestId !== lookupReqSeq) return;
+      if (requestId === null) lookupReqSeq++;
+      enrichSeq++;
       lastLookupState = {
         kind: 'result',
         call: data.call,
@@ -2910,6 +2990,7 @@
         detailsPl: data.detailsPl || '',
         detailsEn: data.detailsEn || '',
         licenseInfo: data.licenseInfo || '',
+        ctcss: '',
         ukPostcode: data.ukPostcode || '',
         ukArea: data.ukArea || '',
         grid: data.grid || (data.geo ? data.geo.grid : ''),
@@ -2986,9 +3067,44 @@
       };
     }
 
+    async function geocodePostcodeCandidates(postcode) {
+      const requested = String(postcode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!requested) return [];
+      const results = await fetchJson(
+        'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&postalcode=' + encodeURIComponent(postcode),
+        4500
+      );
+      if (!Array.isArray(results)) return [];
+
+      const seen = new Set();
+      return results.flatMap(result => {
+        const lat = Number(result.lat), lon = Number(result.lon);
+        const address = result.address || {};
+        const returnedPostcode = String(address.postcode || '').trim();
+        const normalizedPostcode = returnedPostcode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || (normalizedPostcode && normalizedPostcode !== requested)) return [];
+        const details = [
+          address.city || address.town || address.village || address.municipality || address.county || '',
+          address.state || '',
+          address.country || ''
+        ].filter(Boolean).join(', ') || result.display_name || '';
+        const key = (returnedPostcode || postcode).toUpperCase() + '|' + details.toLowerCase();
+        if (seen.has(key)) return [];
+        seen.add(key);
+        return [{
+          postcode: returnedPostcode || postcode,
+          details,
+          geo: computeGeoLatLon(lat, lon)
+        }];
+      }).slice(0, 8);
+    }
+
     async function runLookup(rawInput) {
+      const requestId = ++lookupReqSeq;
+      enrichSeq++;
       const fullQuery = String(rawInput || '').trim();
       if (!fullQuery) return;
+      const applyResult = (data, fitMap = true) => activateLookupResult(data, fitMap, requestId);
       const upperFull = fullQuery.toUpperCase();
       const tokens = fullQuery.split(/\s+/);
       const firstRaw = tokens[0].toUpperCase();
@@ -3002,7 +3118,7 @@
       if (localHit) {
         const geo = computeGeoLatLon(localHit.lat, localHit.lon, localHit.grid);
         if (localHit.freq) setRfFrequencyForNode(localHit.freq);
-        activateLookupResult({
+        applyResult({
           call: localHit.call, sources: ['srcLocal'],
           detailsPl: localHit.pl, detailsEn: localHit.en,
           grid: localHit.grid, cq: localHit.cq, itu: localHit.itu,
@@ -3015,9 +3131,10 @@
       const isOutcodeOnly = tokens.length === 1 && /^[A-Z]{1,2}\d[A-Z\d]?$/.test(upperFull) && !/^[A-R]{2}\d{2}$/.test(upperFull);
       if (isFullPc || isOutcodeOnly) {
         const pc = await lookupUkPostcode(upperFull);
+        if (requestId !== lookupReqSeq) return;
         if (pc) {
           const geo = computeGeoLatLon(pc.lat, pc.lon);
-          activateLookupResult({
+          applyResult({
             call: pc.postcode,
             sources: [pc.srcKey],
             detailsPl: pc.srcKey === 'srcOutcode' ? (I18N.pl.outcodePrefix + ' · ' + pc.area) : pc.area,
@@ -3037,7 +3154,7 @@
       if (tokens.length === 1 && gridToLatLon(baseCall)) {
         const pt = gridToLatLon(baseCall);
         const geo = computeGeoLatLon(pt.lat, pt.lon, pt.grid);
-        activateLookupResult({
+        applyResult({
           call: pt.grid, sources: ['srcGrid'], grid: pt.grid, isCall: false, geo
         }, true);
         return;
@@ -3050,16 +3167,17 @@
         const gPt = gridToLatLon(extraLocation);
         if (gPt) {
           const geo = computeGeoLatLon(gPt.lat, gPt.lon, gPt.grid);
-          activateLookupResult({
+          applyResult({
             call: baseCall, sources: ['srcCallGrid'], grid: gPt.grid,
             cq: ituBase?.cq, itu: ituBase?.itu, isCall: true, geo
           }, true);
           return;
         }
         const pcExtra = await lookupUkPostcode(extraLocation);
+        if (requestId !== lookupReqSeq) return;
         if (pcExtra) {
           const geo = computeGeoLatLon(pcExtra.lat, pcExtra.lon);
-          activateLookupResult({
+          applyResult({
             call: baseCall, sources: ['srcCallPc', pcExtra.srcKey],
             detailsPl: pcExtra.area, detailsEn: pcExtra.area,
             ukPostcode: pcExtra.postcode, ukArea: pcExtra.area,
@@ -3069,10 +3187,11 @@
           return;
         }
         const gc = await geocodeNominatim(extraLocation, '');
+        if (requestId !== lookupReqSeq) return;
         if (gc && Number.isFinite(gc.lat)) {
           const geo = computeGeoLatLon(gc.lat, gc.lon);
           const shortDet = gc.label.split(',').slice(0, 3).join(',');
-          activateLookupResult({
+          applyResult({
             call: baseCall, sources: ['srcCallGeo'],
             detailsPl: shortDet, detailsEn: shortDet,
             ukPostcode: gc.postcode || '',
@@ -3089,6 +3208,7 @@
           isUs ? fetchJson('https://callook.info/' + encodeURIComponent(baseCall) + '/json', 4000) : Promise.resolve(null),
           fetchJson('https://radioid.net/api/dmr/user/?callsign=' + encodeURIComponent(baseCall), 3000)
         ]);
+        if (requestId !== lookupReqSeq) return;
 
         const clean = v => (v && !['NOT_FOUND', 'UNKNOWN', 'N/A'].includes(String(v).toUpperCase())) ? String(v).trim() : '';
         const sources = [];
@@ -3141,6 +3261,7 @@
           grid = geo.grid;
         } else if (city) {
           const gc = await geocodeNominatim(city, country);
+          if (requestId !== lookupReqSeq) return;
           if (gc && Number.isFinite(gc.lat)) {
             geo = computeGeoLatLon(gc.lat, gc.lon);
             grid = geo.grid;
@@ -3160,7 +3281,7 @@
           const baseInfo = [name, qth].filter(Boolean).join(' | ');
           const detailsPl = baseInfo || (ituBase ? (ituBase.descPl + I18N.pl.ituHint) : '--');
           const detailsEn = baseInfo || (ituBase ? (ituBase.descEn + I18N.en.ituHint) : '--');
-          activateLookupResult({
+          applyResult({
             call: baseCall,
             sources,
             detailsPl, detailsEn,
@@ -3173,12 +3294,33 @@
         }
       }
 
+      const looksLikePostcode = !looksLikeCallsign && /\d/.test(fullQuery) && /^[A-Z0-9][A-Z0-9 -]{2,12}$/i.test(fullQuery);
+      if (looksLikePostcode) {
+        const choices = await geocodePostcodeCandidates(fullQuery);
+        if (requestId !== lookupReqSeq) return;
+        if (choices.length === 1) {
+          const choice = choices[0];
+          applyResult({
+            call: choice.postcode, sources: ['srcOsm'],
+            detailsPl: choice.details, detailsEn: choice.details,
+            ukPostcode: choice.postcode, isCall: false, geo: choice.geo
+          }, true);
+          return;
+        }
+        if (choices.length > 1) {
+          lastLookupState = { kind: 'postcodeChoices', query: fullQuery, choices };
+          renderLookupState();
+          return;
+        }
+      }
+
       const place = await geocodeNominatim(fullQuery, '');
+      if (requestId !== lookupReqSeq) return;
       if (place && Number.isFinite(place.lat)) {
         const geo = computeGeoLatLon(place.lat, place.lon);
         const shortDet = place.label.split(',').slice(0, 3).join(',');
         const title = place.label.split(',')[0].trim();
-        activateLookupResult({
+        applyResult({
           call: title, sources: ['srcOsm'],
           detailsPl: shortDet, detailsEn: shortDet,
           ukPostcode: place.postcode || '',
@@ -3187,6 +3329,7 @@
         return;
       }
 
+      if (requestId !== lookupReqSeq) return;
       lastLookupState = { kind: 'notFound' };
       renderLookupState();
     }
@@ -3445,45 +3588,74 @@
       const seq = String(seqRaw || '').toUpperCase().replace(/[^0-9A-D*#]/g, '');
       if (!seq || dtmfPlaying) return;
       dtmfPlaying = true;
-      const AudioCtor = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx) audioCtx = new AudioCtor();
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
-
       const toneMs = Number(document.getElementById('dtmfSpeed').value) || 120;
       const gapMs = Math.round(toneMs * 0.72);
       const disp = document.getElementById('dtmfDisplay');
       const activeChar = document.getElementById('dtmfActiveChar');
       disp.textContent = t().dtmfSending + seq;
 
-      for (const ch of seq) {
-        const pair = DTMF_MAP[ch];
-        if (!pair) continue;
-        activeChar.textContent = ch;
-        activeChar.className = 'badge ok';
-        const now = audioCtx.currentTime, dur = toneMs / 1000;
-        const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        o1.type = 'sine'; o2.type = 'sine';
-        o1.frequency.setValueAtTime(pair[0], now);
-        o2.frequency.setValueAtTime(pair[1], now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.22, now + 0.005);
-        gain.gain.setValueAtTime(0.22, now + Math.max(0.01, dur - 0.006));
-        gain.gain.linearRampToValueAtTime(0.0001, now + dur);
-        o1.connect(gain); o2.connect(gain); gain.connect(audioCtx.destination);
-        o1.start(now); o2.start(now);
-        o1.stop(now + dur + 0.005); o2.stop(now + dur + 0.005);
-        await new Promise(r => setTimeout(r, toneMs + gapMs));
-      }
+      let failed = false;
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) throw new Error('Web Audio API is unavailable');
+        if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
 
-      activeChar.textContent = '--';
-      activeChar.className = 'badge';
-      disp.textContent = t().dtmfReady;
-      dtmfPlaying = false;
+        for (const ch of seq) {
+          const pair = DTMF_MAP[ch];
+          if (!pair) continue;
+          activeChar.textContent = ch;
+          activeChar.className = 'badge ok';
+          const now = audioCtx.currentTime, dur = toneMs / 1000;
+          const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.setValueAtTime(pair[0], now);
+          o2.frequency.setValueAtTime(pair[1], now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.005);
+          gain.gain.setValueAtTime(0.22, now + Math.max(0.01, dur - 0.006));
+          gain.gain.linearRampToValueAtTime(0.0001, now + dur);
+          o1.connect(gain); o2.connect(gain); gain.connect(audioCtx.destination);
+          o1.start(now); o2.start(now);
+          o1.stop(now + dur + 0.005); o2.stop(now + dur + 0.005);
+          await new Promise(r => setTimeout(r, toneMs + gapMs));
+        }
+      } catch (error) {
+        failed = true;
+        console.error('DTMF playback failed:', error);
+        activeChar.textContent = '!';
+        activeChar.className = 'badge hot';
+        disp.textContent = t().dtmfError;
+      } finally {
+        if (!failed) {
+          activeChar.textContent = '--';
+          activeChar.className = 'badge';
+          disp.textContent = t().dtmfReady;
+        }
+        dtmfPlaying = false;
+      }
     }
 
     function handleRfParamChange() {
       drawRfProfile(lastRfState, rfHoverIdx);
       if (polarRawDem) drawPolarAndCoverage(true);
+    }
+
+    function scheduleRfParamChange() {
+      clearTimeout(rfParamTimer);
+      rfParamTimer = setTimeout(() => {
+        rfParamTimer = null;
+        handleRfParamChange();
+      }, 120);
+    }
+
+    function normalizeRfParamInputs() {
+      [['rfCoaxLen', 0, 0, 200], ['txHeight', 7, 1, 200], ['rxHeight', 7, 1, 200]].forEach(([id, fallback, min, max]) => {
+        const input = document.getElementById(id);
+        const raw = input.value.trim();
+        const value = raw === '' ? fallback : Number(raw);
+        input.value = String(Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback);
+      });
     }
 
     function renderUi() {
@@ -3608,8 +3780,12 @@
 
       document.getElementById('footLeft').textContent = dict.footLeft;
       document.getElementById('footRight').textContent = dict.footRight;
+      const langSwitch = document.querySelector('.seg-switch[role="group"]');
+      langSwitch.setAttribute('aria-label', dict.languageLabel);
       document.getElementById('langPlBtn').classList.toggle('seg-active', lang === 'pl');
+      document.getElementById('langPlBtn').setAttribute('aria-pressed', String(lang === 'pl'));
       document.getElementById('langEnBtn').classList.toggle('seg-active', lang === 'en');
+      document.getElementById('langEnBtn').setAttribute('aria-pressed', String(lang === 'en'));
 
       renderLookupState();
       renderIssData();
@@ -3817,8 +3993,21 @@
     });
 
     document.getElementById('lookupForm').addEventListener('submit', e => { e.preventDefault(); runLookup(document.getElementById('lookupInput').value); });
+    document.getElementById('lookupResult').addEventListener('click', e => {
+      const button = e.target.closest('button[data-postcode-choice]');
+      if (!button || lastLookupState?.kind !== 'postcodeChoices') return;
+      const choice = lastLookupState.choices[Number(button.dataset.postcodeChoice)];
+      if (!choice) return;
+      activateLookupResult({
+        call: choice.postcode, sources: ['srcOsm'],
+        detailsPl: choice.details, detailsEn: choice.details,
+        ukPostcode: choice.postcode, isCall: false, geo: choice.geo
+      }, true);
+    });
 
     document.getElementById('clearMapBtn').addEventListener('click', () => {
+      lookupReqSeq++;
+      enrichSeq++;
       document.getElementById('lookupInput').value = '';
       if (targetLayer) targetLayer.clearLayers();
       if (hoverLayer) hoverLayer.clearLayers();
@@ -3835,8 +4024,18 @@
     });
 
     ['rfFreqSelect', 'rfPowerSelect', 'rfAntSelect', 'rfCoaxType', 'rfCoaxLen', 'rfEnvSelect', 'rfRxThresh', 'txHeight', 'rxHeight'].forEach(id => {
-      document.getElementById(id).addEventListener('input', handleRfParamChange);
-      document.getElementById(id).addEventListener('change', handleRfParamChange);
+      const control = document.getElementById(id);
+      if (control.tagName === 'SELECT') {
+        control.addEventListener('change', handleRfParamChange);
+      } else {
+        control.addEventListener('input', scheduleRfParamChange);
+        control.addEventListener('change', () => {
+          clearTimeout(rfParamTimer);
+          rfParamTimer = null;
+          normalizeRfParamInputs();
+          handleRfParamChange();
+        });
+      }
     });
 
     document.getElementById('dynTgForm').addEventListener('submit', e => {
