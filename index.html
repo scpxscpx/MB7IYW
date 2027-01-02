@@ -1705,30 +1705,6 @@
       <p class="home-weather-note" id="homeWeatherNote">Open-Meteo · prognoza dla okolicy QTH, wartości modelowe; jakość powietrza to estymacja, nie lokalny czujnik.</p>
     </section>
 
-    <section class="panel tropo-panel" id="secTropo" aria-labelledby="tropoTitle">
-      <div class="panel-head">
-        <div>
-          <h2 id="tropoTitle">Prognoza tropo/VHF · Wyspy Brytyjskie · 48 h</h2>
-          <p id="tropoNote" class="tropo-note">Szacunek z profili temperatury, wilgotności i wysokości Open-Meteo; to nie jest gwarancja łączności.</p>
-        </div>
-        <div class="toolbar">
-          <span id="tropoStatus" class="badge">Prognoza niepobrana</span>
-          <button id="tropoFetchBtn" type="button">Pobierz prognozę</button>
-        </div>
-      </div>
-      <div class="tropo-controls">
-        <div class="tropo-time-control">
-          <label id="tropoTimeLabel" for="tropoTimeRange">Czas prognozy (UTC)</label>
-          <input id="tropoTimeRange" type="range" min="0" max="0" step="1" value="0" disabled>
-          <span id="tropoSelectedTime" class="badge">--</span>
-        </div>
-        <div class="tropo-legend" id="tropoLegend" role="group" aria-label="Tropo forecast legend"></div>
-      </div>
-      <p id="tropoSummary" class="tropo-note" aria-live="polite">Brak danych</p>
-      <div id="tropoMap" class="tropo-map" role="application" aria-label="Tropo forecast map"></div>
-      <p id="tropoDisclaimer" class="tropo-note">Open-Meteo pressure-level model; estimated modified-refractivity gradient in the lower atmosphere. Coarse model layers cannot resolve every shallow duct.</p>
-    </section>
-
     <div class="grid-maps" id="secMaps">
       <section class="panel">
         <div class="panel-head">
@@ -1791,6 +1767,30 @@
         <iframe id="windyFrame" class="windy-frame" src="about:blank" title="Windy ECMWF Map"></iframe>
       </section>
     </div>
+
+    <section class="panel tropo-panel" id="secTropo" aria-labelledby="tropoTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="tropoTitle">Prognoza tropo/VHF · Wyspy Brytyjskie · 48 h</h2>
+          <p id="tropoNote" class="tropo-note">Szacunek z profili temperatury, wilgotności i wysokości Open-Meteo; to nie jest gwarancja łączności.</p>
+        </div>
+        <div class="toolbar">
+          <span id="tropoStatus" class="badge">Prognoza niepobrana</span>
+          <button id="tropoFetchBtn" type="button">Pobierz prognozę</button>
+        </div>
+      </div>
+      <div class="tropo-controls">
+        <div class="tropo-time-control">
+          <label id="tropoTimeLabel" for="tropoTimeRange">Czas prognozy (UTC)</label>
+          <input id="tropoTimeRange" type="range" min="0" max="0" step="1" value="0" disabled>
+          <span id="tropoSelectedTime" class="badge">--</span>
+        </div>
+        <div class="tropo-legend" id="tropoLegend" role="group" aria-label="Tropo forecast legend"></div>
+      </div>
+      <p id="tropoSummary" class="tropo-note" aria-live="polite">Brak danych</p>
+      <div id="tropoMap" class="tropo-map" role="application" aria-label="Tropo forecast map"></div>
+      <p id="tropoDisclaimer" class="tropo-note">Open-Meteo pressure-level model; estimated modified-refractivity gradient in the lower atmosphere. Coarse model layers cannot resolve every shallow duct.</p>
+    </section>
 
     <section class="panel aprs-panel" id="secAprs">
       <div class="panel-head">
