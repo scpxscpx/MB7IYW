@@ -380,6 +380,70 @@
       font-family: var(--mono);
     }
 
+    .iss-orbit-tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .iss-orbit-block {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .iss-orbit-title {
+      margin-bottom: 6px;
+      color: var(--purple);
+      font: 700 0.68rem var(--mono);
+      text-transform: uppercase;
+    }
+
+    .iss-pass-list, .iss-doppler-list {
+      display: grid;
+      gap: 5px;
+      font: 0.68rem var(--mono);
+    }
+
+    .iss-pass-row, .iss-doppler-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: baseline;
+      gap: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(26, 61, 39, 0.55);
+    }
+
+    .iss-pass-row:last-child, .iss-doppler-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .iss-pass-row strong, .iss-doppler-row strong {
+      color: var(--text);
+      text-align: right;
+    }
+
+    .iss-pass-row span:last-child, .iss-doppler-row span:last-child {
+      color: var(--text-soft);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .iss-orbit-note {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-size: 0.65rem;
+    }
+
+    @media (max-width: 620px) {
+      .iss-orbit-tools { grid-template-columns: 1fr; }
+      .iss-orbit-note { grid-column: auto; }
+    }
+
     .iss-track-readout, .iss-track-captions {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -1068,6 +1132,17 @@
           </div>
         </div>
         <div id="issFreqList" class="iss-freqs"></div>
+        <div class="iss-orbit-tools">
+          <div class="iss-orbit-block" role="group" aria-labelledby="issPassTitle" aria-live="polite">
+            <div class="iss-orbit-title" id="issPassTitle">Następne przeloty nad IO93 (UTC)</div>
+            <div id="issPassList" class="iss-pass-list">Pobieranie efemerydy ISS…</div>
+          </div>
+          <div class="iss-orbit-block" role="group" aria-labelledby="issDopplerTitle" aria-live="off">
+            <div class="iss-orbit-title" id="issDopplerTitle">Korekta Dopplera (szacunek)</div>
+            <div id="issDopplerList" class="iss-doppler-list">Oczekiwanie na efemerydę ISS…</div>
+          </div>
+          <p id="issOrbitNote" class="iss-orbit-note">Prognoza z orbitalnego TLE; częstotliwości nie są automatycznie ustawiane.</p>
+        </div>
       </section>
     </div>
 
@@ -1359,8 +1434,10 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js" crossorigin="anonymous"></script>
   <script>
     const HOME = { lat: 53.6000, lon: -1.4000, grid: 'IO93' };
+    const ISS_PROXY_URL = 'https://mb7iyw.bfb66k7hx9.workers.dev/api/iss/tle';
     const EARTH_R_KM = 6371.0;
     const EARTH_K_R = 6371000 * (4 / 3);
     const CONNECTOR_LOSS_DB = 0.6;
@@ -1514,6 +1591,19 @@
         issTrackReceding: 'Oddala się',
         issTrackWaiting: 'Ustalanie kierunku',
         issTrackDistanceLabel: 'Dystans do MB7IYW:',
+        issPassTitle: 'Następne przeloty nad IO93 (UTC)',
+        issPassLoading: 'Pobieranie efemerydy ISS…',
+        issPassUnavailable: 'Brak prognozy — nie udało się pobrać TLE ISS.',
+        issPassNone: 'Brak widocznych przelotów w ciągu 24 godzin.',
+        issPassNow: 'TERAZ',
+        issPassMax: 'Maks.',
+        issPassDuration: 'Czas',
+        issDopplerTitle: 'Korekta Dopplera (szacunek)',
+        issDopplerUnavailable: 'Korekta dostępna po pobraniu efemerydy.',
+        issDopplerRx145: '145.800 RX',
+        issDopplerRx438: '437.800 RX',
+        issDopplerTx145: '145.990 TX',
+        issOrbitNote: 'Prognoza orbitalna z TLE CelesTrak; częstotliwości nie są automatycznie ustawiane.',
         issLocLoading: 'Ustalanie kraju i obszaru...',
         issOceanFallback: 'Wody międzynarodowe',
         issAbove: 'NAD HORYZONTEM', issBelow: 'PONIŻEJ HORYZONTU',
@@ -1585,7 +1675,7 @@
         ituHint: ' (dopisz miasto lub kod pocztowy po spacji dla dokładnego QTH)', approx: ' (przybl.)',
         outcodePrefix: 'Sektor pocztowy UK',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero zapytań do s1.d4a.uk',
-        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, katalog CTCSS UK, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
+        footRight: 'Źródła: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, katalog CTCSS UK, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, satellite.js'
       },
       en: {
         title: 'MB7IYW | VHF Operator Hub v15.0',
@@ -1608,6 +1698,19 @@
         issTrackReceding: 'Receding',
         issTrackWaiting: 'Direction pending',
         issTrackDistanceLabel: 'Range to MB7IYW:',
+        issPassTitle: 'Next ISS passes over IO93 (UTC)',
+        issPassLoading: 'Loading ISS orbital elements…',
+        issPassUnavailable: 'No prediction — unable to load the ISS TLE.',
+        issPassNone: 'No visible passes in the next 24 hours.',
+        issPassNow: 'NOW',
+        issPassMax: 'Max',
+        issPassDuration: 'Duration',
+        issDopplerTitle: 'Doppler correction (estimate)',
+        issDopplerUnavailable: 'Correction will appear after orbital data loads.',
+        issDopplerRx145: '145.800 RX',
+        issDopplerRx438: '437.800 RX',
+        issDopplerTx145: '145.990 TX',
+        issOrbitNote: 'Orbital estimate from CelesTrak TLE; radio frequencies are not tuned automatically.',
         issLocLoading: 'Resolving country & area...',
         issOceanFallback: 'International Waters',
         issAbove: 'ABOVE HORIZON', issBelow: 'BELOW HORIZON',
@@ -1679,7 +1782,7 @@
         ituHint: ' (add town or postcode after space for an exact QTH)', approx: ' (approx.)',
         outcodePrefix: 'UK Postal District',
         footLeft: 'MB7IYW · 145.33750 MHz · CTCSS 110.9 Hz · IO93 · GitHub Pages · Zero requests to s1.d4a.uk',
-        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, UK CTCSS directory, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at'
+        footRight: 'Sources: Postcodes.io, HamDB, Callook, RadioID, OSM Nominatim, BigDataCloud, UK CTCSS directory, RainViewer, Windy ECMWF, AWS Terrarium DEM, NOAA SWPC, WhereTheISS.at, CelesTrak, satellite.js'
       }
     };
 
@@ -1688,6 +1791,10 @@
     const ISS_TRACK_NEAR_RANGE_KM = 420;
     const ISS_TRACK_RANGE_SPAN_KM = 2200;
     const ISS_TRACK_MAX_OFFSET_PERCENT = 42;
+    const ISS_TLE_REFRESH_MS = 60 * 60 * 1000;
+    const ISS_TLE_RETRY_MS = 5 * 60 * 1000;
+    const ISS_PASS_WINDOW_MS = 24 * 60 * 60 * 1000;
+    const ISS_PASS_STEP_MS = 30 * 1000;
 
     const urlParams = new URLSearchParams(window.location.search);
     let lang = (localStorage.getItem('mb7iyw_lang_v1') === 'en') ? 'en' : 'pl';
@@ -1732,6 +1839,12 @@
     let lastKpSeries = [];
     let lastSpaceCache = null;
     let lastIssCache = null;
+    let issSatrec = null;
+    let issPasses = [];
+    let issTleFetchedAt = 0;
+    let issTleAttemptAt = 0;
+    let issTlePromise = null;
+    let issOrbitState = 'loading';
     let lastIssRangeKm = null;
     let lastIssRangeSampleAt = 0;
     let issRangeDirection = 'unknown';
@@ -3437,8 +3550,222 @@
       resolveIssLocation(d.latitude, d.longitude, false);
     }
 
+    function getIssOrbitLook(satrec, timeMs) {
+      const satelliteApi = window.satellite;
+      if (!satelliteApi) return null;
+      const date = new Date(timeMs);
+      const propagated = satelliteApi.propagate(satrec, date);
+      if (!propagated || !propagated.position ||
+          ![propagated.position.x, propagated.position.y, propagated.position.z].every(Number.isFinite)) return null;
+      const geodetic = satelliteApi.eciToGeodetic(propagated.position, satelliteApi.gstime(date));
+      if (!geodetic || !Number.isFinite(geodetic.latitude) || !Number.isFinite(geodetic.longitude) || !Number.isFinite(geodetic.height)) return null;
+      return computeIssLookAngles(
+        geodetic.latitude * 180 / Math.PI,
+        geodetic.longitude * 180 / Math.PI,
+        geodetic.height
+      );
+    }
+
+    function refineIssHorizonCrossing(satrec, lowMs, highMs, rising) {
+      for (let i = 0; i < 16; i++) {
+        const midMs = (lowMs + highMs) / 2;
+        const look = getIssOrbitLook(satrec, midMs);
+        if (!look) break;
+        if ((look.el > 0) === rising) highMs = midMs;
+        else lowMs = midMs;
+      }
+      return new Date((lowMs + highMs) / 2);
+    }
+
+    function predictIssPasses(satrec, startMs = Date.now()) {
+      const endMs = startMs + ISS_PASS_WINDOW_MS;
+      let previousTime = startMs;
+      let previous = getIssOrbitLook(satrec, previousTime);
+      if (!previous) return [];
+
+      const passes = [];
+      let currentPass = previous.el > 0 ? {
+        aos: new Date(startMs),
+        maxElevation: previous.el,
+        ongoing: true
+      } : null;
+
+      for (let timeMs = startMs + ISS_PASS_STEP_MS; timeMs <= endMs; timeMs += ISS_PASS_STEP_MS) {
+        const current = getIssOrbitLook(satrec, timeMs);
+        if (!current) return [];
+
+        if (!currentPass && previous.el <= 0 && current.el > 0) {
+          currentPass = {
+            aos: refineIssHorizonCrossing(satrec, previousTime, timeMs, true),
+            maxElevation: current.el,
+            ongoing: false
+          };
+        }
+
+        if (currentPass && current.el > currentPass.maxElevation) {
+          currentPass.maxElevation = current.el;
+        }
+
+        if (currentPass && previous.el > 0 && current.el <= 0) {
+          currentPass.los = refineIssHorizonCrossing(satrec, previousTime, timeMs, false);
+          currentPass.durationSeconds = Math.max(0, (currentPass.los - currentPass.aos) / 1000);
+          passes.push(currentPass);
+          currentPass = null;
+        }
+
+        previous = current;
+        previousTime = timeMs;
+      }
+
+      if (currentPass) {
+        currentPass.los = new Date(endMs);
+        currentPass.durationSeconds = Math.max(0, (currentPass.los - currentPass.aos) / 1000);
+        passes.push(currentPass);
+      }
+      return passes;
+    }
+
+    function formatIssPassTime(date) {
+      const locale = lang === 'pl' ? 'pl-PL' : 'en-GB';
+      return new Intl.DateTimeFormat(locale, {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC'
+      }).format(date) + ' UTC';
+    }
+
+    function formatDopplerShift(shiftHz) {
+      const sign = shiftHz > 0 ? '+' : '';
+      return Math.abs(shiftHz) >= 1000 ?
+        sign + (shiftHz / 1000).toFixed(1) + ' kHz' :
+        sign + Math.round(shiftHz) + ' Hz';
+    }
+
+    function renderIssDoppler() {
+      const list = document.getElementById('issDopplerList');
+      if (!issSatrec || !window.satellite) {
+        list.textContent = t().issDopplerUnavailable;
+        return;
+      }
+
+      const now = Date.now();
+      const before = getIssOrbitLook(issSatrec, now - 500);
+      const after = getIssOrbitLook(issSatrec, now + 500);
+      if (!before || !after) {
+        list.textContent = t().issDopplerUnavailable;
+        return;
+      }
+
+      const elapsedSeconds = ((now + 500) - (now - 500)) / 1000;
+      const rangeRateKmS = (after.slantKm - before.slantKm) / elapsedSeconds;
+      const cKmS = 299792.458;
+      const rows = [
+        [t().issDopplerRx145, 145.8e6, -145.8e6 * rangeRateKmS / cKmS],
+        [t().issDopplerRx438, 437.8e6, -437.8e6 * rangeRateKmS / cKmS],
+        [t().issDopplerTx145, 145.99e6, 145.99e6 * rangeRateKmS / cKmS]
+      ];
+
+      list.replaceChildren(...rows.map(([label, carrierHz, shiftHz]) => {
+        const row = document.createElement('div');
+        row.className = 'iss-doppler-row';
+        const labelEl = document.createElement('span');
+        labelEl.textContent = label;
+        const frequencyEl = document.createElement('strong');
+        frequencyEl.textContent = ((carrierHz + shiftHz) / 1e6).toFixed(5) + ' MHz';
+        const shiftEl = document.createElement('span');
+        shiftEl.textContent = formatDopplerShift(shiftHz);
+        row.append(labelEl, frequencyEl, shiftEl);
+        return row;
+      }));
+    }
+
+    function renderIssOrbitInfo() {
+      const dict = t();
+      const passList = document.getElementById('issPassList');
+      const dopplerList = document.getElementById('issDopplerList');
+      if (!passList || !dopplerList) return;
+
+      if (!issSatrec) {
+        passList.textContent = issOrbitState === 'loading' ? dict.issPassLoading : dict.issPassUnavailable;
+        renderIssDoppler();
+        return;
+      }
+      if (!issPasses.length) {
+        passList.textContent = dict.issPassNone;
+      } else {
+        passList.replaceChildren(...issPasses.slice(0, 3).map(pass => {
+          const row = document.createElement('div');
+          row.className = 'iss-pass-row';
+          const time = document.createElement('span');
+          time.textContent = pass.ongoing ? dict.issPassNow : formatIssPassTime(pass.aos);
+          const peak = document.createElement('strong');
+          peak.textContent = dict.issPassMax + ' ' + Math.round(pass.maxElevation) + '°';
+          const duration = document.createElement('span');
+          duration.textContent = dict.issPassDuration + ' ' + Math.max(1, Math.round(pass.durationSeconds / 60)) + ' min';
+          row.append(time, peak, duration);
+          return row;
+        }));
+      }
+      renderIssDoppler();
+    }
+
+    async function loadIssOrbit() {
+      if (document.hidden) return;
+      const now = Date.now();
+      if (issSatrec && now - issTleFetchedAt < ISS_TLE_REFRESH_MS) {
+        renderIssDoppler();
+        return;
+      }
+      if (issTlePromise || now - issTleAttemptAt < ISS_TLE_RETRY_MS) return;
+
+      issTleAttemptAt = now;
+      if (!issSatrec) {
+        issOrbitState = 'loading';
+        renderIssOrbitInfo();
+      }
+      issTlePromise = (async () => {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+          if (!window.satellite) throw new Error('satellite.js failed to load');
+          const response = await fetch(ISS_PROXY_URL, {
+            headers: { Accept: 'application/json' },
+            signal: controller.signal
+          });
+          if (!response.ok) throw new Error('ISS TLE proxy returned HTTP ' + response.status);
+          const data = await response.json();
+          if (data.noradId !== 25544 ||
+              typeof data.line1 !== 'string' || !/^1 25544U/.test(data.line1) || data.line1.length !== 69 ||
+              typeof data.line2 !== 'string' || !/^2 25544 /.test(data.line2) || data.line2.length !== 69) {
+            throw new Error('ISS TLE proxy returned an invalid payload');
+          }
+
+          const satrec = window.satellite.twoline2satrec(data.line1, data.line2);
+          if (!satrec || satrec.error) throw new Error('satellite.js could not parse the ISS TLE');
+          if (!getIssOrbitLook(satrec, Date.now())) throw new Error('ISS TLE propagation failed');
+
+          issSatrec = satrec;
+          issTleFetchedAt = Date.now();
+          issPasses = predictIssPasses(satrec, issTleFetchedAt);
+          issOrbitState = 'ready';
+        } catch (error) {
+          console.error('ISS pass prediction failed:', error);
+          issOrbitState = issSatrec ? 'ready' : 'error';
+        } finally {
+          clearTimeout(timeout);
+          issTlePromise = null;
+          renderIssOrbitInfo();
+        }
+      })();
+      await issTlePromise;
+    }
+
     async function loadIss() {
       if (document.hidden) return;
+      void loadIssOrbit();
       const d = await fetchJson('https://api.wheretheiss.at/v1/satellites/25544', 5000);
       if (d && Number.isFinite(d.latitude) && Number.isFinite(d.longitude) && Number.isFinite(d.altitude)) {
         const rangeKm = computeIssLookAngles(d.latitude, d.longitude, d.altitude).slantKm;
@@ -3672,6 +3999,9 @@
       document.getElementById('lookupBtn').textContent = dict.btnCheck;
       document.getElementById('clearMapBtn').textContent = dict.btnReset;
       document.getElementById('issPanelTitle').textContent = dict.issPanelTitle;
+      document.getElementById('issPassTitle').textContent = dict.issPassTitle;
+      document.getElementById('issDopplerTitle').textContent = dict.issDopplerTitle;
+      document.getElementById('issOrbitNote').textContent = dict.issOrbitNote;
       document.getElementById('issCenterBtn').textContent = dict.issCenter;
       document.getElementById('issOverLbl').textContent = dict.issOverLbl;
       document.getElementById('issTrackApproach').textContent = dict.issTrackApproaching;
@@ -3684,6 +4014,7 @@
       document.getElementById('issFreqList').innerHTML = dict.issFreqs.map(([k, v]) =>
         '<div><strong>' + esc(k) + '</strong> ' + esc(v) + '</div>'
       ).join('');
+      renderIssOrbitInfo();
 
       document.getElementById('rfTitle').textContent = dict.rfTitle;
       document.getElementById('lblFreq').textContent = dict.lblFreq;
