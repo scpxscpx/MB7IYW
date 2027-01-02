@@ -286,8 +286,8 @@
     .seg-switch button + button { border-left: 1px solid var(--border); }
     .seg-switch button.seg-active { background: var(--matrix-dim); color: var(--matrix-bright); }
 
-    .mobile-nav {
-      display: none;
+    .tool-tabs {
+      display: flex;
       position: sticky;
       top: 0;
       z-index: 900;
@@ -298,14 +298,15 @@
       border-radius: 8px;
       padding: 6px;
       gap: 5px;
+      flex-wrap: wrap;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
 
-    .mobile-nav::-webkit-scrollbar { display: none; }
+    .tool-tabs::-webkit-scrollbar { display: none; }
 
-    .mobile-nav a {
+    .tool-tabs a {
       flex: 1 0 auto;
       text-align: center;
       font-family: var(--mono);
@@ -320,11 +321,66 @@
       white-space: nowrap;
     }
 
-    .mobile-nav a:active, .mobile-nav a:hover {
+    .tool-tabs a:active, .tool-tabs a:hover {
       border-color: var(--matrix);
       background: var(--matrix-dim);
       color: var(--matrix-bright);
     }
+
+    .tool-tabs a[aria-selected="true"] {
+      border-color: var(--matrix);
+      background: var(--matrix-dim);
+      color: var(--matrix-bright);
+      box-shadow: inset 0 0 0 1px rgba(0, 230, 118, 0.12);
+    }
+
+    .tool-tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tool-tab-panel[hidden] { display: none !important; }
+    body.tv-mode .tool-tab-panel[hidden] { display: flex !important; }
+
+    .panel.gateway-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 0.85fr);
+      align-items: center;
+      gap: 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 82% 45%, rgba(0, 230, 118, 0.12), transparent 38%),
+        linear-gradient(120deg, var(--surface), #0c1a11 72%, #0a140e);
+    }
+
+    .gateway-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+    .gateway-hero-kicker { color: var(--matrix); font: 700 0.76rem var(--mono); letter-spacing: 0.1em; }
+    .gateway-hero h2 { color: var(--text); font: 700 clamp(1.5rem, 3vw, 2.4rem) var(--mono); }
+    .gateway-hero-copy p { max-width: 58ch; color: var(--text-soft); }
+    .gateway-hero-art { display: block; width: 100%; max-height: 220px; }
+
+    .gateway-overview-grid { align-items: stretch; }
+    .gateway-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .gateway-fact, .gateway-group {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-alt);
+      padding: 9px 10px;
+    }
+    .gateway-fact-label { color: var(--muted); font: 0.66rem var(--mono); text-transform: uppercase; }
+    .gateway-fact-value { margin-top: 3px; color: var(--text); font: 600 0.88rem var(--mono); overflow-wrap: anywhere; }
+    .gateway-network-note, .gateway-status-note { color: var(--muted); font-size: 0.78rem; }
+    .gateway-group-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; list-style: none; margin: 10px 0; }
+    .gateway-group { display: flex; flex-direction: column; gap: 3px; }
+    .gateway-group strong { color: var(--text); font: 600 0.78rem var(--mono); }
+    .gateway-group span { color: var(--muted); font-size: 0.72rem; }
+    .gateway-group .gateway-group-code { color: var(--cyan); font: 600 0.72rem var(--mono); }
+    .gateway-link-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .gateway-link-row a { color: var(--cyan); font: 600 0.74rem var(--mono); }
+    .gateway-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
     .grid-top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: start; }
     .grid-rf-viz { display: grid; grid-template-columns: 1.85fr 1fr; gap: 12px; align-items: stretch; }
@@ -1252,7 +1308,7 @@
     body.tv-mode #qsoMap { height: 540px; }
     body.tv-mode .windy-frame { min-height: 635px; }
     body.tv-mode .res-links, body.tv-mode #fresnelSubLbl { display: none; }
-    body.tv-mode .mobile-nav { display: none !important; }
+    body.tv-mode .tool-tabs { display: none !important; }
 
     /* ===== LARGE DESKTOP / 4K AUTO ENHANCEMENT ===== */
     @media (min-width: 1800px) {
@@ -1279,7 +1335,10 @@
 
       .container { gap: 10px; }
       header, .panel, footer { padding: 11px 11px; border-radius: 9px; }
-      .mobile-nav { display: flex; }
+      .tool-tabs { flex-wrap: nowrap; }
+      .gateway-hero { grid-template-columns: 1fr; }
+      .gateway-hero-art { max-height: 160px; }
+      .gateway-facts, .gateway-group-list { grid-template-columns: 1fr; }
 
       .title-row h1 { font-size: 1.32rem; }
       .header-right { width: 100%; justify-content: space-between; }
@@ -1454,16 +1513,70 @@
       </div>
     </dialog>
 
-    <nav class="mobile-nav" aria-label="Quick navigation">
-      <a href="#secLookup" id="navLookup">Szukaj</a>
-      <a href="#secIss" id="navIss">ISS</a>
-      <a href="#secRf" id="navRf">RF / 360°</a>
-      <a href="#secMaps" id="navMaps">Mapy</a>
-      <a href="#secDtmf" id="navDtmf">DTMF</a>
-      <a href="#secSpace" id="navSpace">NOAA</a>
+    <nav class="tool-tabs" id="toolTabs" role="tablist" aria-label="Sekcje narzędzi" aria-orientation="horizontal">
+      <a href="#tab-gateway" id="navLookup" role="tab" aria-controls="tab-gateway" aria-selected="true" tabindex="0" data-tool-tab="gateway">Bramka</a>
+      <a href="#tab-rf" id="navRf" role="tab" aria-controls="tab-rf" aria-selected="false" tabindex="-1" data-tool-tab="rf">RF</a>
+      <a href="#tab-iss" id="navIss" role="tab" aria-controls="tab-iss" aria-selected="false" tabindex="-1" data-tool-tab="iss">ISS</a>
+      <a href="#tab-maps" id="navMaps" role="tab" aria-controls="tab-maps" aria-selected="false" tabindex="-1" data-tool-tab="maps">RF, mapy i pogoda</a>
+      <a href="#tab-digital" id="navDtmf" role="tab" aria-controls="tab-digital" aria-selected="false" tabindex="-1" data-tool-tab="digital">APRS / DTMF</a>
+      <a href="#tab-space" id="navSpace" role="tab" aria-controls="tab-space" aria-selected="false" tabindex="-1" data-tool-tab="space">Warunki pasm</a>
     </nav>
 
-    <div class="grid-top">
+    <div class="tool-tab-panel" id="tab-gateway" role="tabpanel" aria-labelledby="navLookup" data-tool-tab-panel="gateway">
+      <section class="panel gateway-hero" aria-labelledby="gatewayHeroTitle">
+        <div class="gateway-hero-copy">
+          <div class="gateway-hero-kicker" id="gatewayHeroKicker">VHF SIMPLEX · FM261</div>
+          <h2 id="gatewayHeroTitle">MB7IYW</h2>
+          <p id="gatewayHeroText">Bramka VHF simplex w Grimethorpe, South Yorkshire · IO93.</p>
+        </div>
+        <svg class="gateway-hero-art" viewBox="0 0 640 220" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="gatewaySignalGradient" x1="0" x2="1">
+              <stop offset="0" stop-color="#00e676" stop-opacity=".08"/>
+              <stop offset=".55" stop-color="#00e676" stop-opacity=".85"/>
+              <stop offset="1" stop-color="#2dd4bf" stop-opacity=".12"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 184H640" fill="none" stroke="url(#gatewaySignalGradient)" stroke-width="2"/>
+          <path d="M56 184 96 48l40 136M72 130h48M80 102h32M88 74h16M96 48V25m-13 12 13-22 13 22"
+                fill="none" stroke="#5effa8" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+          <path d="M76 157h40m-46 14h52m-58 13h64" fill="none" stroke="#2dd4bf" stroke-opacity=".75" stroke-width="2"/>
+          <path d="M124 58c22 12 22 38 0 50M141 42c38 22 38 62 0 84M158 26c54 31 54 93 0 124"
+                fill="none" stroke="#00e676" stroke-linecap="round" stroke-opacity=".75" stroke-width="3"/>
+          <circle cx="205" cy="114" r="5" fill="#5effa8"/>
+          <path d="M205 114H560" fill="none" stroke="url(#gatewaySignalGradient)" stroke-dasharray="7 9" stroke-width="2"/>
+          <circle cx="560" cy="114" r="9" fill="#0f1e15" stroke="#5effa8" stroke-width="3"/>
+          <circle cx="560" cy="114" r="24" fill="none" stroke="#00e676" stroke-opacity=".35" stroke-width="2"/>
+          <circle cx="560" cy="114" r="42" fill="none" stroke="#00e676" stroke-opacity=".18" stroke-width="2"/>
+        </svg>
+      </section>
+
+      <div class="grid-2 gateway-overview-grid">
+        <section class="panel" id="secGatewayAbout" aria-labelledby="gatewayAboutTitle">
+          <div class="panel-head"><h2 id="gatewayAboutTitle">O bramce MB7IYW</h2></div>
+          <p id="gatewayAboutLead">Parametry bramki podane w obecnym panelu.</p>
+          <div id="gatewayFacts" class="gateway-facts"></div>
+          <p id="gatewayStatusNote" class="gateway-status-note"></p>
+        </section>
+
+        <section class="panel" id="secGatewayNetwork" aria-labelledby="gatewayNetworkTitle">
+          <div class="panel-head"><h2 id="gatewayNetworkTitle">Sieć i skróty DTMF</h2></div>
+          <p id="gatewayNetworkNote" class="gateway-network-note"></p>
+          <ul id="gatewayTalkgroups" class="gateway-group-list"></ul>
+          <div class="gateway-link-row">
+            <a href="https://s1.d4a.uk" target="_blank" rel="noopener noreferrer">FM-261</a>
+            <a href="https://s1.d4a.uk/gateway.html" target="_blank" rel="noopener noreferrer">Mapa FM-261</a>
+            <a href="https://group312chicago.org/mobile.html" target="_blank" rel="noopener noreferrer">Group 312</a>
+          </div>
+          <div class="gateway-actions">
+            <a class="btn-link" id="gatewayRfLink" href="#tab-rf">Narzędzia RF</a>
+            <a class="btn-link" id="gatewayDtmfLink" href="#tab-digital">Lista DTMF</a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="tool-tab-panel" id="tab-rf" role="tabpanel" aria-labelledby="navRf" data-tool-tab-panel="rf" hidden>
       <section class="panel" id="secLookup">
         <div class="panel-head">
           <h2 id="lookupTitle">Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy, miasto, lokator)</h2>
@@ -1475,7 +1588,8 @@
         </form>
         <div id="lookupResult" class="result-box" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
-
+    </div>
+    <div class="tool-tab-panel" id="tab-iss" role="tabpanel" aria-labelledby="navIss" data-tool-tab-panel="iss" hidden>
       <section class="panel iss-panel" id="secIss">
         <div class="panel-head">
           <h2 id="issPanelTitle">Stacja Kosmiczna ISS (ARISS na żywo)</h2>
@@ -1544,6 +1658,7 @@
       </section>
     </div>
 
+    <div class="tool-tab-panel" id="tab-maps" role="tabpanel" aria-labelledby="navMaps" data-tool-tab-panel="maps" hidden>
     <section class="panel" id="secRf">
       <div class="panel-head">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1791,7 +1906,9 @@
       <div id="tropoMap" class="tropo-map" role="application" aria-label="Tropo forecast map"></div>
       <p id="tropoDisclaimer" class="tropo-note">Open-Meteo pressure-level model; estimated modified-refractivity gradient in the lower atmosphere. Coarse model layers cannot resolve every shallow duct.</p>
     </section>
+    </div>
 
+    <div class="tool-tab-panel" id="tab-digital" role="tabpanel" aria-labelledby="navDtmf" data-tool-tab-panel="digital" hidden>
     <section class="panel aprs-panel" id="secAprs">
       <div class="panel-head">
         <h2 id="aprsTitle">APRS Live · tracked stations</h2>
@@ -1807,7 +1924,6 @@
       <p class="aprs-note"><a href="https://aprs.fi/" target="_blank" rel="noopener noreferrer">APRS.fi</a> · <span id="aprsAttribution">Location data provided by aprs.fi</span></p>
     </section>
 
-    <div class="grid-equal">
       <section class="panel" id="secDtmf">
         <div class="panel-head">
           <h2 id="dtmfTitle">Konsola i generator tonów DTMF (ITU-T Q.23)</h2>
@@ -1846,7 +1962,9 @@
           <button id="dtmfStatBtn" type="button">*# Status</button>
         </form>
       </section>
+    </div>
 
+    <div class="tool-tab-panel" id="tab-space" role="tabpanel" aria-labelledby="navSpace" data-tool-tab-panel="space" hidden>
       <section class="panel" id="secSpace">
         <div class="panel-head">
           <h2 id="propTitle">Pogoda kosmiczna i warunki pasm (NOAA SWPC)</h2>
@@ -2032,9 +2150,27 @@
         lnkGwRef: 'Mapa FM-261',
         tvBtn: 'Tryb TV', tvBtnOn: 'Tryb TV: WŁ',
         fsBtn: 'Pełny ekran', fsBtnExit: 'Zamknij pełny',
-        navLookup: 'Szukaj', navIss: 'ISS', navRf: 'RF / 360°', navMaps: 'Mapy', navDtmf: 'DTMF', navSpace: 'NOAA',
+        tabsAria: 'Sekcje narzędzi',
+        navLookup: 'Bramka', navIss: 'ISS', navRf: 'Wyszukiwarka RF', navMaps: 'RF, mapy i pogoda', navDtmf: 'APRS / DTMF', navSpace: 'Warunki pasm',
+        gatewayHeroKicker: 'VHF SIMPLEX · FM261',
+        gatewayHeroText: 'Bramka VHF simplex w Grimethorpe, South Yorkshire · IO93.',
+        gatewayAboutTitle: 'Informacje o MB7IYW',
+        gatewayAboutLead: 'Dane opublikowane w nagłówku dashboardu.',
+        gatewayFactFrequency: 'Częstotliwość',
+        gatewayFactTone: 'CTCSS',
+        gatewayFactOperator: 'Operator',
+        gatewayFactLocation: 'Lokalizacja',
+        gatewayFactGrid: 'Lokator',
+        gatewayFactMode: 'Tryb',
+        gatewayStatusNote: 'Dashboard nie pokazuje telemetrii na żywo z bramki.',
+        gatewayNetworkTitle: 'Sieć i skróty DTMF',
+        gatewayNetworkNote: 'Dashboard zawiera linki do FM-261, jego mapy i Group 312. Nie potwierdzają one bieżących połączeń. Lista DTMF pokazuje skonfigurowane skróty, nie aktualny stan grup.',
+        gatewayGroupDefault: 'Rola skonfigurowana: domyślna',
+        gatewayGroupMonitored: 'Rola skonfigurowana: monitorowana',
+        gatewayRfLink: 'Narzędzia RF',
+        gatewayDtmfLink: 'Konsola DTMF',
         lookupTitle: 'Wyszukiwarka trasy i bilansu RF (znak, kod pocztowy, miasto, lokator)',
-        placeholder: 'np. 10001, DN5 0TW, MB7IMM, SP6KCN, M7ABC LEEDS',
+        placeholder: 'Znak, kod pocztowy, miasto lub lokator',
         btnCheck: 'Trasa + Fresnel', btnReset: 'Reset',
         searching: 'Łączenie danych z baz (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Nie rozpoznano celu. Spróbuj kodu pocztowego (np. 10001 lub DN5 0TW), znaku z miastem (M7ABC LEEDS) albo lokatora (JO81).',
@@ -2291,9 +2427,27 @@
         lnkGwRef: 'FM-261 Map',
         tvBtn: 'TV Mode', tvBtnOn: 'TV Mode: ON',
         fsBtn: 'Fullscreen', fsBtnExit: 'Exit Full',
-        navLookup: 'Finder', navIss: 'ISS', navRf: 'RF / 360°', navMaps: 'Maps', navDtmf: 'DTMF', navSpace: 'NOAA',
+        tabsAria: 'Tool sections',
+        navLookup: 'Gateway', navIss: 'ISS', navRf: 'RF finder', navMaps: 'RF, maps & weather', navDtmf: 'APRS / DTMF', navSpace: 'Band conditions',
+        gatewayHeroKicker: 'VHF SIMPLEX · FM261',
+        gatewayHeroText: 'VHF simplex gateway in Grimethorpe, South Yorkshire · IO93.',
+        gatewayAboutTitle: 'About MB7IYW',
+        gatewayAboutLead: 'Details published in the dashboard header.',
+        gatewayFactFrequency: 'Frequency',
+        gatewayFactTone: 'CTCSS',
+        gatewayFactOperator: 'Operator',
+        gatewayFactLocation: 'Location',
+        gatewayFactGrid: 'Locator',
+        gatewayFactMode: 'Mode',
+        gatewayStatusNote: 'This dashboard does not show live gateway telemetry.',
+        gatewayNetworkTitle: 'Network and DTMF shortcuts',
+        gatewayNetworkNote: 'The dashboard links to FM-261, its map, and Group 312; these links do not confirm live connections. The DTMF list shows configured shortcuts, not current group status.',
+        gatewayGroupDefault: 'Configured role: default',
+        gatewayGroupMonitored: 'Configured role: monitored',
+        gatewayRfLink: 'RF tools',
+        gatewayDtmfLink: 'DTMF console',
         lookupTitle: 'Route & RF Link Finder (callsign, postcode, town, grid)',
-        placeholder: 'e.g. 10001, DN5 0TW, MB7IMM, SP6KCN, M7ABC LEEDS',
+        placeholder: 'Callsign, postcode, town or grid',
         btnCheck: 'Route + Fresnel', btnReset: 'Reset',
         searching: 'Querying multi-source databases (Postcodes.io / HamDB / Callook / RadioID / OSM)...',
         notFound: 'Target not recognized. Try a postcode (e.g. 10001 or DN5 0TW), callsign + town (M7ABC LEEDS) or grid square (JO81).',
@@ -6007,6 +6161,46 @@
       }
     }
 
+    function renderGatewayOverview() {
+      const dict = t();
+      const facts = [
+        [dict.gatewayFactFrequency, '145.33750 MHz'],
+        [dict.gatewayFactTone, '110.9 Hz'],
+        [dict.gatewayFactOperator, 'M7OYW'],
+        [dict.gatewayFactLocation, 'Grimethorpe, South Yorkshire'],
+        [dict.gatewayFactGrid, HOME.grid],
+        [dict.gatewayFactMode, dict.modeBadge]
+      ];
+      document.getElementById('gatewayFacts').replaceChildren(...facts.map(([label, value]) => {
+        const item = document.createElement('div');
+        item.className = 'gateway-fact';
+        const itemLabel = document.createElement('div');
+        itemLabel.className = 'gateway-fact-label';
+        itemLabel.textContent = label;
+        const itemValue = document.createElement('div');
+        itemValue.className = 'gateway-fact-value';
+        itemValue.textContent = value;
+        item.append(itemLabel, itemValue);
+        return item;
+      }));
+
+      document.getElementById('gatewayTalkgroups').replaceChildren(...TALKGROUPS.map(group => {
+        const item = document.createElement('li');
+        item.className = 'gateway-group';
+        const name = document.createElement('strong');
+        name.textContent = group.name + ' · ' + group.id;
+        const role = document.createElement('span');
+        role.textContent = (group.roleEn === 'Default')
+          ? dict.gatewayGroupDefault
+          : dict.gatewayGroupMonitored;
+        const code = document.createElement('span');
+        code.className = 'gateway-group-code';
+        code.textContent = 'DTMF 91' + group.id + '#';
+        item.append(name, role, code);
+        return item;
+      }));
+    }
+
     function renderUi() {
       const dict = t();
       document.documentElement.lang = lang;
@@ -6030,6 +6224,17 @@
       document.getElementById('navMaps').textContent = dict.navMaps;
       document.getElementById('navDtmf').textContent = dict.navDtmf;
       document.getElementById('navSpace').textContent = dict.navSpace;
+      document.getElementById('toolTabs').setAttribute('aria-label', dict.tabsAria);
+      document.getElementById('gatewayHeroKicker').textContent = dict.gatewayHeroKicker;
+      document.getElementById('gatewayHeroText').textContent = dict.gatewayHeroText;
+      document.getElementById('gatewayAboutTitle').textContent = dict.gatewayAboutTitle;
+      document.getElementById('gatewayAboutLead').textContent = dict.gatewayAboutLead;
+      document.getElementById('gatewayStatusNote').textContent = dict.gatewayStatusNote;
+      document.getElementById('gatewayNetworkTitle').textContent = dict.gatewayNetworkTitle;
+      document.getElementById('gatewayNetworkNote').textContent = dict.gatewayNetworkNote;
+      document.getElementById('gatewayRfLink').textContent = dict.gatewayRfLink;
+      document.getElementById('gatewayDtmfLink').textContent = dict.gatewayDtmfLink;
+      renderGatewayOverview();
 
       document.getElementById('lookupTitle').textContent = dict.lookupTitle;
       document.getElementById('lookupInput').placeholder = dict.placeholder;
@@ -6294,6 +6499,78 @@
       }, true);
     });
 
+    function activateToolTab(key, { updateHash = true, targetId = null, focusTab = false } = {}) {
+      const panel = document.querySelector(`[data-tool-tab-panel="${key}"]`);
+      const tab = document.querySelector(`[data-tool-tab="${key}"]`);
+      if (!panel || !tab) return false;
+
+      document.querySelectorAll('[data-tool-tab-panel]').forEach(item => {
+        item.hidden = item !== panel;
+      });
+      document.querySelectorAll('[data-tool-tab]').forEach(item => {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.tabIndex = selected ? 0 : -1;
+      });
+      if (updateHash) history.replaceState(null, '', '#' + (targetId || panel.id));
+
+      requestAnimationFrame(() => {
+        if (map) map.invalidateSize();
+        if (tropoMap) tropoMap.invalidateSize();
+        drawRfProfile(lastRfState, rfHoverIdx);
+        drawPolarAndCoverage(false);
+        if (lastKpSeries.length) drawKpChart(lastKpSeries);
+        if (targetId) document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (focusTab) tab.focus();
+      });
+      return true;
+    }
+
+    function activateHashTarget() {
+      const target = document.getElementById(location.hash.slice(1));
+      const panel = target?.matches('[data-tool-tab-panel]') ? target : target?.closest('[data-tool-tab-panel]');
+      if (!panel) return;
+      activateToolTab(panel.dataset.toolTabPanel, {
+        updateHash: false,
+        targetId: target === panel ? null : target.id
+      });
+    }
+
+    function navigateToSection(targetId) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const panel = target.closest('[data-tool-tab-panel]');
+      if (panel) {
+        activateToolTab(panel.dataset.toolTabPanel, { updateHash: false, targetId });
+        history.replaceState(null, '', '#' + targetId);
+      } else {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.getElementById('toolTabs').addEventListener('click', event => {
+      const tab = event.target.closest('[data-tool-tab]');
+      if (!tab) return;
+      event.preventDefault();
+      activateToolTab(tab.dataset.toolTab);
+    });
+
+    document.getElementById('toolTabs').addEventListener('keydown', event => {
+      const tabs = [...document.querySelectorAll('[data-tool-tab]')];
+      const index = tabs.indexOf(event.target.closest('[data-tool-tab]'));
+      if (index < 0) return;
+      let nextIndex = index;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (index + tabs.length - 1) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      activateToolTab(tabs[nextIndex].dataset.toolTab, { focusTab: true });
+    });
+
+    window.addEventListener('hashchange', activateHashTarget);
+
     document.querySelectorAll('button[data-rscale]').forEach(btn => {
       btn.addEventListener('click', () => setPolarScale(btn.getAttribute('data-rscale')));
     });
@@ -6387,7 +6664,7 @@
         issLayer.addTo(map);
       }
       map.setView([lastIssCache.latitude, lastIssCache.longitude], 4);
-      document.getElementById('secMaps').scrollIntoView({ behavior: 'smooth' });
+      navigateToSection('secMaps');
     });
 
     document.getElementById('lookupForm').addEventListener('submit', e => { e.preventDefault(); runLookup(document.getElementById('lookupInput').value); });
@@ -6399,7 +6676,7 @@
         const input = document.getElementById('aprsCallsigns');
         const current = input.value.split(',').map(name => name.trim()).filter(Boolean);
         input.value = [...new Set([...current, callsign.toUpperCase()])].join(', ');
-        document.getElementById('secAprs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        navigateToSection('secAprs');
         void loadAprsLocations(input.value);
         return;
       }
@@ -6548,7 +6825,7 @@
     loadSpaceWeather();
     loadIss();
     initPolarDemScan();
-    runLookup('MB7IMM');
+    activateHashTarget();
 
     setInterval(updateClock, 1000);
     setInterval(renderIssPassMode, 1000);
